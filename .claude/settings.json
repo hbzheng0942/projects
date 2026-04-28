@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e ':*)",
+      "Bash(grep -r \"times\" node_modules/@tmcw/togeojson/dist/*.js)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(grep -E \"\\\\.\\(tsx?|json\\)$\")",
+      "Bash(echo \"EXIT:$?\")"
+    ]
+  }
+}

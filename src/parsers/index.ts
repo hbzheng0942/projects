@@ -1,0 +1,30 @@
+import type { ActivityData } from '../types/activity'
+import { SUPPORTED_EXTENSIONS } from '../lib/constants'
+
+export async function parseFile(file: File): Promise<ActivityData> {
+  const ext = file.name.split('.').pop()?.toLowerCase()
+
+  if (!ext || !SUPPORTED_EXTENSIONS.includes(ext)) {
+    throw new Error(`Unsupported file format: .${ext || '???'}. Supported: ${SUPPORTED_EXTENSIONS.join(', ')}`)
+  }
+
+  switch (ext) {
+    case 'gpx': {
+      const { parseGPX } = await import('./gpx')
+      const text = await file.text()
+      return parseGPX(text, file.name)
+    }
+    case 'tcx': {
+      const { parseTCX } = await import('./tcx')
+      const text = await file.text()
+      return parseTCX(text, file.name)
+    }
+    case 'fit': {
+      const { parseFIT } = await import('./fit')
+      const buffer = await file.arrayBuffer()
+      return await parseFIT(buffer, file.name)
+    }
+    default:
+      throw new Error(`Unsupported file format: .${ext}`)
+  }
+}

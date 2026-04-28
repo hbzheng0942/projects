@@ -1,0 +1,100 @@
+import type {
+  CanvasPreset,
+  CanvasSize,
+  MapStyleId,
+  TrailStyle,
+  BackgroundConfig,
+  WidgetType,
+  EditorMode,
+} from '../types/canvas'
+
+export type SlotRole = 'map' | 'hero' | 'secondary' | 'tertiary'
+
+export type TemplateId =
+  | 'hero-stat'
+  | 'map-dominant'
+  | 'story-vertical'
+  | 'minimal'
+  | 'data-dense'
+  | 'magazine'
+
+export type StylePresetId =
+  | 'midnight'
+  | 'sunrise'
+  | 'forest'
+  | 'mono'
+  | 'neon'
+  | 'paper'
+  | 'decimal'
+  | 'photo-neon'
+  | 'photo-warm'
+  | 'photo-clean'
+
+/**
+ * A slot is a named rectangular region inside a template. The rect is
+ * normalized (0..1) against the current canvas size, so the same slot
+ * definition re-flows automatically when the aspect ratio changes.
+ *
+ * Slots with role='map' accept only the map widget; metric slots accept
+ * any WidgetType unless the `accepts` whitelist is set.
+ */
+export interface Slot {
+  id: string
+  role: SlotRole
+  rect: { x: number; y: number; w: number; h: number }
+  /** Optional per-slot font size multiplier applied on top of role defaults. */
+  fontScale?: number
+  textAlign?: 'left' | 'center' | 'right'
+  accepts?: WidgetType[] | 'map-only'
+}
+
+export interface TemplateLayout {
+  slots: Slot[]
+}
+
+export interface Template {
+  id: TemplateId
+  name: string
+  description: string
+  /** One hand-tuned layout per aspect ratio. */
+  layouts: Record<CanvasPreset, TemplateLayout>
+  /** Caps enforced in the UI to prevent over-stuffing. */
+  slotCaps: { hero: number; secondary: number; tertiary: number }
+  /** Default slotId → metric assignment applied on first pick. */
+  defaults: Record<string, WidgetType>
+  /** Watermark positioning per aspect ratio. */
+  watermarkPositions: Record<CanvasPreset, { x: number; y: number }>
+}
+
+export interface StylePreset {
+  id: StylePresetId
+  name: string
+  description: string
+  mapStyle: MapStyleId
+  trail: TrailStyle
+  background: BackgroundConfig
+  typography: {
+    headlineFamily: string
+    bodyFamily: string
+    primaryColor: string
+    onSurfaceColor: string
+  }
+  /** Optional text color override applied when the preset is selected. */
+  fontColor?: string
+  /** If set, preset only appears in the specified editor mode. Absent = both modes. */
+  editorMode?: EditorMode
+}
+
+/**
+ * A Slot resolved against a concrete canvas size — ready to render
+ * with absolute pixel coordinates and typography.
+ */
+export interface ResolvedSlot {
+  slot: Slot
+  px: { x: number; y: number; w: number; h: number }
+  fontPx: number
+}
+
+export type ResolvedLayout = Record<string, ResolvedSlot>
+
+export type { CanvasPreset, CanvasSize, WidgetType }

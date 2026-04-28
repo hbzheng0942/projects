@@ -1,0 +1,85 @@
+import { useState, useRef, useEffect, useCallback } from 'react'
+
+interface ColorPickerPopoverProps {
+  color: string
+  onChange: (color: string) => void
+  onClose: () => void
+  anchorRef: React.RefObject<HTMLButtonElement | null>
+}
+
+export function ColorPickerPopover({ color, onChange, onClose, anchorRef }: ColorPickerPopoverProps) {
+  const [hex, setHex] = useState(color.replace('#', ''))
+  const popoverRef = useRef<HTMLDivElement>(null)
+  const nativeRef = useRef<HTMLInputElement>(null)
+
+  // Auto-open the native color picker as soon as the popover mounts
+  useEffect(() => {
+    nativeRef.current?.click()
+  }, [])
+
+  // Close on outside click
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (
+        popoverRef.current &&
+        !popoverRef.current.contains(e.target as Node) &&
+        anchorRef.current &&
+        !anchorRef.current.contains(e.target as Node)
+      ) {
+        onClose()
+      }
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [onClose, anchorRef])
+
+  const applyHex = useCallback((value: string) => {
+    const cleaned = value.replace(/[^0-9a-fA-F]/g, '').slice(0, 6)
+    setHex(cleaned)
+    if (cleaned.length === 6) onChange(`#${cleaned}`)
+  }, [onChange])
+
+  const currentHex = hex.length === 6 ? `#${hex}` : color
+
+  return (
+    <div
+      ref={popoverRef}
+      className="absolute left-0 top-full mt-2 z-50 bg-surface-container-high border border-white/10 rounded-xl p-3 shadow-xl space-y-2 w-44"
+    >
+      {/* Hidden native picker — triggered programmatically on mount */}
+      <input
+        ref={nativeRef}
+        type="color"
+        value={currentHex}
+        onChange={(e) => {
+          const val = e.target.value.replace('#', '')
+          setHex(val)
+          onChange(e.target.value)
+        }}
+        className="sr-only"
+        tabIndex={-1}
+      />
+
+      {/* Clickable color preview bar (re-opens native picker) */}
+      <button
+        onClick={() => nativeRef.current?.click()}
+        className="w-full h-10 rounded-lg border border-white/10 transition-opacity hover:opacity-90"
+        style={{ backgroundColor: currentHex }}
+        title="Click to open color picker"
+      />
+
+      {/* HEX input */}
+      <div className="flex items-center gap-1.5 bg-surface-container-highest rounded-md px-2 py-1.5 border border-white/10">
+        <span className="text-[11px] text-on-surface-variant font-headline select-none">#</span>
+        <input
+          type="text"
+          value={hex.toUpperCase()}
+          onChange={(e) => applyHex(e.target.value)}
+          maxLength={6}
+          placeholder="00FF88"
+          className="flex-1 bg-transparent text-[11px] font-headline text-on-surface outline-none uppercase tracking-wider min-w-0"
+        />
+      </div>
+    </div>
+  )
+}
