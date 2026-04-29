@@ -41,9 +41,9 @@ const heroStatLayouts: Record<CanvasPreset, TemplateLayout> = {
     slots: [
       slot('map', 'map', 0, 0, 1, 0.70),
       slot('hero', 'hero', 0, 0.72, 1, 0.14),
-      slot('tert-1', 'tertiary', 0, 0.82, 0.333, 0.10),
-      slot('tert-2', 'tertiary', 0.333, 0.82, 0.334, 0.10),
-      slot('tert-3', 'tertiary', 0.667, 0.82, 0.333, 0.10),
+      slot('tert-1', 'tertiary', 0, 0.83, 0.333, 0.10),
+      slot('tert-2', 'tertiary', 0.333, 0.85, 0.334, 0.10),
+      slot('tert-3', 'tertiary', 0.667, 0.85, 0.333, 0.10),
     ],
   },
   '3:4': {
@@ -57,20 +57,20 @@ const heroStatLayouts: Record<CanvasPreset, TemplateLayout> = {
   },
   '9:16': {
     slots: [
-      slot('map', 'map', 0, 0, 1, 0.56),
-      slot('hero', 'hero', 0, 0.58, 1, 0.14),
-      slot('tert-1', 'tertiary', 0, 0.75, 0.333, 0.10),
-      slot('tert-2', 'tertiary', 0.333, 0.75, 0.334, 0.10),
-      slot('tert-3', 'tertiary', 0.667, 0.75, 0.333, 0.10),
+      slot('map', 'map', 0, 0, 1, 0.75),
+      slot('hero', 'hero', 0, 0.75, 1, 0.14),
+      slot('tert-1', 'tertiary', 0, 0.85, 0.333, 0.10),
+      slot('tert-2', 'tertiary', 0.333, 0.85, 0.334, 0.10),
+      slot('tert-3', 'tertiary', 0.667, 0.85, 0.333, 0.10),
     ],
   },
   '16:9': {
     slots: [
-      slot('map', 'map', 0, 0, 0.50, 1),
-      slot('hero', 'hero', 0.52, 0.06, 0.48, 0.18, { textAlign: 'left' }),
-      slot('tert-1', 'tertiary', 0.76, 0.42, 0.24, 0.14, { textAlign: 'left' }),
-      slot('tert-2', 'tertiary', 0.52, 0.58, 0.48, 0.14, { textAlign: 'left' }),
-      slot('tert-3', 'tertiary', 0.52, 0.74, 0.48, 0.14, { textAlign: 'left' }),
+      slot('map', 'map', 0, 0, 0.85, 1),
+      slot('hero', 'hero', 0.86, 0.06, 0.48, 0.18, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.86, 0.42, 0.24, 0.14, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.86, 0.58, 0.48, 0.14, { textAlign: 'left' }),
+      slot('tert-3', 'tertiary', 0.86, 0.74, 0.48, 0.14, { textAlign: 'left' }),
     ],
   },
 }
@@ -317,7 +317,7 @@ export const TEMPLATES: Record<TemplateId, Template> = {
       '1:1': { x: 0.5, y: 0.97 },
       '3:4': { x: 0.5, y: 0.97 },
       '9:16': { x: 0.5, y: 0.97 },
-      '16:9': { x: 0.5, y: 0.97 },
+      '16:9': { x: 0.95, y: 0.97 },
     },
   },
   'map-dominant': {

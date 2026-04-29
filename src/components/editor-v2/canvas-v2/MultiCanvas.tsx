@@ -119,55 +119,62 @@ export function MultiCanvas() {
       className="absolute inset-0 flex items-center justify-center overflow-hidden"
     >
       <div
-        id="card-canvas"
-        className="relative overflow-hidden"
+        className="relative shrink-0"
         style={{
-          width: canvasSize.width,
-          height: canvasSize.height,
-          transform: `scale(${canvasZoom})`,
-          transformOrigin: 'center center',
-          boxShadow: '0 0 80px rgba(0,0,0,0.9)',
-          ...bgStyle,
+          width: canvasSize.width * canvasZoom,
+          height: canvasSize.height * canvasZoom,
         }}
-        onClick={() => setSelectedSlotIds([])}
       >
-        {background.type === 'image' && background.imageUrl && (() => {
-          const crop = background.imageCrop ?? { x: 0.5, y: 0.5, scale: 1 }
-          return (
-            <div className="absolute inset-0 overflow-hidden" style={{ opacity: bgOpacity }}>
-              <img
-                src={background.imageUrl}
-                alt=""
-                className="absolute w-full h-full"
-                style={{
-                  objectFit: 'cover',
-                  objectPosition: `${crop.x * 100}% ${crop.y * 100}%`,
-                  transform: crop.scale !== 1 ? `scale(${crop.scale})` : undefined,
-                  transformOrigin: `${crop.x * 100}% ${crop.y * 100}%`,
-                  filter: `brightness(${100 + background.adjustments.brightness}%) contrast(${100 + background.adjustments.contrast}%) blur(${background.adjustments.blur}px)`,
-                  pointerEvents: 'none',
-                  userSelect: 'none',
-                }}
-                draggable={false}
-              />
-            </div>
-          )
-        })()}
+        <div
+          id="card-canvas"
+          className="relative overflow-hidden"
+          style={{
+            width: canvasSize.width,
+            height: canvasSize.height,
+            transform: `scale(${canvasZoom})`,
+            transformOrigin: 'top left',
+            boxShadow: '0 0 80px rgba(0,0,0,0.9)',
+            ...bgStyle,
+          }}
+          onClick={() => setSelectedSlotIds([])}
+        >
+          {background.type === 'image' && background.imageUrl && (() => {
+            const crop = background.imageCrop ?? { x: 0.5, y: 0.5, scale: 1 }
+            return (
+              <div className="absolute inset-0 overflow-hidden" style={{ opacity: bgOpacity }}>
+                <img
+                  src={background.imageUrl}
+                  alt=""
+                  className="absolute w-full h-full"
+                  style={{
+                    objectFit: 'cover',
+                    objectPosition: `${crop.x * 100}% ${crop.y * 100}%`,
+                    transform: crop.scale !== 1 ? `scale(${crop.scale})` : undefined,
+                    transformOrigin: `${crop.x * 100}% ${crop.y * 100}%`,
+                    filter: `brightness(${100 + background.adjustments.brightness}%) contrast(${100 + background.adjustments.contrast}%) blur(${background.adjustments.blur}px)`,
+                    pointerEvents: 'none',
+                    userSelect: 'none',
+                  }}
+                  draggable={false}
+                />
+              </div>
+            )
+          })()}
 
-        {(background.vignette ?? 0) > 0 && (
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background: `radial-gradient(ellipse at 50% 50%, transparent ${Math.round((1 - (background.vignette ?? 0)) * 55)}%, rgba(0,0,0,${((background.vignette ?? 0) * 0.9).toFixed(2)}) 100%)`,
-              zIndex: 1,
-            }}
-          />
-        )}
+          {(background.vignette ?? 0) > 0 && (
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: `radial-gradient(ellipse at 50% 50%, transparent ${Math.round((1 - (background.vignette ?? 0)) * 55)}%, rgba(0,0,0,${((background.vignette ?? 0) * 0.9).toFixed(2)}) 100%)`,
+                zIndex: 1,
+              }}
+            />
+          )}
 
-        {/* Static slotted templates (unified, map_dominant, split_magazine, stats_hero) */}
-        {isStatic && effectiveLayout && activitySet && (
-          <>
-            {Object.entries(effectiveLayout).map(([id, resolved]) => {
+          {/* Static slotted templates (unified, map_dominant, split_magazine, stats_hero) */}
+          {isStatic && effectiveLayout && activitySet && (
+            <>
+              {Object.entries(effectiveLayout).map(([id, resolved]) => {
               if (hiddenSlotIds.includes(id)) return null
               const isMapSlot = resolved.slot.role === 'map'
 
@@ -310,15 +317,16 @@ export function MultiCanvas() {
                   onSelect={() => {}}
                 />
               )
-            })}
-          </>
-        )}
+              })}
+            </>
+          )}
 
-        {layoutTemplate === 'grid_atlas' && <GridAtlasCanvas />}
+          {layoutTemplate === 'grid_atlas' && <GridAtlasCanvas />}
 
-        {layoutTemplate === 'timeline_ribbon' && <TimelineRibbon />}
+          {layoutTemplate === 'timeline_ribbon' && <TimelineRibbon />}
 
-        <WatermarkOverlay />
+          <WatermarkOverlay />
+        </div>
       </div>
     </div>
   )
