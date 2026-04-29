@@ -44,9 +44,17 @@ import {
 export interface TrailSnapStore {
   // Activity
   activity: ActivityData | null
+  /** Original uploaded File — needed to upload the raw blob to Supabase on export. */
+  currentFile: File | null
+  /** SHA-256 hex of currentFile bytes; doubles as the cloud activities.id. */
+  currentFileHash: string | null
+  /** Cloud cards.id for the currently-edited card (assigned on first export or on hydrate). */
+  currentCardId: string | null
   isLoading: boolean
   parseError: string | null
   setActivity: (data: ActivityData) => void
+  setActivityFile: (file: File | null, hash: string | null) => void
+  setCurrentCardId: (id: string | null) => void
   setLoading: (loading: boolean) => void
   setParseError: (error: string | null) => void
 
@@ -83,18 +91,6 @@ export interface TrailSnapStore {
   // Map instance ref (not serialized)
   mapInstance: import('mapbox-gl').Map | null
   setMapInstance: (map: import('mapbox-gl').Map | null) => void
-
-  // ---------- Local-history slice (Phase 1) ----------
-  /** IndexedDB activity row id (sha-256 of file). Null when nothing is loaded. */
-  currentActivityId: string | null
-  /** IndexedDB card row id for the active design. Null when nothing is loaded. */
-  currentCardId: string | null
-  setCurrentIds: (activityId: string | null, cardId: string | null) => void
-  /**
-   * Reload a previously-saved activity (and its latest card design) from
-   * IndexedDB into the live store. Returns true on success.
-   */
-  hydrateFromHistory: (activityId: string) => Promise<boolean>
 
   // ---------- v2 slice (additive; legacy fields untouched) ----------
   templateId: TemplateId
@@ -146,6 +142,10 @@ export interface TrailSnapStore {
   // Map opacity
   mapOpacity: number
   setMapOpacity: (opacity: number) => void
+
+  // Map labels visibility
+  mapLabels: boolean
+  setMapLabels: (on: boolean) => void
 
   // Path elements
   kmMarkers: boolean
@@ -219,6 +219,9 @@ function seedMultiAssignments(
 export const useStore = create<TrailSnapStore>((set) => ({
   // Activity
   activity: null,
+  currentFile: null,
+  currentFileHash: null,
+  currentCardId: null,
   isLoading: false,
   parseError: null,
   setActivity: (data) => {
@@ -232,9 +235,7 @@ export const useStore = create<TrailSnapStore>((set) => ({
       activity: data,
       isLoading: false,
       parseError: null,
-      // Reset DB ids — useFileUpload re-populates them after the IndexedDB
-      // write completes; loadActivityById sets them directly.
-      currentActivityId: null,
+      // currentCardId is reset here; upload flow + hydrate flow set it back.
       currentCardId: null,
       // legacy widgets (v1 editor)
       mapWidget: {
@@ -258,13 +259,15 @@ export const useStore = create<TrailSnapStore>((set) => ({
       background: { ...preset.background },
     })
   },
+  setActivityFile: (file, hash) => set({ currentFile: file, currentFileHash: hash }),
+  setCurrentCardId: (id) => set({ currentCardId: id }),
   setLoading: (loading) => set({ isLoading: loading }),
   setParseError: (error) => set({ parseError: error }),
 
   // Map
   mapStyle: 'dark-matter',
   trailStyle: { ...DEFAULT_TRAIL_STYLE },
-  setMapStyle: (style) => set((s) => ({ mapStyle: style, ...pushSnapshot(s._history, s._historyIndex, snap(s)) })),
+  setMapStyle: (style) => set((s) => ({ mapStyle: style, mapLabels: true, ...pushSnapshot(s._history, s._historyIndex, snap(s)) })),
   setTrailColor: (color) => set((s) => ({ trailStyle: { ...s.trailStyle, color }, ...pushSnapshot(s._history, s._historyIndex, snap(s)) })),
   setTrailThickness: (thickness) => set((s) => ({ trailStyle: { ...s.trailStyle, thickness }, ...pushSnapshot(s._history, s._historyIndex, snap(s)) })),
   setGlowIntensity: (intensity) => set((s) => ({ trailStyle: { ...s.trailStyle, glowIntensity: intensity }, ...pushSnapshot(s._history, s._historyIndex, snap(s)) })),
@@ -316,57 +319,6 @@ export const useStore = create<TrailSnapStore>((set) => ({
   // Map instance
   mapInstance: null,
   setMapInstance: (map) => set({ mapInstance: map }),
-
-  // Local-history slice
-  currentActivityId: null,
-  currentCardId: null,
-  setCurrentIds: (activityId, cardId) => set({ currentActivityId: activityId, currentCardId: cardId }),
-  hydrateFromHistory: async (activityId) => {
-    // Lazy-import to keep the store module free of Dexie at top level
-    // (avoids loading IndexedDB code in environments that don't need it).
-    const dbMod = await import('../lib/db/local')
-    const { getActivity, getLatestCardForActivity, upsertCard, touchActivity } = dbMod
-    const designMod = await import('../lib/db/serializeDesign')
-    const rec = await getActivity(activityId)
-    if (!rec) return false
-    // Use the existing setActivity reducer so all defaults / aggregates
-    // re-derive consistently. Then overlay the saved design on top.
-    useStore.getState().setActivity(rec.parsed)
-    let card = await getLatestCardForActivity(activityId)
-    if (!card) {
-      // Activity exists but has no card row yet — create one against the
-      // freshly-defaulted design so subsequent edits have somewhere to save.
-      card = {
-        id: crypto.randomUUID(),
-        activityId,
-        design: designMod.serializeDesign(useStore.getState()),
-        thumbnailDataUrl: null,
-        updatedAt: Date.now(),
-        cloudId: null,
-      }
-      await upsertCard(card)
-    }
-    const d = card.design
-    set((s) => ({
-      mapStyle: d.mapStyle,
-      trailStyle: { ...d.trailStyle },
-      background: { ...d.background },
-      templateId: d.templateId,
-      slotAssignments: { ...d.slotAssignments },
-      stylePresetId: d.stylePresetId,
-      slotOverrides: { ...d.slotOverrides },
-      canvasSize: { ...d.canvasSize, preset: d.canvasSize.preset as typeof s.canvasSize.preset },
-      fontColor: d.fontColor,
-      mapOpacity: d.mapOpacity,
-      kmMarkers: d.kmMarkers,
-      gradientEncoding: d.gradientEncoding,
-      editorMode: d.editorMode,
-      currentActivityId: activityId,
-      currentCardId: card!.id,
-    }))
-    await touchActivity(activityId)
-    return true
-  },
 
   // ---------- v2 slice ----------
   templateId: 'hero-stat',
@@ -433,6 +385,7 @@ export const useStore = create<TrailSnapStore>((set) => ({
         trailStyle: { ...p.trail },
         background: newBackground,
         fontColor: p.fontColor ?? null,
+        mapLabels: true,
         ...pushSnapshot(s._history, s._historyIndex, snap(s)),
       }
     }),
@@ -494,6 +447,10 @@ export const useStore = create<TrailSnapStore>((set) => ({
   // Map opacity
   mapOpacity: 1,
   setMapOpacity: (opacity) => set({ mapOpacity: opacity }),
+
+  // Map labels visibility
+  mapLabels: true,
+  setMapLabels: (on) => set({ mapLabels: on }),
 
   // Path elements
   kmMarkers: false,

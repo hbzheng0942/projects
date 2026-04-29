@@ -29,13 +29,13 @@ export function WatermarkOverlay() {
         top: `${position.y * 100}%`,
         transform: 'translate(-50%, -50%)',
         color,
-        zIndex: 20,
+        zIndex: 17,
       }}
     >
-      <span className="material-symbols-outlined text-[25px]">{SPORT_ICONS[sportType]}</span>
+      <span className="material-symbols-outlined text-[22px]">{SPORT_ICONS[sportType]}</span>
       <span
         className="font-headline font-bold uppercase tracking-widest"
-        style={{ fontSize: '30px' }}
+        style={{ fontSize: '22px' }}
       >
         TrailSnap
       </span>

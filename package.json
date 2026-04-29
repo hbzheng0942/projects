@@ -10,11 +10,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.105.1",
     "@tmcw/togeojson": "^7.1.2",
     "@turf/bbox": "^7.3.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "dexie": "^4.4.2",
     "fit-file-parser": "^2.3.3",
     "html-to-image": "^1.11.13",
     "lucide-react": "^1.7.0",

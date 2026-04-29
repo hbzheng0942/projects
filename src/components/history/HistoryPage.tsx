@@ -1,132 +1,124 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TopNav } from '../layout/TopNav'
 import { ActivityCard } from './ActivityCard'
-import { listActivities, deleteActivity, type ActivityRecord } from '../../lib/db/local'
-
-type SportFilter = 'all' | 'cycling' | 'running' | 'hiking' | 'walking' | 'other'
-
-const SPORT_FILTERS: { id: SportFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'cycling', label: 'Cycling' },
-  { id: 'running', label: 'Running' },
-  { id: 'hiking', label: 'Hiking' },
-  { id: 'walking', label: 'Walking' },
-  { id: 'other', label: 'Other' },
-]
-
-function matchSport(rec: ActivityRecord, filter: SportFilter): boolean {
-  if (filter === 'all') return true
-  const s = (rec.sportType ?? '').toLowerCase()
-  if (filter === 'cycling') return s === 'cycling' || s === 'ride'
-  if (filter === 'running') return s === 'running' || s === 'run'
-  if (filter === 'hiking') return s === 'hiking' || s === 'hike'
-  if (filter === 'walking') return s === 'walking' || s === 'walk'
-  return !['cycling', 'ride', 'running', 'run', 'hiking', 'hike', 'walking', 'walk'].includes(s)
-}
+import { SignInModal } from '../account/SignInModal'
+import { useAuth } from '../../lib/auth/AuthProvider'
+import { listActivitiesForUser, type ActivityRow } from '../../lib/cloud/activities'
+import { useStore } from '../../store'
 
 export function HistoryPage() {
+  const { user, loading: authLoading } = useAuth()
   const navigate = useNavigate()
-  const [records, setRecords] = useState<ActivityRecord[] | null>(null)
-  const [filter, setFilter] = useState<SportFilter>('all')
+  const activity = useStore((s) => s.activity)
+  const [signInOpen, setSignInOpen] = useState(false)
+  const [rows, setRows] = useState<ActivityRow[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    listActivities().then(setRecords)
-  }, [])
+    if (!user) return
+    let cancelled = false
+    listActivitiesForUser(user.id)
+      .then((data) => {
+        if (!cancelled) setRows(data)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load history')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [user])
 
-  const filtered = useMemo(() => {
-    if (!records) return []
-    return records.filter((r) => matchSport(r, filter))
-  }, [records, filter])
-
-  function handleOpen(id: string) {
-    navigate(`/editor?activityId=${encodeURIComponent(id)}`)
-  }
-
-  async function handleDelete(id: string) {
-    await deleteActivity(id)
-    setRecords((cur) => cur?.filter((r) => r.id !== id) ?? null)
+  function handleBack() {
+    // Prefer browser-back when there is somewhere to go; otherwise fall back to
+    // landing (or the active editor session, if one exists).
+    if (window.history.length > 1) {
+      navigate(-1)
+    } else {
+      navigate(activity ? '/editor' : '/')
+    }
   }
 
   return (
     <div className="min-h-screen overflow-y-auto">
       <TopNav />
-      <main className="max-w-6xl mx-auto px-6 py-12">
-        <div className="flex items-end justify-between flex-wrap gap-4 mb-8">
-          <div>
-            <h1 className="font-headline text-4xl font-bold text-on-surface">History</h1>
-            <p className="text-on-surface-variant text-sm mt-1">
-              Pick up where you left off — every uploaded activity is saved on this device.
-            </p>
+      <main className="max-w-6xl mx-auto px-6 py-10">
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleBack}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface hover:bg-white/5 transition-colors"
+              title="Back"
+            >
+              <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+              <span className="font-headline text-[12px] font-bold">Back</span>
+            </button>
+            <h1 className="font-headline text-2xl font-bold text-on-surface">History</h1>
           </div>
-          <button
-            onClick={() => navigate('/')}
-            className="flex items-center gap-1.5 px-4 py-2 bg-primary text-on-primary font-headline font-bold text-sm rounded-md hover:brightness-110 active:scale-95 transition-all"
-          >
-            <span className="material-symbols-outlined text-[18px]">add</span>
-            New Activity
-          </button>
+          {activity && (
+            <button
+              onClick={() => navigate('/editor')}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-primary hover:bg-primary/10 transition-colors font-headline text-[12px] font-bold"
+            >
+              <span className="material-symbols-outlined text-[18px]">edit</span>
+              Resume current
+            </button>
+          )}
         </div>
 
-        {/* Sport filter chips */}
-        <div className="flex flex-wrap gap-2 mb-8">
-          {SPORT_FILTERS.map((f) => {
-            const active = filter === f.id
-            return (
-              <button
-                key={f.id}
-                onClick={() => setFilter(f.id)}
-                className={`px-3 py-1 rounded-full text-[11px] font-headline font-bold uppercase tracking-wider transition-colors ${
-                  active
-                    ? 'bg-primary text-on-primary'
-                    : 'bg-surface-container-low text-on-surface-variant hover:text-on-surface ring-1 ring-white/5'
-                }`}
-              >
-                {f.label}
-              </button>
-            )
-          })}
-        </div>
-
-        {records === null ? (
-          <div className="text-on-surface-variant text-sm">Loading…</div>
-        ) : records.length === 0 ? (
-          <EmptyState onUpload={() => navigate('/')} />
-        ) : filtered.length === 0 ? (
-          <div className="text-on-surface-variant text-sm">No activities match this filter.</div>
+        {authLoading ? (
+          <div className="text-on-surface-variant">Loading…</div>
+        ) : !user ? (
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+            <span className="material-symbols-outlined text-[64px] text-on-surface-variant mb-4">
+              history
+            </span>
+            <h2 className="font-headline text-xl font-bold text-on-surface mb-2">
+              Sign in to see your saved trails
+            </h2>
+            <p className="text-on-surface-variant text-sm mb-6 max-w-md">
+              History is tied to your account. Cards you export get saved here for quick reopening
+              from any device.
+            </p>
+            <button
+              onClick={() => setSignInOpen(true)}
+              className="px-5 py-2 rounded-full bg-primary text-on-primary font-headline text-sm font-bold hover:brightness-110 transition-all"
+            >
+              Sign in
+            </button>
+            <SignInModal open={signInOpen} onClose={() => setSignInOpen(false)} />
+          </div>
+        ) : error ? (
+          <div className="text-red-400 text-sm">{error}</div>
+        ) : rows === null ? (
+          <div className="text-on-surface-variant">Loading your trails…</div>
+        ) : rows.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+            <span className="material-symbols-outlined text-[64px] text-on-surface-variant mb-4">
+              route
+            </span>
+            <h2 className="font-headline text-xl font-bold text-on-surface mb-2">
+              No saved trails yet
+            </h2>
+            <p className="text-on-surface-variant text-sm mb-6 max-w-md">
+              Upload an activity, design your card, and click Export. The card will appear here.
+            </p>
+            <button
+              onClick={() => navigate('/')}
+              className="px-5 py-2 rounded-full bg-primary text-on-primary font-headline text-sm font-bold hover:brightness-110 transition-all"
+            >
+              Upload a trail
+            </button>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtered.map((rec) => (
-              <ActivityCard
-                key={rec.id}
-                rec={rec}
-                onOpen={handleOpen}
-                onDelete={handleDelete}
-              />
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            {rows.map((row) => (
+              <ActivityCard key={row.id} row={row} />
             ))}
           </div>
         )}
       </main>
-    </div>
-  )
-}
-
-function EmptyState({ onUpload }: { onUpload: () => void }) {
-  return (
-    <div className="text-center py-24">
-      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-surface-container-low mb-4">
-        <span className="material-symbols-outlined text-on-surface-variant text-3xl">route</span>
-      </div>
-      <h2 className="font-headline text-xl font-bold text-on-surface mb-2">No activities yet</h2>
-      <p className="text-on-surface-variant text-sm mb-6 max-w-md mx-auto">
-        Upload a GPX, FIT, or TCX file and it will land here automatically — even after you close the tab.
-      </p>
-      <button
-        onClick={onUpload}
-        className="px-5 py-2 bg-primary text-on-primary font-headline font-bold text-sm rounded-md hover:brightness-110 transition-all"
-      >
-        Upload your first activity
-      </button>
     </div>
   )
 }

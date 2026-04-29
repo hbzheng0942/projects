@@ -251,7 +251,7 @@
       "source": "omt",
       "source-layer": "place",
       "minzoom": 8,
-      "filter": ["in", "class", "city", "town", "village"],
+      "filter": ["in", "class", "city"],
       "layout": {
         "visibility": "none",
         "text-field": ["get", "name"],
@@ -263,33 +263,6 @@
         "text-opacity": 0.55,
         "text-halo-color": "#080808",
         "text-halo-width": 1.5
-      }
-    },
-    {
-      "id": "label-poi-outdoor",
-      "type": "symbol",
-      "source": "omt",
-      "source-layer": "poi",
-      "minzoom": 11,
-      "filter": [
-        "any",
-        ["==", "subclass", "peak"],
-        ["==", "subclass", "viewpoint"],
-        ["==", "subclass", "saddle"],
-        ["==", "subclass", "waterfall"],
-        ["==", "class", "park"]
-      ],
-      "layout": {
-        "visibility": "none",
-        "text-field": ["get", "name"],
-        "text-font": ["Noto Sans Regular"],
-        "text-size": 11
-      },
-      "paint": {
-        "text-color": "#ffffff",
-        "text-opacity": 0.6,
-        "text-halo-color": "#080808",
-        "text-halo-width": 1.2
       }
     }
   ],

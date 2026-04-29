@@ -27,9 +27,11 @@ const THUMBNAIL_STYLE_OVERRIDES: Partial<Record<MapStyleId, string>> = {
 }
 
 function getThumbnailUrl(styleId: MapStyleId): string {
-  const lon = 2.3522   // Paris centre — dense street network
-  const lat = 48.8566
-  const zoom = 13
+  // Zoom 4 over central Europe — low enough that no text labels are rendered
+  // by the tile data, while still showing a clear land/water/road colour palette.
+  const lon = 10.0
+  const lat = 48.0
+  const zoom = 4
   const w = 200
   const h = 140
 
@@ -48,14 +50,32 @@ function getThumbnailUrl(styleId: MapStyleId): string {
 export function MapStyleSection() {
   const mapStyle = useStore((s) => s.mapStyle)
   const mapOpacity = useStore((s) => s.mapOpacity)
+  const mapLabels = useStore((s) => s.mapLabels)
   const setMapStyle = useStore((s) => s.setMapStyle)
   const setMapOpacity = useStore((s) => s.setMapOpacity)
+  const setMapLabels = useStore((s) => s.setMapLabels)
 
   return (
     <section className="space-y-3">
-      <label className="font-headline text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
-        Map Style
-      </label>
+      <div className="flex items-center justify-between">
+        <label className="font-headline text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+          Map Style
+        </label>
+        <button
+          onClick={() => setMapLabels(!mapLabels)}
+          title={mapLabels ? 'Hide labels' : 'Show labels'}
+          className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-headline font-bold uppercase tracking-wide transition-colors ${
+            mapLabels
+              ? 'bg-surface-container-high text-on-surface-variant hover:text-on-surface'
+              : 'bg-primary/15 text-primary hover:bg-primary/25'
+          }`}
+        >
+          <span className="material-symbols-outlined" style={{ fontSize: 11 }}>
+            {mapLabels ? 'label' : 'label_off'}
+          </span>
+          Labels
+        </button>
+      </div>
 
       {/* 3-column grid, show ~2 rows before scrolling */}
       <div className="grid grid-cols-3 gap-1.5 max-h-[175px] overflow-y-auto pr-0.5">

@@ -359,8 +359,39 @@ export function updateTrailPaint(map: mapboxgl.Map, trailStyle: TrailStyle) {
   } catch { /* style not ready */ }
 }
 
-/** Sets the opacity of all non-trail base-map layers. Trail layers are always excluded
- *  so the trail remains fully visible regardless of map opacity. */
+/** Returns true for symbol layers that render text (label words). */
+function isTextLabelLayer(layer: { type: string; id: string; layout?: Record<string, unknown> }): boolean {
+  if (TRAIL_LAYER_IDS.has(layer.id)) return false
+  if (layer.type !== 'symbol') return false
+  const tf = layer.layout?.['text-field']
+  return tf !== undefined && tf !== '' && tf !== null
+}
+
+type AnyLayerLike = { type: string; id: string; layout?: Record<string, unknown> }
+
+/**
+ * Hide or show all text-label layers in the currently loaded style.
+ * Called from style.load (guaranteed fresh layers) and from the manual toggle.
+ */
+export function updateMapLabels(map: mapboxgl.Map, visible: boolean) {
+  if (!map.isStyleLoaded()) return
+  const v = visible ? 'visible' : 'none'
+  try {
+    for (const layer of map.getStyle()?.layers ?? []) {
+      if (!isTextLabelLayer(layer as AnyLayerLike)) continue
+      try { map.setLayoutProperty(layer.id, 'visibility', v) } catch { /* skip */ }
+    }
+  } catch { /* style not fully loaded */ }
+}
+
+/** No-op kept for call-site compatibility. */
+export function snapshotLabelVisibility(_map: mapboxgl.Map) { /* no-op */ }
+
+/**
+ * Sets the opacity of all non-trail base-map layers.
+ * Never modifies `visibility` — only adjusts paint opacity — so the style's
+ * original layer visibility state (including label-hidden overrides) is kept.
+ */
 export function updateMapOpacity(map: mapboxgl.Map, opacity: number) {
   if (!map.isStyleLoaded()) return
   try {
@@ -368,7 +399,6 @@ export function updateMapOpacity(map: mapboxgl.Map, opacity: number) {
     for (const layer of layers) {
       if (TRAIL_LAYER_IDS.has(layer.id)) continue
       try {
-        map.setLayoutProperty(layer.id, 'visibility', 'visible')
         if (layer.type === 'background') {
           map.setPaintProperty(layer.id, 'background-opacity', opacity)
         } else if (layer.type === 'fill') {

@@ -9,6 +9,8 @@ import {
   updateGradientLayers,
   refitTrail,
   updateMapOpacity,
+  updateMapLabels,
+  snapshotLabelVisibility,
 } from './trailLayers'
 interface MapWidgetV2Props {
   px: { x: number; y: number; w: number; h: number }
@@ -24,6 +26,7 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
   const mapStyle = useStore((s) => s.mapStyle)
   const trailStyle = useStore((s) => s.trailStyle)
   const mapOpacity = useStore((s) => s.mapOpacity)
+  const mapLabels = useStore((s) => s.mapLabels)
   const kmMarkers = useStore((s) => s.kmMarkers)
   const gradientEncoding = useStore((s) => s.gradientEncoding)
   const setMapInstance = useStore((s) => s.setMapInstance)
@@ -51,14 +54,18 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
     })
 
     map.on('error', (e) => console.error('[Mapbox error]', e.error?.message ?? e))
+
     map.on('style.load', () => {
       const s = useStore.getState()
+      // Snapshot must happen first, before any visibility mutations.
+      snapshotLabelVisibility(map)
       addTrailLayers(map, activity, s.trailStyle)
       updateMilestoneVisibility(map, s.kmMarkers)
       if (s.gradientEncoding !== 'none') {
         updateGradientLayers(map, activity, s.trailStyle, s.gradientEncoding)
       }
       updateMapOpacity(map, s.mapOpacity)
+      if (!s.mapLabels) updateMapLabels(map, false)
     })
     map.once('load', () => {
       map.resize()
@@ -83,11 +90,9 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
     const newUrl = MAP_STYLES[mapStyle].url
     if (newUrl === prevStyleRef.current) return
     prevStyleRef.current = newUrl
-    map.setStyle(newUrl)
-    map.once('idle', () => {
-      const s = useStore.getState()
-      updateMilestoneVisibility(map, s.kmMarkers)
-    })
+    // diff:false forces a full style reload so style.load always fires.
+    // style.load handler re-applies labels, opacity, trail layers, etc.
+    map.setStyle(newUrl, { diff: false })
   }, [mapStyle, activity])
 
   // React to trailStyle changes
@@ -103,6 +108,13 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
     if (!map) return
     updateMapOpacity(map, mapOpacity)
   }, [mapOpacity])
+
+  // React to map labels toggle
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    updateMapLabels(map, mapLabels)
+  }, [mapLabels])
 
   // React to km-marker toggle
   useEffect(() => {

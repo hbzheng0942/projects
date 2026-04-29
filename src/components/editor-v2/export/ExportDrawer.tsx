@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { toPng } from 'html-to-image'
+import { useState } from 'react'
 import { useStore } from '../../../store'
 import { useExport } from '../../../hooks/useExport'
 
@@ -13,52 +12,8 @@ export function ExportDrawer() {
 
   const [resolution, setResolution] = useState<Resolution>(2)
   const [format, setFormat] = useState<Format>('png')
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [previewError, setPreviewError] = useState<string | null>(null)
 
   const { isExporting, downloadCard, copyToClipboard } = useExport()
-
-  // Snapshot the on-screen canvas when the drawer opens.
-  // Map tiles are captured via DOM → toPng; WebGL canvases may render blank
-  // in the preview (the actual export uses mapInstance.getCanvas() compositing).
-  useEffect(() => {
-    if (!open) {
-      setPreviewUrl(null)
-      setPreviewError(null)
-      return
-    }
-    let cancelled = false
-    const run = async () => {
-      try {
-        const el = document.getElementById('card-canvas')
-        if (!el) {
-          setPreviewError('Card not ready')
-          return
-        }
-        const dataUrl = await toPng(el, {
-          pixelRatio: 1,
-          cacheBust: true,
-          skipFonts: true,
-          width: canvasSize.width,
-          height: canvasSize.height,
-          style: {
-            // Neutralize the on-screen fit-to-screen transform for snapshot.
-            transform: 'none',
-            transformOrigin: 'top left',
-          },
-        })
-        if (!cancelled) setPreviewUrl(dataUrl)
-      } catch (err) {
-        if (!cancelled) setPreviewError(err instanceof Error ? err.message : 'Preview failed')
-      }
-    }
-    // Defer one frame so the drawer paint doesn't race the capture.
-    const raf = requestAnimationFrame(run)
-    return () => {
-      cancelled = true
-      cancelAnimationFrame(raf)
-    }
-  }, [open, canvasSize.width, canvasSize.height])
 
   if (!open) return null
 
@@ -98,39 +53,6 @@ export function ExportDrawer() {
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-8">
-          {/* Preview */}
-          <div className="space-y-3">
-            <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-on-surface-variant">
-              Card Preview
-            </label>
-            <div
-              className="w-full bg-surface-container-lowest rounded-xl overflow-hidden border border-white/5 relative"
-              style={{ aspectRatio: `${canvasSize.width}/${canvasSize.height}` }}
-            >
-              {previewUrl ? (
-                <img
-                  src={previewUrl}
-                  alt="Card preview"
-                  className="w-full h-full object-contain"
-                />
-              ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-on-surface-variant text-[11px] font-headline">
-                  {previewError ? (
-                    <>
-                      <span className="material-symbols-outlined text-2xl opacity-40">error</span>
-                      <span className="opacity-60">{previewError}</span>
-                    </>
-                  ) : (
-                    <>
-                      <div className="w-5 h-5 border-2 border-primary/60 border-t-transparent rounded-full animate-spin" />
-                      <span className="opacity-60">Generating preview…</span>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-
           {/* Resolution */}
           <div className="space-y-3">
             <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-on-surface-variant">

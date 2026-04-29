@@ -48,11 +48,11 @@ const heroStatLayouts: Record<CanvasPreset, TemplateLayout> = {
   },
   '3:4': {
     slots: [
-      slot('map', 'map', 0, 0, 1, 0.70),
-      slot('hero', 'hero', 0, 0.72, 1, 0.13),
-      slot('tert-1', 'tertiary', 0, 0.82, 0.333, 0.10),
-      slot('tert-2', 'tertiary', 0.333, 0.82, 0.334, 0.10),
-      slot('tert-3', 'tertiary', 0.667, 0.82, 0.333, 0.10),
+      slot('map', 'map', 0, 0, 1, 0.78),
+      slot('hero', 'hero', 0, 0.78, 1, 0.13),
+      slot('tert-1', 'tertiary', 0, 0.87, 0.333, 0.10),
+      slot('tert-2', 'tertiary', 0.333, 0.87, 0.334, 0.10),
+      slot('tert-3', 'tertiary', 0.667, 0.87, 0.333, 0.10),
     ],
   },
   '9:16': {

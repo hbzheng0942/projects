@@ -3,14 +3,7 @@ import { useStore } from '../store'
 import { parseFile } from '../parsers'
 import type { ActivityRecord } from '../types/activitySet'
 import { inferMultiActivityType } from '../lib/sportType'
-import {
-  saveActivity,
-  hashFile,
-  getLatestCardForActivity,
-  upsertCard,
-  type CardRecord,
-} from '../lib/db/local'
-import { serializeDesign, synthesizeTrailThumbnail } from '../lib/db/serializeDesign'
+import { hashFile } from '../lib/cloud/serialize'
 
 interface UseFileUploadOptions {
   /** Called after a file is successfully parsed. Caller decides navigation. */
@@ -23,6 +16,7 @@ const ACCEPT = '.gpx,.fit,.tcx'
 
 export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOptions = {}) {
   const setActivity = useStore((s) => s.setActivity)
+  const setActivityFile = useStore((s) => s.setActivityFile)
   const setLoading = useStore((s) => s.setLoading)
   const setParseError = useStore((s) => s.setParseError)
   const setActivitySet = useStore((s) => s.setActivitySet)
@@ -31,7 +25,7 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
   const uploadMode = useStore((s) => s.uploadMode)
   const sportType = useStore((s) => s.sportType)
 
-  // Single-file: unchanged behavior + IndexedDB persistence (Phase 1).
+  // Single-file: parse → setActivity. State is ephemeral until the user signs in.
   const handleFile = useCallback(
     async (file: File) => {
       setLoading(true)
@@ -39,46 +33,13 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
       try {
         const data = await parseFile(file)
         setActivity(data)
-        // setActivity above resets the design state to defaults — capture
-        // those defaults as the initial card snapshot below.
+        // Keep the raw File around so a later Export can persist it to cloud
+        // storage without re-asking the user to upload.
         try {
-          const id = await hashFile(file)
-          const ext = (file.name.split('.').pop() ?? 'gpx').toLowerCase()
-          const thumbnailDataUrl = synthesizeTrailThumbnail(data)
-          const activityRec = await saveActivity({
-            id,
-            fileName: file.name,
-            ext,
-            rawBlob: file,
-            parsed: data,
-            sportType: data.sportHint ?? null,
-            startTime: data.summary.startTime ?? null,
-            distanceM: data.summary.distance,
-            durationS: data.summary.duration,
-            ascentM: data.summary.elevationGain,
-            thumbnailDataUrl,
-          })
-
-          // If a card already exists for this activity (re-upload), reuse it
-          // so the user lands back on their previous design.
-          let card = await getLatestCardForActivity(activityRec.id)
-          if (!card) {
-            const initial: CardRecord = {
-              id: crypto.randomUUID(),
-              activityId: activityRec.id,
-              design: serializeDesign(useStore.getState()),
-              thumbnailDataUrl: null,
-              updatedAt: Date.now(),
-              cloudId: null,
-            }
-            await upsertCard(initial)
-            card = initial
-          }
-          useStore.getState().setCurrentIds(activityRec.id, card.id)
-        } catch (dbErr) {
-          // History persistence is best-effort — don't block the editor flow
-          // if IndexedDB is unavailable (private mode, quota exceeded, etc.).
-          console.warn('[trailsnap] failed to save activity history:', dbErr)
+          const hash = await hashFile(file)
+          setActivityFile(file, hash)
+        } catch {
+          setActivityFile(file, null)
         }
         onSuccess?.()
       } catch (err) {
@@ -86,7 +47,7 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
         setLoading(false)
       }
     },
-    [onSuccess, setActivity, setLoading, setParseError],
+    [onSuccess, setActivity, setActivityFile, setLoading, setParseError],
   )
 
   // Multi-file: parallel parse, errored files retained in the set.

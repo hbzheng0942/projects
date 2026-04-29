@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useStore } from '../../store'
 import { formatDistance, formatDuration, formatElevation, formatDateTime } from '../../lib/format'
+import { AccountChip } from '../account/AccountChip'
 import type { EditorMode } from '../../types/canvas'
 
 interface TopNavProps {
@@ -47,9 +48,13 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
           </button>
         )}
 
-        <span className="text-xl font-bold tracking-tighter text-primary font-headline">
+        <button
+          onClick={() => navigate('/')}
+          title="Home"
+          className="text-xl font-bold tracking-tighter text-primary font-headline hover:brightness-125 transition-all"
+        >
           TRAILSNAP
-        </span>
+        </button>
 
         {showStats && !isMulti && activity && (
           <>
@@ -137,20 +142,6 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
       )}
 
       <div className="flex items-center gap-4">
-        {/* History button (always visible) */}
-        <button
-          onClick={() => navigate('/history')}
-          title="History"
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-headline font-bold transition-all ${
-            location.pathname === '/history'
-              ? 'bg-primary/15 text-primary'
-              : 'text-on-surface-variant hover:text-on-surface hover:bg-white/5'
-          }`}
-        >
-          <span className="material-symbols-outlined text-[14px]">history</span>
-          History
-        </button>
-
         {/* Map / Photo switcher */}
         {showStats && (
           <div className="flex items-center gap-0.5 bg-surface-container-highest rounded-lg p-0.5">
@@ -203,6 +194,7 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
             Export
           </button>
         )}
+        <AccountChip />
       </div>
     </nav>
   )

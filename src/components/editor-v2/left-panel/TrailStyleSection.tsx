@@ -95,14 +95,14 @@ export function TrailStyleSection({ hidePathElements = false }: TrailStyleSectio
   const [customFontColor, setCustomFontColor] = useState<string | null>(null)
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-0">
       <label className="font-headline text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
         Trail Path
       </label>
 
-      <div className="space-y-3">
+      <div className="space-y-1">
         {/* Path Color */}
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <span className="text-[11px] font-headline text-on-surface">Path Color</span>
           <ColorSwatchRow
             colors={TRAIL_COLORS}
@@ -153,7 +153,7 @@ export function TrailStyleSection({ hidePathElements = false }: TrailStyleSectio
 
         {/* Path Elements — hidden for multi-activity (not applicable to aggregates) */}
         {!hidePathElements && (
-          <div className="space-y-2 pt-1 border-t border-white/5">
+          <div className="space-y-1 pt-1 border-t border-white/5">
             <span className="text-[10px] font-headline font-bold uppercase tracking-widest text-on-surface-variant">
               Path Elements
             </span>

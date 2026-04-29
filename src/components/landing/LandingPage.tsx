@@ -6,7 +6,6 @@ import { PresetCards } from './PresetCards'
 import { SportTypeSelector } from './SportTypeSelector'
 import { EditorModeDialog } from './EditorModeDialog'
 import { ModeToggle } from './ModeToggle'
-import { RecentActivitiesStrip } from './RecentActivitiesStrip'
 import { useStore } from '../../store'
 
 export function LandingPage() {
@@ -70,9 +69,6 @@ export function LandingPage() {
             onMultiSuccess={handleMultiSuccess}
           />
         </div>
-
-        {/* Recent activities (only renders if local history is non-empty) */}
-        <RecentActivitiesStrip />
 
         {/* Presets */}
         <PresetCards onSuccess={() => navigate('/editor')} />

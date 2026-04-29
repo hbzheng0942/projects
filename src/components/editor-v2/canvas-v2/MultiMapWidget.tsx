@@ -9,6 +9,7 @@ import {
   updateMultiTrailPaint,
   type MultiTrailContext,
 } from './multiTrailLayers'
+import { updateMapLabels, snapshotLabelVisibility } from './trailLayers'
 import type { ActivityRecord } from '../../../types/activitySet'
 import { computeUnionBounds } from '../../../lib/activitySetAggregates'
 
@@ -35,6 +36,7 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
   const trailStyle = useStore((s) => s.trailStyle)
   const trailColorMode = useStore((s) => s.trailColorMode)
   const mapOpacity = useStore((s) => s.mapOpacity)
+  const mapLabels = useStore((s) => s.mapLabels)
   const registerMultiMapInstance = useStore((s) => s.registerMultiMapInstance)
 
   const effectiveActivities = activities ?? activitySet?.activities ?? []
@@ -70,7 +72,10 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
     map.on('error', (e) => console.error('[Mapbox error]', e.error?.message ?? e))
     // Use ctxRef so this always gets the current context, not the stale closure.
     map.on('style.load', () => {
+      snapshotLabelVisibility(map)
       if (ctxRef.current) addMultiTrailLayers(map, ctxRef.current)
+      const s = useStore.getState()
+      if (!s.mapLabels) updateMapLabels(map, false)
     })
     map.once('load', () => {
       map.resize()
@@ -105,8 +110,8 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
     const newUrl = MAP_STYLES[mapStyle].url
     if (newUrl === prevStyleRef.current) return
     prevStyleRef.current = newUrl
-    map.setStyle(newUrl)
-    // style.load handler (registered above) will call addMultiTrailLayers via ctxRef
+    // diff:false forces full reload so style.load always fires reliably.
+    map.setStyle(newUrl, { diff: false })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapStyle])
 
@@ -139,6 +144,13 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
     updateMultiTrailPaint(map, ctx)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trailStyle.color, trailStyle.thickness, trailStyle.glowIntensity])
+
+  // React to map labels toggle
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    updateMapLabels(map, mapLabels)
+  }, [mapLabels])
 
   // Resize on rect change
   useEffect(() => {

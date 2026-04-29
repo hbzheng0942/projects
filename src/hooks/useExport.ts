@@ -1,8 +1,10 @@
 import { useState, useCallback } from 'react'
-import { toPng, toJpeg } from 'html-to-image'
+import { toCanvas, toJpeg } from 'html-to-image'
 import { useStore } from '../store'
-import { getCard, upsertCard } from '../lib/db/local'
-import { serializeDesign, downscaleDataUrl } from '../lib/db/serializeDesign'
+import { supabase } from '../lib/supabase'
+import { serializeDesign } from '../lib/cloud/serialize'
+import { uploadActivityBlob, upsertActivity } from '../lib/cloud/activities'
+import { uploadCardThumbnail, upsertCard, getLatestCardForActivity } from '../lib/cloud/cards'
 
 type ExportFormat = 'png' | 'jpg' | 'webp'
 
@@ -35,11 +37,30 @@ export function useExport() {
         const canvasRect = canvasEl.getBoundingClientRect()
         const zoom = store.canvasZoom || 1
 
+        // Helper: compute a map container's rect relative to #card-canvas in canvas-native px
+        function mapRect(container: HTMLElement) {
+          const r = container.getBoundingClientRect()
+          return {
+            x: (r.left - canvasRect.left) / zoom,
+            y: (r.top - canvasRect.top) / zoom,
+            w: r.width / zoom,
+            h: r.height / zoom,
+          }
+        }
+
         // Capture single-flow mapbox canvas natively when present
-        let singleMapDataUrl: string | null = null
+        interface SingleMapCapture {
+          dataUrl: string
+          rect: { x: number; y: number; w: number; h: number }
+        }
+        let singleMapCapture: SingleMapCapture | null = null
         if (mapInstance) {
           try {
-            singleMapDataUrl = mapInstance.getCanvas().toDataURL('image/png')
+            const container = mapInstance.getContainer()
+            singleMapCapture = {
+              dataUrl: mapInstance.getCanvas().toDataURL('image/png'),
+              rect: mapRect(container),
+            }
           } catch {
             console.warn('Failed to capture map canvas directly')
           }
@@ -56,40 +77,39 @@ export function useExport() {
           try {
             const container = map.getContainer()
             if (!container) continue
-            const r = container.getBoundingClientRect()
-            const rect = {
-              x: (r.left - canvasRect.left) / zoom,
-              y: (r.top - canvasRect.top) / zoom,
-              w: r.width / zoom,
-              h: r.height / zoom,
-            }
             const dataUrl = map.getCanvas().toDataURL('image/png')
-            multiMapCaptures.push({ dataUrl, rect })
+            multiMapCaptures.push({ dataUrl, rect: mapRect(container) })
           } catch {
             console.warn('Failed to capture multi-map canvas directly')
           }
         }
 
-        // Full-DOM capture
+        // Full-DOM capture: preserve the original card layout and only raise
+        // the raster output density for 2x / 3x exports.
         const captureOptions = {
-          width: targetW,
-          height: targetH,
+          width: canvasSize.width,
+          height: canvasSize.height,
           style: {
-            transform: 'scale(1)',
+            transform: 'none',
             transformOrigin: 'top left',
           },
           pixelRatio: scale,
+          cacheBust: true,
         }
 
         let dataUrl: string
         if (format === 'jpg') {
           dataUrl = await toJpeg(canvasEl, { ...captureOptions, quality: 0.95 })
+        } else if (format === 'webp') {
+          const canvas = await toCanvas(canvasEl, captureOptions)
+          dataUrl = canvas.toDataURL('image/webp', 0.95)
         } else {
-          dataUrl = await toPng(canvasEl, captureOptions)
+          const canvas = await toCanvas(canvasEl, captureOptions)
+          dataUrl = canvas.toDataURL('image/png')
         }
 
         // Composite mapbox canvases on top for crisp output
-        const needsComposite = singleMapDataUrl || multiMapCaptures.length > 0
+        const needsComposite = singleMapCapture || multiMapCaptures.length > 0
         if (needsComposite) {
           const offscreen = document.createElement('canvas')
           offscreen.width = targetW
@@ -99,16 +119,21 @@ export function useExport() {
             const baseImg = await loadImage(dataUrl)
             ctx.drawImage(baseImg, 0, 0, targetW, targetH)
 
-            if (singleMapDataUrl) {
-              const mapWidgetPos = store.mapWidget
-              const mapImg = await loadImage(singleMapDataUrl)
+            if (singleMapCapture) {
+              const { dataUrl: mapDataUrl, rect } = singleMapCapture
+              const mapImg = await loadImage(mapDataUrl)
               ctx.drawImage(
                 mapImg,
-                mapWidgetPos.x * scale,
-                mapWidgetPos.y * scale,
-                mapWidgetPos.width * scale,
-                mapWidgetPos.height * scale,
+                rect.x * scale,
+                rect.y * scale,
+                rect.w * scale,
+                rect.h * scale,
               )
+              // Re-draw start/end markers (DOM overlays not captured by WebGL canvas)
+              if (mapInstance && store.activity) {
+                const coords = store.activity.geojson.geometry.coordinates as [number, number][]
+                drawMarkers(ctx, mapInstance, coords, rect, scale)
+              }
             }
 
             for (const cap of multiMapCaptures) {
@@ -122,29 +147,60 @@ export function useExport() {
               )
             }
 
-            dataUrl = offscreen.toDataURL(format === 'jpg' ? 'image/jpeg' : 'image/png', 0.95)
+            const mimeType = format === 'jpg'
+              ? 'image/jpeg'
+              : format === 'webp'
+                ? 'image/webp'
+                : 'image/png'
+            dataUrl = offscreen.toDataURL(mimeType, 0.95)
           }
         }
 
-        // Persist the rendered card to local history (best-effort).
-        // Uses the freshly produced full-resolution dataUrl, downscaled to a
-        // grid-friendly thumbnail so IndexedDB stays small.
-        const { currentCardId, currentActivityId } = useStore.getState()
-        if (currentCardId && currentActivityId) {
-          try {
-            const existing = await getCard(currentCardId)
-            const thumbnailDataUrl = await downscaleDataUrl(dataUrl, 320)
-            await upsertCard({
-              id: currentCardId,
-              activityId: currentActivityId,
-              design: serializeDesign(useStore.getState()),
-              thumbnailDataUrl,
-              updatedAt: Date.now(),
-              cloudId: existing?.cloudId ?? null,
+        // Persist to cloud history *only* when the user is signed in. Drafts
+        // (anonymous edits) are never saved — by design.
+        try {
+          const { data: sessionData } = await supabase.auth.getSession()
+          const user = sessionData.session?.user
+          const { activity, currentFile, currentFileHash, currentCardId } = useStore.getState()
+          if (user && activity && currentFile && currentFileHash) {
+            const ext = (currentFile.name.split('.').pop() ?? 'gpx').toLowerCase()
+            const blobPath = await uploadActivityBlob(user.id, currentFileHash, ext, currentFile)
+            await upsertActivity({
+              id: currentFileHash,
+              userId: user.id,
+              fileName: currentFile.name,
+              ext,
+              parsed: activity,
+              blobPath,
             })
-          } catch (dbErr) {
-            console.warn('[trailsnap] failed to save card history on export:', dbErr)
+
+            // Reuse an existing card row if we have one, otherwise look it up
+            // (in case the user opened this activity from history) or mint a
+            // new one.
+            let cardId = currentCardId
+            if (!cardId) {
+              const existing = await getLatestCardForActivity(currentFileHash)
+              cardId = existing?.id ?? crypto.randomUUID()
+            }
+
+            const thumbnailUrl = await uploadCardThumbnail(cardId, dataUrl).catch((err) => {
+              console.warn('[trailsnap] thumbnail upload failed:', err)
+              return null
+            })
+
+            await upsertCard({
+              id: cardId,
+              userId: user.id,
+              activityId: currentFileHash,
+              design: serializeDesign(useStore.getState()),
+              thumbnailUrl,
+            })
+            useStore.getState().setCurrentCardId(cardId)
           }
+        } catch (cloudErr) {
+          // Cloud persistence is best-effort — the export itself already
+          // succeeded, so don't fail the user-visible flow.
+          console.warn('[trailsnap] cloud save failed:', cloudErr)
         }
 
         return dataUrl
@@ -196,4 +252,94 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     img.onerror = reject
     img.src = src
   })
+}
+
+/**
+ * Re-draws start (green dot) and end (checkered circle) markers onto the
+ * offscreen canvas.  Mapbox Marker elements are DOM overlays that don't appear
+ * in the WebGL canvas snapshot, so we reproduce them here using map.project()
+ * to convert lngLat → pixel position inside the map rect.
+ */
+function drawMarkers(
+  ctx: CanvasRenderingContext2D,
+  map: import('mapbox-gl').Map,
+  coords: [number, number][],
+  mapRect: { x: number; y: number; w: number; h: number },
+  scale: number,
+) {
+  const START_MARKER_RADIUS = 8 * scale
+  const START_MARKER_Y_OFFSET = 12 * scale
+  const END_MARKER_RADIUS = 8 * scale
+  const startLngLat = coords[0]
+  const endLngLat = coords[coords.length - 1]
+
+  // map.project() returns pixel coords within the map container (at its native size)
+  const mapW = map.getContainer().offsetWidth
+  const mapH = map.getContainer().offsetHeight
+
+  function project(lngLat: [number, number]): { x: number; y: number } | null {
+    try {
+      const p = map.project(lngLat as [number, number])
+      // Clamp to map bounds
+      if (p.x < 0 || p.y < 0 || p.x > mapW || p.y > mapH) return null
+      // Convert to offscreen canvas coordinates
+      return {
+        x: (mapRect.x + (p.x / mapW) * mapRect.w) * scale,
+        y: (mapRect.y + (p.y / mapH) * mapRect.h) * scale,
+      }
+    } catch {
+      return null
+    }
+  }
+
+  // Start marker — match the live Mapbox marker's bottom anchor so it sits
+  // slightly above the coordinate instead of centering directly on it.
+  const start = project(startLngLat)
+  if (start) {
+    const markerY = start.y - START_MARKER_Y_OFFSET
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(start.x, markerY, START_MARKER_RADIUS, 0, Math.PI * 2)
+    ctx.fillStyle = '#00FF88'
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'
+    ctx.lineWidth = 2 * scale
+    ctx.stroke()
+    ctx.restore()
+  }
+
+  // End marker — checkered circle
+  const end = project(endLngLat)
+  if (end) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(end.x, end.y, END_MARKER_RADIUS, 0, Math.PI * 2)
+    ctx.clip()
+
+    // White base
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(
+      end.x - END_MARKER_RADIUS,
+      end.y - END_MARKER_RADIUS,
+      END_MARKER_RADIUS * 2,
+      END_MARKER_RADIUS * 2,
+    )
+
+    // Black checker squares (2×2 grid)
+    const half = END_MARKER_RADIUS
+    ctx.fillStyle = '#111111'
+    ctx.fillRect(end.x - half, end.y - half, half, half)
+    ctx.fillRect(end.x, end.y, half, half)
+
+    ctx.restore()
+
+    // White border ring
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(end.x, end.y, END_MARKER_RADIUS, 0, Math.PI * 2)
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'
+    ctx.lineWidth = 2 * scale
+    ctx.stroke()
+    ctx.restore()
+  }
 }
