@@ -1,7 +1,11 @@
+import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useStore } from '../../store'
 import { formatDistance, formatDuration, formatElevation, formatDateTime } from '../../lib/format'
 import { AccountChip } from '../account/AccountChip'
+import { SignInModal } from '../account/SignInModal'
+import { useAuth } from '../../lib/auth/AuthProvider'
+import { useSaveDraft } from '../../hooks/useSaveDraft'
 import type { EditorMode } from '../../types/canvas'
 
 interface TopNavProps {
@@ -26,6 +30,9 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
   const redo = useStore((s) => s.redo)
   const editorMode = useStore((s) => s.editorMode)
   const setEditorMode = useStore((s) => s.setEditorMode)
+  const { user } = useAuth()
+  const { isSaving, saveSuccess, saveDraft } = useSaveDraft()
+  const [signInOpen, setSignInOpen] = useState(false)
 
   const isMulti = location.pathname.startsWith('/editor/multi')
   const hasSingle = !!activity
@@ -186,6 +193,22 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
             </button>
           </div>
         )}
+        {showStats && activity && (
+          <button
+            onClick={async () => {
+              if (!user) { setSignInOpen(true); return }
+              try { await saveDraft() } catch { /* error shown via saveError */ }
+            }}
+            disabled={isSaving}
+            title={user ? 'Save draft to history' : 'Sign in to save draft'}
+            className="flex items-center gap-1.5 bg-surface-container-highest text-on-surface-variant border border-white/10 px-4 py-1.5 font-headline font-bold text-sm tracking-tight rounded-md hover:text-on-surface hover:border-white/20 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <span className="material-symbols-outlined text-[16px]">
+              {saveSuccess ? 'check' : isSaving ? 'hourglass_top' : 'save'}
+            </span>
+            {saveSuccess ? 'Saved' : isSaving ? 'Saving…' : 'Save'}
+          </button>
+        )}
         {showStats && (
           <button
             onClick={onExport || (() => setExportDrawerOpen(true))}
@@ -195,6 +218,7 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
           </button>
         )}
         <AccountChip />
+        <SignInModal open={signInOpen} onClose={() => setSignInOpen(false)} />
       </div>
     </nav>
   )

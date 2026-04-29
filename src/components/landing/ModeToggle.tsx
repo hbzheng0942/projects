@@ -5,13 +5,13 @@ const MODES: { id: UploadMode; label: string; sub: string; icon: string }[] = [
   {
     id: 'single',
     label: 'Single Activity',
-    sub: 'One trail, one card',
+    sub: 'One trail, one art',
     icon: 'route',
   },
   {
     id: 'multi',
     label: 'Multi-Activity Recap',
-    sub: 'Year / month / trip',
+    sub: 'Travel without Limit',
     icon: 'grid_view',
   },
 ]
@@ -21,7 +21,7 @@ export function ModeToggle() {
   const setUploadMode = useStore((s) => s.setUploadMode)
 
   return (
-    <div className="w-full max-w-[480px] mx-auto mb-6">
+    <div className="w-full max-w-[480px] mx-auto mb-4">
       <div className="flex gap-2 p-1 rounded-full bg-surface-container-low border border-outline-variant/40">
         {MODES.map((m) => {
           const active = uploadMode === m.id

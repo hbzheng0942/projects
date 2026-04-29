@@ -67,7 +67,7 @@ export function CanvasSizeSection() {
             onBlur={applyCustom}
             onKeyDown={(e) => e.key === 'Enter' && applyCustom()}
             placeholder="W"
-            className="w-full bg-surface-container-highest border border-white/10 rounded px-2 py-1 text-[11px] font-headline text-on-surface outline-none focus:border-primary/50 text-center"
+            className="w-full bg-surface-container-highest border border-white/10 rounded px-2 py-0.5 text-[11px] font-headline text-on-surface outline-none focus:border-primary/50 text-center"
           />
           <span className="text-on-surface-variant text-[10px] shrink-0">×</span>
           <input
@@ -79,11 +79,11 @@ export function CanvasSizeSection() {
             onBlur={applyCustom}
             onKeyDown={(e) => e.key === 'Enter' && applyCustom()}
             placeholder="H"
-            className="w-full bg-surface-container-highest border border-white/10 rounded px-2 py-1 text-[11px] font-headline text-on-surface outline-none focus:border-primary/50 text-center"
+            className="w-full bg-surface-container-highest border border-white/10 rounded px-2 py-0.5 text-[11px] font-headline text-on-surface outline-none focus:border-primary/50 text-center"
           />
           <button
             onClick={applyCustom}
-            className="shrink-0 px-2 py-1 rounded bg-primary/10 border border-primary/30 text-primary text-[10px] font-headline font-bold hover:bg-primary/20 transition-colors"
+            className="shrink-0 px-2 py-0.5 rounded bg-primary/10 border border-primary/30 text-primary text-[10px] font-headline font-bold hover:bg-primary/20 transition-colors"
           >
             ✓
           </button>

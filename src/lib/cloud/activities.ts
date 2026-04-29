@@ -30,7 +30,10 @@ export async function uploadActivityBlob(
     upsert: true,
     contentType: file.type || 'application/octet-stream',
   })
-  if (error) throw error
+  // Blob is content-addressed (hash = activityId), so "already exists" is fine — reuse it.
+  if (error && !error.message.includes('already exists') && !error.message.includes('Duplicate')) {
+    throw error
+  }
   return path
 }
 

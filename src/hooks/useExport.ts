@@ -183,7 +183,7 @@ export function useExport() {
               cardId = existing?.id ?? crypto.randomUUID()
             }
 
-            const thumbnailUrl = await uploadCardThumbnail(cardId, dataUrl).catch((err) => {
+            const thumbnailUrl = await uploadCardThumbnail(cardId, dataUrl, user.id).catch((err) => {
               console.warn('[trailsnap] thumbnail upload failed:', err)
               return null
             })

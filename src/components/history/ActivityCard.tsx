@@ -1,23 +1,27 @@
 import { useNavigate } from 'react-router-dom'
 import type { ActivityRow } from '../../lib/cloud/activities'
+import type { CardRow } from '../../lib/cloud/cards'
 import { formatDistance, formatDuration, formatDateTime } from '../../lib/format'
 
 interface Props {
   row: ActivityRow
+  card: CardRow | null
 }
 
-export function ActivityCard({ row }: Props) {
+export function ActivityCard({ row, card }: Props) {
   const navigate = useNavigate()
+  const isDraft = !card?.thumbnail_url
+  const thumbUrl = card?.thumbnail_url ?? null
 
   return (
     <button
       onClick={() => navigate(`/editor?activityId=${encodeURIComponent(row.id)}`)}
       className="group relative overflow-hidden rounded-xl bg-surface-container border border-white/5 hover:border-primary/40 transition-all text-left"
     >
-      <div className="aspect-[3/4] w-full bg-surface-container-highest overflow-hidden">
-        {row.thumbnail_url ? (
+      <div className="max-h-24 aspect-[1/1] w-full bg-surface-container-highest overflow-hidden relative">
+        {thumbUrl ? (
           <img
-            src={row.thumbnail_url}
+            src={thumbUrl}
             alt={row.file_name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
@@ -25,6 +29,11 @@ export function ActivityCard({ row }: Props) {
           <div className="w-full h-full flex items-center justify-center text-on-surface-variant">
             <span className="material-symbols-outlined text-[40px]">route</span>
           </div>
+        )}
+        {isDraft && (
+          <span className="absolute top-2 left-2 bg-surface-container/90 text-on-surface-variant font-headline font-bold text-[9px] uppercase tracking-widest px-2 py-0.5 rounded-full border border-white/10">
+            Draft
+          </span>
         )}
       </div>
       <div className="px-3 py-2.5 space-y-0.5">

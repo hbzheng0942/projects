@@ -24,6 +24,11 @@ export async function parseFile(file: File): Promise<ActivityData> {
       const buffer = await file.arrayBuffer()
       return await parseFIT(buffer, file.name)
     }
+    case 'kml': {
+      const { parseKML } = await import('./kml')
+      const text = await file.text()
+      return parseKML(text, file.name)
+    }
     default:
       throw new Error(`Unsupported file format: .${ext}`)
   }

@@ -174,7 +174,7 @@ export function PresetCards({ onSuccess }: PresetCardsProps = {}) {
   const handlePresetClick = (presetId: StylePresetId) => {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = '.gpx,.fit,.tcx'
+    input.accept = '.gpx,.fit,.tcx,.kml'
     input.onchange = async (e) => {
       const files = Array.from((e.target as HTMLInputElement).files ?? [])
       if (files.length === 0) return

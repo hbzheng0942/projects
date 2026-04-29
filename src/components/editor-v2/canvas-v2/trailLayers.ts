@@ -327,9 +327,13 @@ export function refitTrail(
 ) {
   const bounds = bbox(activity.geojson)
   const pad = Math.max(20, Math.min(containerW, containerH) * 0.08)
+  const aspectRatio = containerH / Math.max(containerW, 1)
+  // Tall portrait canvases can push fitBounds over a label-density threshold
+  // in the base map style, so cap zoom a little more aggressively there.
+  const maxZoom = aspectRatio >= 1.2 ? 11.4 : 12.2
   map.fitBounds(
     [[bounds[0], bounds[1]], [bounds[2], bounds[3]]],
-    { padding: pad, duration: 0 },
+    { padding: pad, duration: 0, maxZoom },
   )
 }
 
@@ -359,15 +363,35 @@ export function updateTrailPaint(map: mapboxgl.Map, trailStyle: TrailStyle) {
   } catch { /* style not ready */ }
 }
 
+type AnyLayerLike = {
+  type: string
+  id: string
+  layout?: Record<string, unknown>
+  metadata?: Record<string, unknown>
+  'source-layer'?: string
+  source?: string
+}
+
 /** Returns true for symbol layers that render text (label words). */
-function isTextLabelLayer(layer: { type: string; id: string; layout?: Record<string, unknown> }): boolean {
+function isTextLabelLayer(layer: AnyLayerLike): boolean {
   if (TRAIL_LAYER_IDS.has(layer.id)) return false
   if (layer.type !== 'symbol') return false
   const tf = layer.layout?.['text-field']
   return tf !== undefined && tf !== '' && tf !== null
 }
 
-type AnyLayerLike = { type: string; id: string; layout?: Record<string, unknown> }
+function isMajorContextLabel(layer: AnyLayerLike): boolean {
+  const id = layer.id.toLowerCase()
+  const sourceLayer = String(layer['source-layer'] ?? '').toLowerCase()
+
+  if (sourceLayer === 'place' || sourceLayer === 'settlement' || sourceLayer === 'state_label') return true
+  if (sourceLayer === 'water_name' || sourceLayer === 'marine_label' || sourceLayer === 'natural_label') return true
+  if (id.includes('place') || id.includes('settlement') || id.includes('state-label')) return true
+  if (id.includes('water') && id.includes('label')) return true
+  if (id.includes('natural') && id.includes('label')) return true
+
+  return false
+}
 
 /**
  * Hide or show all text-label layers in the currently loaded style.
@@ -375,11 +399,11 @@ type AnyLayerLike = { type: string; id: string; layout?: Record<string, unknown>
  */
 export function updateMapLabels(map: mapboxgl.Map, visible: boolean) {
   if (!map.isStyleLoaded()) return
-  const v = visible ? 'visible' : 'none'
   try {
     for (const layer of map.getStyle()?.layers ?? []) {
       if (!isTextLabelLayer(layer as AnyLayerLike)) continue
-      try { map.setLayoutProperty(layer.id, 'visibility', v) } catch { /* skip */ }
+      const keep = visible && isMajorContextLabel(layer as AnyLayerLike)
+      try { map.setLayoutProperty(layer.id, 'visibility', keep ? 'visible' : 'none') } catch { /* skip */ }
     }
   } catch { /* style not fully loaded */ }
 }

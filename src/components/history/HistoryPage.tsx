@@ -5,6 +5,7 @@ import { ActivityCard } from './ActivityCard'
 import { SignInModal } from '../account/SignInModal'
 import { useAuth } from '../../lib/auth/AuthProvider'
 import { listActivitiesForUser, type ActivityRow } from '../../lib/cloud/activities'
+import { listLatestCardsForUser, type CardRow } from '../../lib/cloud/cards'
 import { useStore } from '../../store'
 
 export function HistoryPage() {
@@ -13,14 +14,21 @@ export function HistoryPage() {
   const activity = useStore((s) => s.activity)
   const [signInOpen, setSignInOpen] = useState(false)
   const [rows, setRows] = useState<ActivityRow[] | null>(null)
+  const [cardMap, setCardMap] = useState<Record<string, CardRow>>({})
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!user) return
     let cancelled = false
-    listActivitiesForUser(user.id)
-      .then((data) => {
-        if (!cancelled) setRows(data)
+    Promise.all([
+      listActivitiesForUser(user.id),
+      listLatestCardsForUser(user.id),
+    ])
+      .then(([activities, cards]) => {
+        if (!cancelled) {
+          setRows(activities)
+          setCardMap(cards)
+        }
       })
       .catch((err) => {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load history')
@@ -78,8 +86,7 @@ export function HistoryPage() {
               Sign in to see your saved trails
             </h2>
             <p className="text-on-surface-variant text-sm mb-6 max-w-md">
-              History is tied to your account. Cards you export get saved here for quick reopening
-              from any device.
+              History is tied to your account. Drafts and exported cards are saved here so you can continue designing or re-download from any device.
             </p>
             <button
               onClick={() => setSignInOpen(true)}
@@ -102,7 +109,7 @@ export function HistoryPage() {
               No saved trails yet
             </h2>
             <p className="text-on-surface-variant text-sm mb-6 max-w-md">
-              Upload an activity, design your card, and click Export. The card will appear here.
+              Upload an activity, design your card, and click Save or Export. Your cards appear here.
             </p>
             <button
               onClick={() => navigate('/')}
@@ -114,7 +121,7 @@ export function HistoryPage() {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {rows.map((row) => (
-              <ActivityCard key={row.id} row={row} />
+              <ActivityCard key={row.id} row={row} card={cardMap[row.id] ?? null} />
             ))}
           </div>
         )}

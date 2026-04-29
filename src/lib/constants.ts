@@ -116,7 +116,7 @@ export function createDefaultWidgets(canvasWidth: number, canvasHeight: number):
   ]
 }
 
-export const SUPPORTED_EXTENSIONS = ['gpx', 'fit', 'tcx']
+export const SUPPORTED_EXTENSIONS = ['gpx', 'fit', 'tcx', 'kml']
 
 /** Colors for activityType mode in multi-activity view */
 export const ACTIVITY_TYPE_COLORS: Record<string, string> = {

@@ -17,10 +17,10 @@ const THUMB_BUCKET = 'card-thumbnails'
  * Compresses a full-resolution export dataURL to a grid-friendly thumbnail and
  * uploads it to public Storage. Returns the public URL.
  */
-export async function uploadCardThumbnail(cardId: string, fullDataUrl: string): Promise<string> {
+export async function uploadCardThumbnail(cardId: string, fullDataUrl: string, userId: string): Promise<string> {
   const thumbDataUrl = await downscaleDataUrl(fullDataUrl, 512)
   const blob = dataUrlToBlob(thumbDataUrl)
-  const path = `${cardId}.jpg`
+  const path = `${userId}/${cardId}.jpg`
   const { error } = await supabase.storage.from(THUMB_BUCKET).upload(path, blob, {
     upsert: true,
     contentType: 'image/jpeg',
@@ -65,4 +65,19 @@ export async function getLatestCardForActivity(activityId: string): Promise<Card
     .maybeSingle()
   if (error) throw error
   return (data as CardRow | null) ?? null
+}
+
+/** Returns the latest card for each activity, keyed by activity_id. */
+export async function listLatestCardsForUser(userId: string): Promise<Record<string, CardRow>> {
+  const { data, error } = await supabase
+    .from('cards')
+    .select('*')
+    .eq('user_id', userId)
+    .order('updated_at', { ascending: false })
+  if (error) throw error
+  const map: Record<string, CardRow> = {}
+  for (const row of (data ?? []) as CardRow[]) {
+    if (!map[row.activity_id]) map[row.activity_id] = row
+  }
+  return map
 }
