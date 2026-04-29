@@ -111,7 +111,7 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
     if (newUrl === prevStyleRef.current) return
     prevStyleRef.current = newUrl
     // diff:false forces full reload so style.load always fires reliably.
-    map.setStyle(newUrl, { diff: false })
+    map.setStyle(newUrl, { diff: false } as any)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapStyle])
 

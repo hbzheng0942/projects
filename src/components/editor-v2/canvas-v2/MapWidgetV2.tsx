@@ -92,7 +92,7 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
     prevStyleRef.current = newUrl
     // diff:false forces a full style reload so style.load always fires.
     // style.load handler re-applies labels, opacity, trail layers, etc.
-    map.setStyle(newUrl, { diff: false })
+  map.setStyle(newUrl, { diff: false } as any)
   }, [mapStyle, activity])
 
   // React to trailStyle changes
