@@ -62,24 +62,28 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
       let done = 0
       const results = await Promise.all(
         files.map(async (file) => {
-          const id = `${file.name}-${file.size}-${file.lastModified}`
+          const fallbackId = `${file.name}-${file.size}-${file.lastModified}`
           try {
-            const data = await parseFile(file)
+            const [data, hash] = await Promise.all([
+              parseFile(file),
+              hashFile(file).catch(() => fallbackId),
+            ])
             done += 1
             setParseProgress({ done, total: files.length })
             const record: ActivityRecord = {
-              id,
+              id: hash,
               fileName: file.name,
               data,
               activityType: inferMultiActivityType(data.sportHint, sportType),
               startTime: data.summary.startTime || new Date(file.lastModified).toISOString(),
+              file,
             }
             return record
           } catch (err) {
             done += 1
             setParseProgress({ done, total: files.length })
             const record: ActivityRecord = {
-              id,
+              id: fallbackId,
               fileName: file.name,
               data: null,
               activityType: 'other',

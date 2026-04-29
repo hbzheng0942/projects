@@ -11,41 +11,46 @@ import {
   downloadActivityBlob,
   touchActivity,
 } from '../../lib/cloud/activities'
-import { getLatestCardForActivity } from '../../lib/cloud/cards'
+import { getCardById } from '../../lib/cloud/cards'
+import type { SerializedDesign } from '../../lib/cloud/serialize'
 import { parseFile } from '../../parsers'
 import type { CanvasPreset } from '../../types/canvas'
 
 export function EditorPageV2() {
   const activity = useStore((s) => s.activity)
-  const currentFileHash = useStore((s) => s.currentFileHash)
+  const currentCardId = useStore((s) => s.currentCardId)
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const activityIdParam = searchParams.get('activityId')
+  const cardIdParam = searchParams.get('cardId')
   const { user, loading: authLoading } = useAuth()
-  const [hydrating, setHydrating] = useState(!!activityIdParam)
+  const [hydrating, setHydrating] = useState(!!cardIdParam)
   const attempted = useRef<string | null>(null)
 
-  // Hydrate from cloud when ?activityId is present and the store doesn't already
-  // have it loaded. Runs at most once per id.
   useEffect(() => {
-    if (!activityIdParam) return
-    if (currentFileHash === activityIdParam) {
+    if (!cardIdParam) return
+    if (currentCardId === cardIdParam && activity) {
       setHydrating(false)
       return
     }
     if (authLoading) return
     if (!user) {
-      // Anonymous deep-link to a saved activity isn't viable — bounce home.
       setHydrating(false)
       navigate('/')
       return
     }
-    if (attempted.current === activityIdParam) return
-    attempted.current = activityIdParam
+    if (attempted.current === cardIdParam) return
+    attempted.current = cardIdParam
 
     ;(async () => {
       try {
-        const row = await getActivityById(activityIdParam)
+        const card = await getCardById(cardIdParam)
+        if (!card || card.kind !== 'single' || card.activity_ids.length === 0) {
+          setHydrating(false)
+          navigate('/')
+          return
+        }
+        const activityId = card.activity_ids[0]
+        const row = await getActivityById(activityId)
         if (!row) {
           setHydrating(false)
           navigate('/')
@@ -60,43 +65,38 @@ export function EditorPageV2() {
         store.setActivity(parsed)
         store.setActivityFile(file, row.id)
 
-        // Overlay the saved design on top of the freshly-defaulted state.
-        const card = await getLatestCardForActivity(row.id)
-        if (card) {
-          const d = card.design_json
-          useStore.setState({
-            mapStyle: d.mapStyle,
-            trailStyle: { ...d.trailStyle },
-            background: { ...d.background },
-            templateId: d.templateId,
-            slotAssignments: { ...d.slotAssignments },
-            stylePresetId: d.stylePresetId,
-            slotOverrides: { ...d.slotOverrides },
-            canvasSize: { ...d.canvasSize, preset: d.canvasSize.preset as CanvasPreset },
-            fontColor: d.fontColor,
-            mapOpacity: d.mapOpacity,
-            kmMarkers: d.kmMarkers,
-            gradientEncoding: d.gradientEncoding,
-            editorMode: d.editorMode,
-            currentCardId: card.id,
-          })
-        }
+        const d = card.design_json as SerializedDesign
+        useStore.setState({
+          mapStyle: d.mapStyle,
+          trailStyle: { ...d.trailStyle },
+          background: { ...d.background },
+          templateId: d.templateId,
+          slotAssignments: { ...d.slotAssignments },
+          stylePresetId: d.stylePresetId,
+          slotOverrides: { ...d.slotOverrides },
+          canvasSize: { ...d.canvasSize, preset: d.canvasSize.preset as CanvasPreset },
+          fontColor: d.fontColor,
+          mapOpacity: d.mapOpacity,
+          kmMarkers: d.kmMarkers,
+          gradientEncoding: d.gradientEncoding,
+          editorMode: d.editorMode,
+          currentCardId: card.id,
+        })
         await touchActivity(row.id).catch(() => {})
         setHydrating(false)
       } catch (err) {
-        console.warn('[trailsnap] failed to hydrate activity:', err)
+        console.warn('[trailsnap] failed to hydrate card:', err)
         setHydrating(false)
         navigate('/')
       }
     })()
-  }, [activityIdParam, currentFileHash, user, authLoading, navigate])
+  }, [cardIdParam, currentCardId, activity, user, authLoading, navigate])
 
-  // Bounce to landing only when there's nothing to recover from.
   useEffect(() => {
     if (activity) return
-    if (activityIdParam && hydrating) return
+    if (cardIdParam && hydrating) return
     navigate('/')
-  }, [activity, hydrating, activityIdParam, navigate])
+  }, [activity, hydrating, cardIdParam, navigate])
 
   if (!activity) return null
 

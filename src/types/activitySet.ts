@@ -12,6 +12,8 @@ export interface ActivityRecord {
   /** ISO timestamp of start; falls back to file added-at if missing. */
   startTime: string
   parseError?: string
+  /** Original uploaded File — retained in-memory so save/export can upload its bytes. Not present for cloud-rehydrated records. */
+  file?: File
 }
 
 export interface ActivitySetAggregates {

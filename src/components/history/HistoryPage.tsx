@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { TopNav } from '../layout/TopNav'
-import { ActivityCard } from './ActivityCard'
+import { CardCard } from './CardCard'
 import { SignInModal } from '../account/SignInModal'
 import { useAuth } from '../../lib/auth/AuthProvider'
-import { listActivitiesForUser, type ActivityRow } from '../../lib/cloud/activities'
-import { listLatestCardsForUser, type CardRow } from '../../lib/cloud/cards'
+import { listCardsForUser, type CardRow } from '../../lib/cloud/cards'
 import { useStore } from '../../store'
 
 export function HistoryPage() {
@@ -13,22 +12,22 @@ export function HistoryPage() {
   const navigate = useNavigate()
   const activity = useStore((s) => s.activity)
   const [signInOpen, setSignInOpen] = useState(false)
-  const [rows, setRows] = useState<ActivityRow[] | null>(null)
-  const [cardMap, setCardMap] = useState<Record<string, CardRow>>({})
+  const [cards, setCards] = useState<CardRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  const refresh = useCallback(() => {
+    if (!user) return
+    listCardsForUser(user.id)
+      .then((data) => setCards(data))
+      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load history'))
+  }, [user])
 
   useEffect(() => {
     if (!user) return
     let cancelled = false
-    Promise.all([
-      listActivitiesForUser(user.id),
-      listLatestCardsForUser(user.id),
-    ])
-      .then(([activities, cards]) => {
-        if (!cancelled) {
-          setRows(activities)
-          setCardMap(cards)
-        }
+    listCardsForUser(user.id)
+      .then((data) => {
+        if (!cancelled) setCards(data)
       })
       .catch((err) => {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load history')
@@ -39,19 +38,14 @@ export function HistoryPage() {
   }, [user])
 
   function handleBack() {
-    // Prefer browser-back when there is somewhere to go; otherwise fall back to
-    // landing (or the active editor session, if one exists).
-    if (window.history.length > 1) {
-      navigate(-1)
-    } else {
-      navigate(activity ? '/editor' : '/')
-    }
+    if (window.history.length > 1) navigate(-1)
+    else navigate(activity ? '/editor' : '/')
   }
 
   return (
     <div className="min-h-screen overflow-y-auto">
       <TopNav />
-      <main className="max-w-6xl mx-auto px-6 py-10">
+      <main className="max-w-3xl mx-auto px-6 py-10">
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
             <button
@@ -98,9 +92,9 @@ export function HistoryPage() {
           </div>
         ) : error ? (
           <div className="text-red-400 text-sm">{error}</div>
-        ) : rows === null ? (
+        ) : cards === null ? (
           <div className="text-on-surface-variant">Loading your trails…</div>
-        ) : rows.length === 0 ? (
+        ) : cards.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <span className="material-symbols-outlined text-[64px] text-on-surface-variant mb-4">
               route
@@ -120,8 +114,8 @@ export function HistoryPage() {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {rows.map((row) => (
-              <ActivityCard key={row.id} row={row} card={cardMap[row.id] ?? null} />
+            {cards.map((card) => (
+              <CardCard key={card.id} row={card} userId={user.id} onChange={refresh} />
             ))}
           </div>
         )}

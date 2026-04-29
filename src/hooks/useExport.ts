@@ -2,9 +2,9 @@ import { useState, useCallback } from 'react'
 import { toCanvas, toJpeg } from 'html-to-image'
 import { useStore } from '../store'
 import { supabase } from '../lib/supabase'
-import { serializeDesign } from '../lib/cloud/serialize'
+import { serializeDesign, serializeMultiDesign } from '../lib/cloud/serialize'
 import { uploadActivityBlob, upsertActivity } from '../lib/cloud/activities'
-import { uploadCardThumbnail, upsertCard, getLatestCardForActivity } from '../lib/cloud/cards'
+import { uploadCardThumbnail, upsertCard, getCardById } from '../lib/cloud/cards'
 
 type ExportFormat = 'png' | 'jpg' | 'webp'
 
@@ -26,8 +26,16 @@ export function useExport() {
         await new Promise((r) => requestAnimationFrame(r))
         await new Promise((r) => requestAnimationFrame(r))
 
-        // 2. Wait for fonts
+        // 2. Wait for fonts (including Material Symbols)
         await document.fonts.ready
+        // Force Material Symbols to load by checking specific glyph
+        const testSpan = document.createElement('span')
+        testSpan.className = 'material-symbols-outlined'
+        testSpan.style.visibility = 'hidden'
+        testSpan.textContent = 'location_on'
+        document.body.appendChild(testSpan)
+        await new Promise(r => setTimeout(r, 100)) // Give font time to render
+        testSpan.remove()
 
         const canvasEl = document.getElementById('card-canvas')
         if (!canvasEl) throw new Error('Canvas element not found')
@@ -84,28 +92,39 @@ export function useExport() {
           }
         }
 
-        // Full-DOM capture: preserve the original card layout and only raise
-        // the raster output density for 2x / 3x exports.
+        // Scale DOM so fonts/text render at the target density
+        // (pixelRatio alone doesn't scale the DOM, just the canvas resolution)
+        const originalTransform = canvasEl.style.transform
+        if (scale !== 1) {
+          canvasEl.style.transform = `scale(${scale})`
+          canvasEl.style.transformOrigin = 'top left'
+        }
+
         const captureOptions = {
-          width: canvasSize.width,
-          height: canvasSize.height,
+          width: canvasSize.width * scale,
+          height: canvasSize.height * scale,
           style: {
             transform: 'none',
             transformOrigin: 'top left',
           },
-          pixelRatio: scale,
+          pixelRatio: 1,
           cacheBust: true,
         }
 
         let dataUrl: string
-        if (format === 'jpg') {
-          dataUrl = await toJpeg(canvasEl, { ...captureOptions, quality: 0.95 })
-        } else if (format === 'webp') {
-          const canvas = await toCanvas(canvasEl, captureOptions)
-          dataUrl = canvas.toDataURL('image/webp', 0.95)
-        } else {
-          const canvas = await toCanvas(canvasEl, captureOptions)
-          dataUrl = canvas.toDataURL('image/png')
+        try {
+          if (format === 'jpg') {
+            dataUrl = await toJpeg(canvasEl, { ...captureOptions, quality: 0.95 })
+          } else if (format === 'webp') {
+            const canvas = await toCanvas(canvasEl, captureOptions)
+            dataUrl = canvas.toDataURL('image/webp', 0.95)
+          } else {
+            const canvas = await toCanvas(canvasEl, captureOptions)
+            dataUrl = canvas.toDataURL('image/png')
+          }
+        } finally {
+          // Restore original scale
+          canvasEl.style.transform = originalTransform
         }
 
         // Composite mapbox canvases on top for crisp output
@@ -156,50 +175,80 @@ export function useExport() {
           }
         }
 
-        // Persist to cloud history *only* when the user is signed in. Drafts
-        // (anonymous edits) are never saved — by design.
+        // Persist to cloud history *only* when the user is signed in.
         try {
           const { data: sessionData } = await supabase.auth.getSession()
           const user = sessionData.session?.user
-          const { activity, currentFile, currentFileHash, currentCardId } = useStore.getState()
-          if (user && activity && currentFile && currentFileHash) {
-            const ext = (currentFile.name.split('.').pop() ?? 'gpx').toLowerCase()
-            const blobPath = await uploadActivityBlob(user.id, currentFileHash, ext, currentFile)
-            await upsertActivity({
-              id: currentFileHash,
-              userId: user.id,
-              fileName: currentFile.name,
-              ext,
-              parsed: activity,
-              blobPath,
-            })
+          if (user) {
+            const state = useStore.getState()
+            const isMulti = !!state.activitySet && state.activitySet.activities.length > 0
 
-            // Reuse an existing card row if we have one, otherwise look it up
-            // (in case the user opened this activity from history) or mint a
-            // new one.
-            let cardId = currentCardId
-            if (!cardId) {
-              const existing = await getLatestCardForActivity(currentFileHash)
-              cardId = existing?.id ?? crypto.randomUUID()
+            const existing = state.currentCardId ? await getCardById(state.currentCardId) : null
+            const cardId = existing?.id ?? crypto.randomUUID()
+
+            let activityIds: string[] = []
+            let title = existing?.title ?? 'Untitled'
+            let design: ReturnType<typeof serializeDesign> | ReturnType<typeof serializeMultiDesign>
+            let kind: 'single' | 'multi'
+
+            if (isMulti) {
+              const set = state.activitySet!
+              for (const r of set.activities) {
+                if (!r.data || r.parseError) continue
+                const ext = (r.fileName.split('.').pop() ?? 'gpx').toLowerCase()
+                if (r.file) {
+                  const blobPath = await uploadActivityBlob(user.id, r.id, ext, r.file)
+                  await upsertActivity({
+                    id: r.id,
+                    userId: user.id,
+                    fileName: r.fileName,
+                    ext,
+                    parsed: r.data,
+                    blobPath,
+                  })
+                }
+                activityIds.push(r.id)
+              }
+              if (!existing) title = `Multi-Activity (${activityIds.length})`
+              design = serializeMultiDesign(state)
+              kind = 'multi'
+            } else if (state.activity && state.currentFile && state.currentFileHash) {
+              const ext = (state.currentFile.name.split('.').pop() ?? 'gpx').toLowerCase()
+              const blobPath = await uploadActivityBlob(user.id, state.currentFileHash, ext, state.currentFile)
+              await upsertActivity({
+                id: state.currentFileHash,
+                userId: user.id,
+                fileName: state.currentFile.name,
+                ext,
+                parsed: state.activity,
+                blobPath,
+              })
+              activityIds = [state.currentFileHash]
+              if (!existing) title = state.currentFile.name.replace(/\.(gpx|fit|tcx|kml)$/i, '')
+              design = serializeDesign(state)
+              kind = 'single'
+            } else {
+              throw new Error('Nothing to export')
             }
 
             const thumbnailUrl = await uploadCardThumbnail(cardId, dataUrl, user.id).catch((err) => {
               console.warn('[trailsnap] thumbnail upload failed:', err)
-              return null
+              return existing?.thumbnail_url ?? null
             })
 
             await upsertCard({
               id: cardId,
               userId: user.id,
-              activityId: currentFileHash,
-              design: serializeDesign(useStore.getState()),
+              title,
+              kind,
+              status: 'exported',
+              activityIds,
+              design,
               thumbnailUrl,
             })
             useStore.getState().setCurrentCardId(cardId)
           }
         } catch (cloudErr) {
-          // Cloud persistence is best-effort — the export itself already
-          // succeeded, so don't fail the user-visible flow.
           console.warn('[trailsnap] cloud save failed:', cloudErr)
         }
 

@@ -31,12 +31,13 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
   const editorMode = useStore((s) => s.editorMode)
   const setEditorMode = useStore((s) => s.setEditorMode)
   const { user } = useAuth()
-  const { isSaving, saveSuccess, saveDraft } = useSaveDraft()
   const [signInOpen, setSignInOpen] = useState(false)
 
   const isMulti = location.pathname.startsWith('/editor/multi')
   const hasSingle = !!activity
   const hasMulti = !!activitySet && activitySet.activities.length > 0
+
+  const { isSaving, saveSuccess, saveDraft } = useSaveDraft()
 
   // Header displays single or aggregate stats based on current route
   const aggregates = activitySet?.aggregates
@@ -193,7 +194,7 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
             </button>
           </div>
         )}
-        {showStats && activity && (
+        {showStats && (activity || (isMulti && activitySet?.activities.length)) && (
           <button
             onClick={async () => {
               if (!user) { setSignInOpen(true); return }

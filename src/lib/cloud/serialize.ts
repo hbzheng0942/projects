@@ -8,6 +8,8 @@ import type {
 } from '../../types/canvas'
 import type { TemplateId, StylePresetId } from '../../templates/types'
 import type { WidgetPosition, WidgetType } from '../../types/canvas'
+import type { MultiWidgetType } from '../multiWidgetValue'
+import type { MultiLayoutTemplate, TrailColorMode } from '../../types/activitySet'
 
 export interface SerializedDesign {
   mapStyle: MapStyleId
@@ -39,6 +41,36 @@ export function serializeDesign(s: TrailSnapStore): SerializedDesign {
     mapOpacity: s.mapOpacity,
     kmMarkers: s.kmMarkers,
     gradientEncoding: s.gradientEncoding,
+    editorMode: s.editorMode,
+  }
+}
+
+export interface SerializedMultiDesign {
+  mapStyle: MapStyleId
+  trailStyle: TrailStyle
+  background: BackgroundConfig
+  layoutTemplate: MultiLayoutTemplate
+  multiSlotAssignments: Record<string, MultiWidgetType | null>
+  stylePresetId: StylePresetId
+  canvasSize: CanvasSize
+  fontColor: string | null
+  mapOpacity: number
+  trailColorMode: TrailColorMode
+  editorMode: EditorMode
+}
+
+export function serializeMultiDesign(s: TrailSnapStore): SerializedMultiDesign {
+  return {
+    mapStyle: s.mapStyle,
+    trailStyle: { ...s.trailStyle },
+    background: { ...s.background },
+    layoutTemplate: s.layoutTemplate,
+    multiSlotAssignments: { ...s.multiSlotAssignments },
+    stylePresetId: s.stylePresetId,
+    canvasSize: { ...s.canvasSize },
+    fontColor: s.fontColor,
+    mapOpacity: s.mapOpacity,
+    trailColorMode: s.trailColorMode,
     editorMode: s.editorMode,
   }
 }

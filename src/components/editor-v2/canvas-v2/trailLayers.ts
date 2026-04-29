@@ -372,25 +372,14 @@ type AnyLayerLike = {
   source?: string
 }
 
+const labelVisibilitySnapshots = new WeakMap<mapboxgl.Map, Map<string, 'visible' | 'none'>>()
+
 /** Returns true for symbol layers that render text (label words). */
 function isTextLabelLayer(layer: AnyLayerLike): boolean {
   if (TRAIL_LAYER_IDS.has(layer.id)) return false
   if (layer.type !== 'symbol') return false
   const tf = layer.layout?.['text-field']
   return tf !== undefined && tf !== '' && tf !== null
-}
-
-function isMajorContextLabel(layer: AnyLayerLike): boolean {
-  const id = layer.id.toLowerCase()
-  const sourceLayer = String(layer['source-layer'] ?? '').toLowerCase()
-
-  if (sourceLayer === 'place' || sourceLayer === 'settlement' || sourceLayer === 'state_label') return true
-  if (sourceLayer === 'water_name' || sourceLayer === 'marine_label' || sourceLayer === 'natural_label') return true
-  if (id.includes('place') || id.includes('settlement') || id.includes('state-label')) return true
-  if (id.includes('water') && id.includes('label')) return true
-  if (id.includes('natural') && id.includes('label')) return true
-
-  return false
 }
 
 /**
@@ -400,16 +389,29 @@ function isMajorContextLabel(layer: AnyLayerLike): boolean {
 export function updateMapLabels(map: mapboxgl.Map, visible: boolean) {
   if (!map.isStyleLoaded()) return
   try {
+    const snapshot = labelVisibilitySnapshots.get(map)
     for (const layer of map.getStyle()?.layers ?? []) {
       if (!isTextLabelLayer(layer as AnyLayerLike)) continue
-      const keep = visible && isMajorContextLabel(layer as AnyLayerLike)
-      try { map.setLayoutProperty(layer.id, 'visibility', keep ? 'visible' : 'none') } catch { /* skip */ }
+      const originalVisibility = snapshot?.get(layer.id) ?? 'visible'
+      const nextVisibility = visible ? originalVisibility : 'none'
+      try { map.setLayoutProperty(layer.id, 'visibility', nextVisibility) } catch { /* skip */ }
     }
   } catch { /* style not fully loaded */ }
 }
 
-/** No-op kept for call-site compatibility. */
-export function snapshotLabelVisibility(_map: mapboxgl.Map) { /* no-op */ }
+/** Snapshot the style's original label visibilities so toggle-off/toggle-on is reversible. */
+export function snapshotLabelVisibility(map: mapboxgl.Map) {
+  if (!map.isStyleLoaded()) return
+  try {
+    const snapshot = new Map<string, 'visible' | 'none'>()
+    for (const layer of map.getStyle()?.layers ?? []) {
+      if (!isTextLabelLayer(layer as AnyLayerLike)) continue
+      const visibility = layer.layout?.visibility === 'none' ? 'none' : 'visible'
+      snapshot.set(layer.id, visibility)
+    }
+    labelVisibilitySnapshots.set(map, snapshot)
+  } catch { /* style not fully loaded */ }
+}
 
 /**
  * Sets the opacity of all non-trail base-map layers.

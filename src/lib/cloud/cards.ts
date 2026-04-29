@@ -1,22 +1,25 @@
 import { supabase } from '../supabase'
 import { dataUrlToBlob, downscaleDataUrl } from './serialize'
-import type { SerializedDesign } from './serialize'
+import type { SerializedDesign, SerializedMultiDesign } from './serialize'
+
+export type CardKind = 'single' | 'multi'
+export type CardStatus = 'draft' | 'exported'
 
 export interface CardRow {
   id: string
   user_id: string
-  activity_id: string
-  design_json: SerializedDesign
+  title: string
+  kind: CardKind
+  status: CardStatus
+  activity_ids: string[]
+  design_json: SerializedDesign | SerializedMultiDesign
   thumbnail_url: string | null
+  created_at: string
   updated_at: string
 }
 
 const THUMB_BUCKET = 'card-thumbnails'
 
-/**
- * Compresses a full-resolution export dataURL to a grid-friendly thumbnail and
- * uploads it to public Storage. Returns the public URL.
- */
 export async function uploadCardThumbnail(cardId: string, fullDataUrl: string, userId: string): Promise<string> {
   const thumbDataUrl = await downscaleDataUrl(fullDataUrl, 512)
   const blob = dataUrlToBlob(thumbDataUrl)
@@ -34,14 +37,20 @@ export async function uploadCardThumbnail(cardId: string, fullDataUrl: string, u
 export async function upsertCard(input: {
   id: string
   userId: string
-  activityId: string
-  design: SerializedDesign
+  title: string
+  kind: CardKind
+  status: CardStatus
+  activityIds: string[]
+  design: SerializedDesign | SerializedMultiDesign
   thumbnailUrl: string | null
 }): Promise<CardRow> {
   const row = {
     id: input.id,
     user_id: input.userId,
-    activity_id: input.activityId,
+    title: input.title,
+    kind: input.kind,
+    status: input.status,
+    activity_ids: input.activityIds,
     design_json: input.design,
     thumbnail_url: input.thumbnailUrl,
     updated_at: new Date().toISOString(),
@@ -55,29 +64,37 @@ export async function upsertCard(input: {
   return data as CardRow
 }
 
-export async function getLatestCardForActivity(activityId: string): Promise<CardRow | null> {
+export async function getCardById(id: string): Promise<CardRow | null> {
   const { data, error } = await supabase
     .from('cards')
     .select('*')
-    .eq('activity_id', activityId)
-    .order('updated_at', { ascending: false })
-    .limit(1)
+    .eq('id', id)
     .maybeSingle()
   if (error) throw error
   return (data as CardRow | null) ?? null
 }
 
-/** Returns the latest card for each activity, keyed by activity_id. */
-export async function listLatestCardsForUser(userId: string): Promise<Record<string, CardRow>> {
+export async function listCardsForUser(userId: string): Promise<CardRow[]> {
   const { data, error } = await supabase
     .from('cards')
     .select('*')
     .eq('user_id', userId)
     .order('updated_at', { ascending: false })
   if (error) throw error
-  const map: Record<string, CardRow> = {}
-  for (const row of (data ?? []) as CardRow[]) {
-    if (!map[row.activity_id]) map[row.activity_id] = row
-  }
-  return map
+  return (data ?? []) as CardRow[]
+}
+
+export async function renameCard(id: string, title: string): Promise<void> {
+  const { error } = await supabase
+    .from('cards')
+    .update({ title, updated_at: new Date().toISOString() })
+    .eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteCard(id: string, userId: string): Promise<void> {
+  // Best-effort thumbnail removal; ignore errors.
+  await supabase.storage.from(THUMB_BUCKET).remove([`${userId}/${id}.jpg`]).catch(() => null)
+  const { error } = await supabase.from('cards').delete().eq('id', id)
+  if (error) throw error
 }

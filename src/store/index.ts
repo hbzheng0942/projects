@@ -167,6 +167,8 @@ export interface TrailSnapStore {
 
   activitySet: ActivitySet | null
   setActivitySet: (records: ActivityRecord[]) => void
+  /** Like setActivitySet but does not reset layout/colorMode/slot assignments. Used when hydrating a saved card. */
+  setActivitySetPreserveDesign: (records: ActivityRecord[]) => void
   addActivitiesToSet: (records: ActivityRecord[]) => void
   toggleActivity: (id: string) => void
   setActiveIds: (ids: string[]) => void
@@ -504,6 +506,19 @@ export const useStore = create<TrailSnapStore>((set) => ({
       trailColorMode: 'uniform',
       splitPanelAuto: false,
       multiSlotAssignments: seedMultiAssignments('unified_canvas'),
+    })
+  },
+  setActivitySetPreserveDesign: (records) => {
+    const sorted = [...records].sort((a, b) => a.startTime.localeCompare(b.startTime))
+    const activeIds = sorted.filter((r) => !r.parseError && r.data).map((r) => r.id)
+    const aggregates = computeAggregates(sorted, activeIds)
+    set({
+      activitySet: {
+        id: `set-${Date.now()}`,
+        activities: sorted,
+        activeIds,
+        aggregates,
+      },
     })
   },
   addActivitiesToSet: (records) =>
