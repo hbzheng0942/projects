@@ -68,7 +68,7 @@ export function CardCard({ row, userId, onChange }: Props) {
       onClick={handleOpen}
       className="group relative overflow-hidden rounded-xl bg-surface-container border border-white/5 hover:border-primary/40 transition-all text-left cursor-pointer"
     >
-      <div className="aspect-[3/4] w-full bg-surface-container-highest overflow-hidden relative">
+      <div className="aspect-[1/1] w-full bg-surface-container-highest overflow-hidden relative">
         {row.thumbnail_url ? (
           <img
             src={row.thumbnail_url}

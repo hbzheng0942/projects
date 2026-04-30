@@ -33,6 +33,7 @@ export function MultiSlotView({
   const fontVisible = useStore((s) => s.fontVisible)
   const preset = STYLE_PRESETS[presetId]
   const primaryColor = fontColor ?? trailColor
+  const detailColor = primaryColor
 
   if (!activitySet) return null
   if (!fontVisible && assignment) return null
@@ -101,7 +102,7 @@ export function MultiSlotView({
         <div
           style={{
             fontFamily: preset.typography.bodyFamily,
-            color: preset.typography.onSurfaceColor,
+            color: detailColor,
             fontSize: labelPx,
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
@@ -127,7 +128,7 @@ export function MultiSlotView({
           <span
             style={{
               fontSize: unitPx,
-              color: preset.typography.onSurfaceColor,
+              color: detailColor,
               fontWeight: 500,
               fontFamily: preset.typography.bodyFamily,
               letterSpacing: '0.08em',
@@ -141,7 +142,7 @@ export function MultiSlotView({
         <div
           style={{
             fontFamily: preset.typography.bodyFamily,
-            color: preset.typography.onSurfaceColor,
+            color: detailColor,
             fontSize: labelPx,
             letterSpacing: '0.1em',
             textTransform: 'uppercase',

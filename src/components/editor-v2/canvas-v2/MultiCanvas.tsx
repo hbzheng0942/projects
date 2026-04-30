@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Rnd } from 'react-rnd'
 import { useStore } from '../../../store'
 import { resolveMultiLayout } from '../../../templates/applyMultiTemplate'
@@ -102,6 +102,14 @@ export function MultiCanvas() {
     }
     return out
   }, [baseLayout, slotOverrides])
+
+  const handleSlotClick = useCallback(
+    (slotId: string, e: React.MouseEvent) => {
+      e.stopPropagation()
+      setSelectedSlotIds([slotId])
+    },
+    [setSelectedSlotIds],
+  )
 
   const bgOpacity = background.opacity ?? 1
   let bgStyle: React.CSSProperties = {}
@@ -231,7 +239,7 @@ export function MultiCanvas() {
                           width: ref.offsetWidth, height: ref.offsetHeight,
                         })
                       }
-                      onMouseDown={() => setSelectedSlotIds([id])}
+                      onMouseDown={(e) => handleSlotClick(id, e as unknown as React.MouseEvent)}
                       onClick={(e: React.MouseEvent) => e.stopPropagation()}
                       minWidth={80}
                       minHeight={80}
@@ -277,7 +285,8 @@ export function MultiCanvas() {
                         width: ref.offsetWidth, height: ref.offsetHeight,
                       })
                     }
-                    onMouseDown={() => setSelectedSlotIds([id])}
+                    onMouseDown={(e) => handleSlotClick(id, e as unknown as React.MouseEvent)}
+                    onClick={(e: React.MouseEvent) => e.stopPropagation()}
                     minWidth={60}
                     minHeight={40}
                     style={{ zIndex: 1 }}
@@ -286,7 +295,7 @@ export function MultiCanvas() {
                       resolved={{ ...resolved, px: { x: 0, y: 0, w: resolved.px.w, h: resolved.px.h } }}
                       assignment={assignments[id] ?? null}
                       isSelected={isSelected}
-                      onSelect={() => setSelectedSlotIds([id])}
+                      onSelect={(e) => handleSlotClick(id, e)}
                       embedded
                     />
                     {isSelected && (

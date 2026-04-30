@@ -352,9 +352,9 @@ export const TEMPLATES: Record<TemplateId, Template> = {
       'sec-3': 'elevation',
     },
     watermarkPositions: {
-      '1:1': { x: 0.85, y: 0.97 },
-      '3:4': { x: 0.85, y: 0.98 },
-      '9:16': { x: 0.85, y: 0.98 },
+      '1:1': { x: 0.5, y: 0.97 },
+      '3:4': { x: 0.5, y: 0.98 },
+      '9:16': { x: 0.5, y: 0.98 },
       '16:9': { x: 0.95, y: 0.98 },
     },
   },

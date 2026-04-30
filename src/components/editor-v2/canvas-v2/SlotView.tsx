@@ -39,6 +39,7 @@ export function SlotView({
   const fontVisible = useStore((s) => s.fontVisible)
   const preset = STYLE_PRESETS[presetId]
   const primaryColor = fontColor ?? trailColor
+  const detailColor = primaryColor
 
   if (!activity) return null
   // When fonts hidden, still show placeholder but hide assigned values
@@ -106,7 +107,7 @@ export function SlotView({
         <div
           style={{
             fontFamily: preset.typography.bodyFamily,
-            color: preset.typography.onSurfaceColor,
+            color: detailColor,
             fontSize: labelPx,
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
@@ -132,7 +133,7 @@ export function SlotView({
           <span
             style={{
               fontSize: unitPx,
-              color: preset.typography.onSurfaceColor,
+              color: detailColor,
               fontWeight: 500,
               fontFamily: preset.typography.bodyFamily,
               letterSpacing: '0.08em',
@@ -146,7 +147,7 @@ export function SlotView({
         <div
           style={{
             fontFamily: preset.typography.bodyFamily,
-            color: preset.typography.onSurfaceColor,
+            color: detailColor,
             fontSize: labelPx,
             letterSpacing: '0.1em',
             textTransform: 'uppercase',
