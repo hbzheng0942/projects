@@ -117,7 +117,7 @@ export function parseAppleHealthXML(text: string, fileName: string): ActivityDat
 
   // Sport hint
   const ahType = workout.getAttribute('workoutActivityType') ?? ''
-  const sportHint = AH_ACTIVITY_TYPE_MAP[ahType] ?? ahType.replace('HKWorkoutActivityType', '').toLowerCase() || undefined
+  const sportHint = AH_ACTIVITY_TYPE_MAP[ahType] ?? (ahType.replace('HKWorkoutActivityType', '').toLowerCase() || undefined)
 
   // Heart rate from <WorkoutStatistics>
   let avgHeartRate: number | undefined
