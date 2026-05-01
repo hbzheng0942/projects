@@ -330,7 +330,7 @@ export function BackgroundSection({
 
   return (
     <>
-      <section className="space-y-2">
+      <section className="space-y-1">
         <label className="font-headline text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
           Background
         </label>

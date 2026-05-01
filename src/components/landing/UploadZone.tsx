@@ -63,14 +63,14 @@ export function UploadZone({ onSuccess, onMultiSuccess }: UploadZoneProps = {}) 
             </div>
             <p className="font-headline text-on-surface font-medium">
               {uploadMode === 'multi'
-                ? 'Drag up to 100 FIT / GPX / TCX / KML files'
-                : 'Drag FIT / GPX / TCX / KML file here'}
+                ? 'Drag up to 100 FIT / GPX / TCX / KML / XML files'
+                : 'Drag FIT / GPX / TCX / KML / XML file here'}
             </p>
             <p className="text-[12px] text-on-surface-variant mt-2 font-headline uppercase tracking-wider">
               Or click to browse
             </p>
             <p className="text-[11px] text-on-surface-variant/50 mt-3 font-headline tracking-wider">
-              .fit &nbsp; .gpx &nbsp; .tcx &nbsp; .kml
+              .fit &nbsp; .gpx &nbsp; .tcx &nbsp; .kml &nbsp; .xml
             </p>
           </>
         )}

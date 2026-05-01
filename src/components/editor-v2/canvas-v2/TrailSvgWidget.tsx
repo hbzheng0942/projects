@@ -116,9 +116,8 @@ export function TrailSvgWidget({ px, embedded = false }: TrailSvgWidgetProps) {
               <rect width="4" height="4" fill="#111" /><rect x="4" y="4" width="4" height="4" fill="#111" />
               <rect x="4" y="0" width="4" height="4" fill="#fff" /><rect x="0" y="4" width="4" height="4" fill="#fff" />
             </pattern>
-            <clipPath id="end-clip-emb"><circle cx={end.x} cy={end.y} r={11} /></clipPath>
           </defs>
-          <circle cx={end.x} cy={end.y} r={12} fill="url(#checker-emb)" clipPath="url(#end-clip-emb)" />
+          <circle cx={end.x} cy={end.y} r={12} fill="url(#checker-emb)" />
           <circle cx={end.x} cy={end.y} r={12} fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth={3} />
         </svg>
       </div>
@@ -226,11 +225,8 @@ export function TrailSvgWidget({ px, embedded = false }: TrailSvgWidgetProps) {
             <rect x="2" y="0" width="2" height="2" fill="#fff" />
             <rect x="0" y="2" width="2" height="2" fill="#fff" />
           </pattern>
-          <clipPath id="end-clip">
-            <circle cx={endPt.x} cy={endPt.y} r={5.5} />
-          </clipPath>
         </defs>
-        <circle cx={endPt.x} cy={endPt.y} r={6} fill="url(#checker)" clipPath="url(#end-clip)" />
+        <circle cx={endPt.x} cy={endPt.y} r={6} fill="url(#checker)" />
         <circle cx={endPt.x} cy={endPt.y} r={6} fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth={1.5} />
       </svg>
     </div>

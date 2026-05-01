@@ -13,7 +13,7 @@ export function ExportDrawer() {
   const [resolution, setResolution] = useState<Resolution>(2)
   const [format, setFormat] = useState<Format>('png')
 
-  const { isExporting, downloadCard, copyToClipboard } = useExport()
+  const { isExporting, exportError, downloadCard, copyToClipboard } = useExport()
 
   if (!open) return null
 
@@ -104,7 +104,13 @@ export function ExportDrawer() {
         {/* Footer */}
         <div className="p-6 bg-surface-container/50 border-t border-white/5 space-y-3">
           <button
-            onClick={() => downloadCard(resolution, format)}
+            onClick={async () => {
+              try {
+                await downloadCard(resolution, format)
+              } catch {
+                // Error is surfaced via useExport.exportError
+              }
+            }}
             disabled={isExporting}
             className="w-full py-4 bg-primary text-on-primary font-headline font-bold text-sm rounded-md flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-50"
           >
@@ -118,13 +124,24 @@ export function ExportDrawer() {
             )}
           </button>
           <button
-            onClick={() => copyToClipboard(resolution)}
+            onClick={async () => {
+              try {
+                await copyToClipboard(resolution)
+              } catch {
+                // Error is surfaced via useExport.exportError
+              }
+            }}
             disabled={isExporting}
             className="w-full py-4 border border-white/10 hover:bg-white/5 text-on-surface font-headline font-bold text-sm rounded-md flex items-center justify-center gap-2 transition-all disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-lg">content_copy</span>
             Copy to clipboard
           </button>
+          {exportError && (
+            <p className="text-[11px] leading-snug text-warning font-headline">
+              {exportError}
+            </p>
+          )}
         </div>
       </div>
     </>

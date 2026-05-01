@@ -84,6 +84,8 @@ export function MultiLeftPanel() {
       </section>
 
       <ActivitySetSidebar />
+      
+      {editorMode === 'photo' && <BackgroundSection photoMode />}
 
       <LayoutTemplateSelector />
 
@@ -138,7 +140,6 @@ export function MultiLeftPanel() {
 
       {editorMode === 'map' && <MapStyleSection />}
       <TrailStyleSection hidePathElements />
-      {editorMode === 'photo' && <BackgroundSection photoMode />}
       {editorMode === 'map' && <BackgroundSection mapMode />}
     </aside>
   )

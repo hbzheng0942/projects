@@ -53,7 +53,7 @@ export function ActivitySetSidebar() {
   }
 
   return (
-    <section className="space-y-2 border-b border-white/5 pb-4">
+    <section className="space-y-2 border-b border-white/5 pb-1">
       <header className="flex items-center justify-between">
         <label className="font-headline text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
           Activities ({activitySet.activities.length})
@@ -86,7 +86,7 @@ export function ActivitySetSidebar() {
         <input
           ref={fileInputRef}
           type="file"
-          accept=".gpx,.fit,.tcx"
+          accept=".gpx,.fit,.tcx,.kml"
           multiple
           className="hidden"
           onChange={(e) => {
@@ -142,7 +142,7 @@ export function ActivitySetSidebar() {
       </ul>
 
       {/* Live aggregate footer */}
-      <div className="pt-2 border-t border-white/5 grid grid-cols-2 gap-y-1 text-[10px] font-headline">
+      <div className="pt-1 border-t border-white/5 grid grid-cols-2 gap-y-1 text-[9px] font-headline">
         <span className="text-on-surface-variant">Total</span>
         <span className="text-right text-on-surface font-bold">
           {activitySet.aggregates.totalDistance.toFixed(1)} km

@@ -6,10 +6,12 @@ import { renameCard, deleteCard } from '../../lib/cloud/cards'
 interface Props {
   row: CardRow
   userId: string
+  isFavorite: boolean
+  onToggleFavorite: (id: string) => void
   onChange: () => void
 }
 
-export function CardCard({ row, userId, onChange }: Props) {
+export function CardCard({ row, userId, isFavorite, onToggleFavorite, onChange }: Props) {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [renaming, setRenaming] = useState(false)
@@ -96,10 +98,28 @@ export function CardCard({ row, userId, onChange }: Props) {
 
         {/* Multi badge */}
         {row.kind === 'multi' && (
-          <span className="absolute top-2 right-9 font-headline font-bold text-[9px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-surface-container/90 text-on-surface-variant border border-white/10">
+          <span className="absolute top-2 right-16 font-headline font-bold text-[9px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-surface-container/90 text-on-surface-variant border border-white/10">
             Multi · {row.activity_ids.length}
           </span>
         )}
+
+        {/* Favorite star */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            onToggleFavorite(row.id)
+          }}
+          className={`absolute top-1.5 right-9 p-1 rounded-full transition-colors ${
+            isFavorite
+              ? 'bg-warning/20 text-warning hover:bg-warning/30'
+              : 'bg-surface-container/80 text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+          }`}
+          title={isFavorite ? 'Unfavorite' : 'Favorite'}
+        >
+          <span className="material-symbols-outlined text-[18px]">
+            {isFavorite ? 'star' : 'star_outline'}
+          </span>
+        </button>
 
         {/* Kebab menu */}
         <div ref={menuRef} className="absolute top-1.5 right-1.5">

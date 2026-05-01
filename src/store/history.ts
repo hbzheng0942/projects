@@ -10,6 +10,7 @@ export interface DesignSnapshot {
   slotAssignments: Record<string, WidgetType | null>
   stylePresetId: StylePresetId
   slotOverrides: Record<string, Partial<WidgetPosition>>
+  hiddenSlotIds: string[]
 }
 
 const MAX_HISTORY = 30

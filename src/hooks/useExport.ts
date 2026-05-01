@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { toCanvas, toJpeg } from 'html-to-image'
+import { toCanvas, toJpeg, getFontEmbedCSS } from 'html-to-image'
 import { useStore } from '../store'
 import { supabase } from '../lib/supabase'
 import { serializeDesign, serializeMultiDesign } from '../lib/cloud/serialize'
@@ -39,6 +39,12 @@ export function useExport() {
 
         const canvasEl = document.getElementById('card-canvas')
         if (!canvasEl) throw new Error('Canvas element not found')
+        let fontEmbedCSS = ''
+        try {
+          fontEmbedCSS = await getFontEmbedCSS(canvasEl)
+        } catch (err) {
+          console.warn('Failed to embed font CSS for export, falling back to runtime fonts', err)
+        }
 
         const targetW = canvasSize.width * scale
         const targetH = canvasSize.height * scale
@@ -92,39 +98,28 @@ export function useExport() {
           }
         }
 
-        // Scale DOM so fonts/text render at the target density
-        // (pixelRatio alone doesn't scale the DOM, just the canvas resolution)
-        const originalTransform = canvasEl.style.transform
-        if (scale !== 1) {
-          canvasEl.style.transform = `scale(${scale})`
-          canvasEl.style.transformOrigin = 'top left'
-        }
-
         const captureOptions = {
-          width: canvasSize.width * scale,
-          height: canvasSize.height * scale,
+          width: canvasSize.width,
+          height: canvasSize.height,
           style: {
             transform: 'none',
             transformOrigin: 'top left',
           },
-          pixelRatio: 1,
+          pixelRatio: scale,
           cacheBust: true,
+          preferredFontFormat: 'woff2' as const,
+          fontEmbedCSS,
         }
 
         let dataUrl: string
-        try {
-          if (format === 'jpg') {
-            dataUrl = await toJpeg(canvasEl, { ...captureOptions, quality: 0.95 })
-          } else if (format === 'webp') {
-            const canvas = await toCanvas(canvasEl, captureOptions)
-            dataUrl = canvas.toDataURL('image/webp', 0.95)
-          } else {
-            const canvas = await toCanvas(canvasEl, captureOptions)
-            dataUrl = canvas.toDataURL('image/png')
-          }
-        } finally {
-          // Restore original scale
-          canvasEl.style.transform = originalTransform
+        if (format === 'jpg') {
+          dataUrl = await toJpeg(canvasEl, { ...captureOptions, quality: 0.95 })
+        } else if (format === 'webp') {
+          const canvas = await toCanvas(canvasEl, captureOptions)
+          dataUrl = canvas.toDataURL('image/webp', 0.95)
+        } else {
+          const canvas = await toCanvas(canvasEl, captureOptions)
+          dataUrl = canvas.toDataURL('image/png')
         }
 
         // Composite mapbox canvases on top for crisp output
@@ -176,6 +171,7 @@ export function useExport() {
         }
 
         // Persist to cloud history *only* when the user is signed in.
+        let cloudSaveFailedMessage: string | null = null
         try {
           const { data: sessionData } = await supabase.auth.getSession()
           const user = sessionData.session?.user
@@ -249,7 +245,13 @@ export function useExport() {
             useStore.getState().setCurrentCardId(cardId)
           }
         } catch (cloudErr) {
+          const msg = cloudErr instanceof Error ? cloudErr.message : 'Unknown cloud save error'
+          cloudSaveFailedMessage = msg
           console.warn('[trailsnap] cloud save failed:', cloudErr)
+        }
+
+        if (cloudSaveFailedMessage) {
+          setExportError(`Image exported, but failed to save to history: ${cloudSaveFailedMessage}`)
         }
 
         return dataUrl
@@ -279,14 +281,23 @@ export function useExport() {
 
   const copyToClipboard = useCallback(
     async (scale: 1 | 2 | 3) => {
-      const dataUrl = await exportCard(scale, 'png')
-      if (!dataUrl) return
+      try {
+        if (!document.hasFocus()) {
+          throw new Error('Window is not focused. Click anywhere in the page and try again.')
+        }
+        const dataUrl = await exportCard(scale, 'png')
+        if (!dataUrl) return
 
-      const response = await fetch(dataUrl)
-      const blob = await response.blob()
-      await navigator.clipboard.write([
-        new ClipboardItem({ 'image/png': blob }),
-      ])
+        const response = await fetch(dataUrl)
+        const blob = await response.blob()
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': blob }),
+        ])
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Failed to copy image to clipboard'
+        setExportError(msg)
+        throw err
+      }
     },
     [exportCard]
   )

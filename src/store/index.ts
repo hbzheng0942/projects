@@ -41,6 +41,20 @@ import {
   type DesignSnapshot,
 } from './history'
 
+const DEFAULT_TEMPLATE_ID: TemplateId = 'hero-stat'
+const DEFAULT_PRESET_ID: StylePresetId = 'midnight'
+const DEFAULT_PRESET = STYLE_PRESETS[DEFAULT_PRESET_ID]
+const INITIAL_SNAPSHOT: DesignSnapshot = {
+  mapStyle: DEFAULT_PRESET.mapStyle,
+  trailStyle: { ...DEFAULT_PRESET.trail },
+  background: { ...DEFAULT_PRESET.background },
+  templateId: DEFAULT_TEMPLATE_ID,
+  slotAssignments: seedAssignments(DEFAULT_TEMPLATE_ID),
+  stylePresetId: DEFAULT_PRESET_ID,
+  slotOverrides: {},
+  hiddenSlotIds: [],
+}
+
 export interface TrailSnapStore {
   // Activity
   activity: ActivityData | null
@@ -204,7 +218,16 @@ function snap(s: TrailSnapStore): DesignSnapshot {
     slotAssignments: { ...s.slotAssignments },
     stylePresetId: s.stylePresetId,
     slotOverrides: { ...s.slotOverrides },
+    hiddenSlotIds: [...s.hiddenSlotIds],
   }
+}
+
+function pushNextSnapshot(
+  s: TrailSnapStore,
+  patch: Partial<TrailSnapStore>,
+): { _history: DesignSnapshot[]; _historyIndex: number; canUndo: boolean; canRedo: boolean } {
+  const next = { ...s, ...patch } as TrailSnapStore
+  return pushSnapshot(s._history, s._historyIndex, snap(next))
 }
 
 function seedMultiAssignments(
@@ -230,8 +253,8 @@ export const useStore = create<TrailSnapStore>((set) => ({
     const cs = DEFAULT_CANVAS_SIZE
     const mapW = Math.round(cs.width * 0.85)
     const mapH = Math.round(cs.height * 0.6)
-    const defaultTemplateId: TemplateId = 'hero-stat'
-    const defaultPresetId: StylePresetId = 'midnight'
+    const defaultTemplateId: TemplateId = DEFAULT_TEMPLATE_ID
+    const defaultPresetId: StylePresetId = DEFAULT_PRESET_ID
     const preset = STYLE_PRESETS[defaultPresetId]
     set({
       activity: data,
@@ -259,6 +282,11 @@ export const useStore = create<TrailSnapStore>((set) => ({
       mapStyle: preset.mapStyle,
       trailStyle: { ...preset.trail },
       background: { ...preset.background },
+      hiddenSlotIds: [],
+      _history: [INITIAL_SNAPSHOT],
+      _historyIndex: 0,
+      canUndo: false,
+      canRedo: false,
     })
   },
   setActivityFile: (file, hash) => set({ currentFile: file, currentFileHash: hash }),
@@ -269,17 +297,32 @@ export const useStore = create<TrailSnapStore>((set) => ({
   // Map
   mapStyle: 'dark-matter',
   trailStyle: { ...DEFAULT_TRAIL_STYLE },
-  setMapStyle: (style) => set((s) => ({ mapStyle: style, mapLabels: true, ...pushSnapshot(s._history, s._historyIndex, snap(s)) })),
-  setTrailColor: (color) => set((s) => ({ trailStyle: { ...s.trailStyle, color }, ...pushSnapshot(s._history, s._historyIndex, snap(s)) })),
-  setTrailThickness: (thickness) => set((s) => ({ trailStyle: { ...s.trailStyle, thickness }, ...pushSnapshot(s._history, s._historyIndex, snap(s)) })),
-  setGlowIntensity: (intensity) => set((s) => ({ trailStyle: { ...s.trailStyle, glowIntensity: intensity }, ...pushSnapshot(s._history, s._historyIndex, snap(s)) })),
+  setMapStyle: (style) => set((s) => {
+    const patch: Partial<TrailSnapStore> = { mapStyle: style, mapLabels: true }
+    return { ...patch, ...pushNextSnapshot(s, patch) }
+  }),
+  setTrailColor: (color) => set((s) => {
+    const patch: Partial<TrailSnapStore> = { trailStyle: { ...s.trailStyle, color } }
+    return { ...patch, ...pushNextSnapshot(s, patch) }
+  }),
+  setTrailThickness: (thickness) => set((s) => {
+    const patch: Partial<TrailSnapStore> = { trailStyle: { ...s.trailStyle, thickness } }
+    return { ...patch, ...pushNextSnapshot(s, patch) }
+  }),
+  setGlowIntensity: (intensity) => set((s) => {
+    const patch: Partial<TrailSnapStore> = { trailStyle: { ...s.trailStyle, glowIntensity: intensity } }
+    return { ...patch, ...pushNextSnapshot(s, patch) }
+  }),
 
   // Canvas
   canvasSize: { ...DEFAULT_CANVAS_SIZE },
   background: { ...DEFAULT_BACKGROUND },
   setCanvasSize: (preset) =>
     set({ canvasSize: { ...CANVAS_SIZES[preset] }, slotOverrides: {}, selectedSlotIds: [] }),
-  setBackground: (bg) => set((s) => ({ background: { ...s.background, ...bg }, ...pushSnapshot(s._history, s._historyIndex, snap(s)) })),
+  setBackground: (bg) => set((s) => {
+    const patch: Partial<TrailSnapStore> = { background: { ...s.background, ...bg } }
+    return { ...patch, ...pushNextSnapshot(s, patch) }
+  }),
 
   // Widgets
   mapWidget: {
@@ -323,9 +366,9 @@ export const useStore = create<TrailSnapStore>((set) => ({
   setMapInstance: (map) => set({ mapInstance: map }),
 
   // ---------- v2 slice ----------
-  templateId: 'hero-stat',
-  slotAssignments: seedAssignments('hero-stat'),
-  stylePresetId: 'midnight',
+  templateId: DEFAULT_TEMPLATE_ID,
+  slotAssignments: seedAssignments(DEFAULT_TEMPLATE_ID),
+  stylePresetId: DEFAULT_PRESET_ID,
   advancedMode: false,
   slotOverrides: {},
   selectedSlotIds: [],
@@ -349,7 +392,13 @@ export const useStore = create<TrailSnapStore>((set) => ({
         detachedAssignments: [...revived, ...detached],
         slotOverrides: {},
         selectedSlotIds: [],
-        ...pushSnapshot(s._history, s._historyIndex, snap(s)),
+        ...pushNextSnapshot(s, {
+          templateId: id,
+          slotAssignments: next,
+          detachedAssignments: [...revived, ...detached],
+          slotOverrides: {},
+          selectedSlotIds: [],
+        }),
       }
     }),
 
@@ -365,7 +414,8 @@ export const useStore = create<TrailSnapStore>((set) => ({
         }
       }
       next[slotId] = type
-      return { slotAssignments: next }
+      const patch: Partial<TrailSnapStore> = { slotAssignments: next }
+      return { ...patch, ...pushNextSnapshot(s, patch) }
     }),
 
   setStylePreset: (id) =>
@@ -388,22 +438,44 @@ export const useStore = create<TrailSnapStore>((set) => ({
         background: newBackground,
         fontColor: p.fontColor ?? null,
         mapLabels: true,
-        ...pushSnapshot(s._history, s._historyIndex, snap(s)),
+        ...pushNextSnapshot(s, {
+          stylePresetId: id,
+          mapStyle: p.mapStyle,
+          trailStyle: { ...p.trail },
+          background: newBackground,
+          fontColor: p.fontColor ?? null,
+          mapLabels: true,
+        }),
       }
     }),
 
   setAdvancedMode: (on) =>
-    set(() => (on ? { advancedMode: true } : { advancedMode: false, slotOverrides: {} })),
+    set((s) => {
+      if (on) return { advancedMode: true }
+      const patch: Partial<TrailSnapStore> = {
+        advancedMode: false,
+        slotOverrides: {},
+        hiddenSlotIds: [],
+        selectedSlotIds: [],
+      }
+      return { ...patch, ...pushNextSnapshot(s, patch) }
+    }),
 
   setSlotOverride: (slotId, pos) =>
-    set((s) => ({
-      slotOverrides: {
+    set((s) => {
+      const patch: Partial<TrailSnapStore> = {
+        slotOverrides: {
         ...s.slotOverrides,
         [slotId]: { ...s.slotOverrides[slotId], ...pos },
-      },
-    })),
+        },
+      }
+      return { ...patch, ...pushNextSnapshot(s, patch) }
+    }),
 
-  clearSlotOverrides: () => set({ slotOverrides: {} }),
+  clearSlotOverrides: () => set((s) => {
+    const patch: Partial<TrailSnapStore> = { slotOverrides: {} }
+    return { ...patch, ...pushNextSnapshot(s, patch) }
+  }),
 
   setSelectedSlotIds: (ids) => set({ selectedSlotIds: ids }),
 
@@ -422,8 +494,16 @@ export const useStore = create<TrailSnapStore>((set) => ({
 
   // Hidden slots
   hiddenSlotIds: [],
-  hideSlot: (id) => set((s) => ({ hiddenSlotIds: [...s.hiddenSlotIds.filter((x) => x !== id), id] })),
-  restoreSlots: () => set({ hiddenSlotIds: [] }),
+  hideSlot: (id) => set((s) => {
+    const patch: Partial<TrailSnapStore> = {
+      hiddenSlotIds: [...s.hiddenSlotIds.filter((x) => x !== id), id],
+    }
+    return { ...patch, ...pushNextSnapshot(s, patch) }
+  }),
+  restoreSlots: () => set((s) => {
+    const patch: Partial<TrailSnapStore> = { hiddenSlotIds: [] }
+    return { ...patch, ...pushNextSnapshot(s, patch) }
+  }),
 
   // Custom canvas dimensions
   setCustomCanvasDimensions: (width, height) =>
@@ -462,6 +542,10 @@ export const useStore = create<TrailSnapStore>((set) => ({
 
   // Undo / redo
   ...createHistoryState(),
+  _history: [INITIAL_SNAPSHOT],
+  _historyIndex: 0,
+  canUndo: false,
+  canRedo: false,
   undo: () =>
     set((s) => {
       const { snapshot, ...histState } = undoSnapshot(s._history, s._historyIndex)

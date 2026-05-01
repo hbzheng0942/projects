@@ -12,7 +12,7 @@ interface UseFileUploadOptions {
   onMultiSuccess?: () => void
 }
 
-const ACCEPT = '.gpx,.fit,.tcx,.kml'
+const ACCEPT = '.gpx,.fit,.tcx,.kml,.xml'
 
 export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOptions = {}) {
   const setActivity = useStore((s) => s.setActivity)

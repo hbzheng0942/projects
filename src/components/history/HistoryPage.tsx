@@ -6,6 +6,7 @@ import { SignInModal } from '../account/SignInModal'
 import { useAuth } from '../../lib/auth/AuthProvider'
 import { listCardsForUser, type CardRow } from '../../lib/cloud/cards'
 import { useStore } from '../../store'
+import { loadFavoriteCardIds, saveFavoriteCardIds } from '../../lib/historyFavorites'
 
 export function HistoryPage() {
   const { user, loading: authLoading } = useAuth()
@@ -14,6 +15,8 @@ export function HistoryPage() {
   const [signInOpen, setSignInOpen] = useState(false)
   const [cards, setCards] = useState<CardRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [favoriteCardIds, setFavoriteCardIds] = useState<string[]>([])
+  const [quickFilter, setQuickFilter] = useState<'all' | 'starred'>('all')
 
   const refresh = useCallback(() => {
     if (!user) return
@@ -36,6 +39,35 @@ export function HistoryPage() {
       cancelled = true
     }
   }, [user])
+
+  useEffect(() => {
+    if (!user) {
+      setFavoriteCardIds([])
+      return
+    }
+    setFavoriteCardIds(loadFavoriteCardIds(user.id))
+  }, [user])
+
+  function handleToggleFavorite(cardId: string) {
+    if (!user) return
+    setFavoriteCardIds((prev) => {
+      const has = prev.includes(cardId)
+      const next = has ? prev.filter((id) => id !== cardId) : [...prev, cardId]
+      saveFavoriteCardIds(user.id, next)
+      return next
+    })
+  }
+
+  const favoriteSet = new Set(favoriteCardIds)
+  const visibleCards = (cards ?? []).filter((c) =>
+    quickFilter === 'starred' ? favoriteSet.has(c.id) : true,
+  )
+  const orderedCards = [...visibleCards].sort((a, b) => {
+    const af = favoriteSet.has(a.id) ? 1 : 0
+    const bf = favoriteSet.has(b.id) ? 1 : 0
+    if (af !== bf) return bf - af
+    return Date.parse(b.updated_at) - Date.parse(a.updated_at)
+  })
 
   function handleBack() {
     if (window.history.length > 1) navigate(-1)
@@ -68,6 +100,32 @@ export function HistoryPage() {
             </button>
           )}
         </div>
+
+        {user && cards && cards.length > 0 && (
+          <div className="mb-5 flex items-center gap-2">
+            <button
+              onClick={() => setQuickFilter('all')}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-headline font-bold transition-colors ${
+                quickFilter === 'all'
+                  ? 'bg-primary/20 text-primary border border-primary/35'
+                  : 'bg-surface-container border border-white/10 text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              All ({cards.length})
+            </button>
+            <button
+              onClick={() => setQuickFilter('starred')}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-headline font-bold transition-colors flex items-center gap-1 ${
+                quickFilter === 'starred'
+                  ? 'bg-warning/20 text-warning border border-warning/35'
+                  : 'bg-surface-container border border-white/10 text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[14px]">star</span>
+              Starred ({cards.filter((c) => favoriteSet.has(c.id)).length})
+            </button>
+          </div>
+        )}
 
         {authLoading ? (
           <div className="text-on-surface-variant">Loading…</div>
@@ -112,10 +170,29 @@ export function HistoryPage() {
               Upload a trail
             </button>
           </div>
+        ) : orderedCards.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-16 text-center">
+            <span className="material-symbols-outlined text-[48px] text-on-surface-variant mb-3">
+              star
+            </span>
+            <h2 className="font-headline text-lg font-bold text-on-surface mb-1">
+              No starred cards yet
+            </h2>
+            <p className="text-on-surface-variant text-sm">
+              Click the star on any card to pin it here.
+            </p>
+          </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {cards.map((card) => (
-              <CardCard key={card.id} row={card} userId={user.id} onChange={refresh} />
+            {orderedCards.map((card) => (
+              <CardCard
+                key={card.id}
+                row={card}
+                userId={user.id}
+                isFavorite={favoriteSet.has(card.id)}
+                onToggleFavorite={handleToggleFavorite}
+                onChange={refresh}
+              />
             ))}
           </div>
         )}

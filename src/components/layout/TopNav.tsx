@@ -198,7 +198,12 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
           <button
             onClick={async () => {
               if (!user) { setSignInOpen(true); return }
-              try { await saveDraft() } catch { /* error shown via saveError */ }
+              try {
+                await saveDraft()
+              } catch (err) {
+                const msg = err instanceof Error ? err.message : 'Save failed'
+                window.alert(`Save failed: ${msg}`)
+              }
             }}
             disabled={isSaving}
             title={user ? 'Save draft to history' : 'Sign in to save draft'}
