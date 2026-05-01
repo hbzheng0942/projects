@@ -13,6 +13,7 @@
     "@supabase/supabase-js": "^2.105.1",
     "@tmcw/togeojson": "^7.1.2",
     "@turf/bbox": "^7.3.4",
+    "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "fit-file-parser": "^2.3.3",

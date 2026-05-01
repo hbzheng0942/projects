@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { Analytics } from '@vercel/analytics/react'
 import { LandingPage } from './components/landing/LandingPage'
 import { EditorPageV2 } from './components/editor-v2/EditorPageV2'
 import { MultiEditorPage } from './components/editor-v2/MultiEditorPage'
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="/editor/multi" element={<MultiEditorPage />} />
         </Routes>
       </BrowserRouter>
+      <Analytics />
     </AuthProvider>
   )
 }
