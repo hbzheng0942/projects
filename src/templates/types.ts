@@ -22,7 +22,7 @@ export type StylePresetId =
   | 'midnight'
   | 'sunrise'
   | 'forest'
-  | 'mono'
+  | 'moonlight'
   | 'neon'
   | 'paper'
   | 'decimal'

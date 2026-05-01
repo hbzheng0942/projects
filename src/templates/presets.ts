@@ -12,7 +12,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     id: 'midnight',
     name: 'Midnight',
     description: 'Neon on black — urban night ride',
-    mapStyle: 'dark-matter',
+    mapStyle: 'noir',
     trail: { color: '#00FF88', thickness: 3, glowIntensity: 3 },
     background: {
       type: 'solid',
@@ -77,12 +77,12 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     },
   },
 
-  mono: {
-    id: 'mono',
-    name: 'Mono',
+  moonlight: {
+    id: 'moonlight',
+    name: 'Moonlight',
     description: 'Pure black and white',
-    mapStyle: 'monochrome',
-    trail: { color: '#000000', thickness: 3, glowIntensity: 1 },
+    mapStyle: 'moonlight',
+    trail: { color: '#000000', thickness: 6, glowIntensity: 3 },
     background: {
       type: 'solid',
       solidColor: '#0A0A0A',
@@ -129,7 +129,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     name: 'Decimal',
     description: 'Clean white trail on decimal map',
     mapStyle: 'decimal',
-    trail: { color: '#FFFFFF', thickness: 3, glowIntensity: 2 },
+    trail: { color: '#078f76', thickness: 3, glowIntensity: 2 },
     background: {
       type: 'solid',
       solidColor: '#101014',
@@ -250,10 +250,10 @@ export const STYLE_PRESET_ORDER: StylePresetId[] = [
   'midnight',
   'sunrise',
   'forest',
-  'mono',
+  'moonlight',
   'neon',
-  'decimal',
   'paper',
+  'decimal',
   'photo-neon',
   'photo-warm',
   'photo-clean',

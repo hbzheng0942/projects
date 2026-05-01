@@ -3,8 +3,8 @@ import { MAP_STYLES, MAPBOX_TOKEN } from '../../../lib/constants'
 import type { MapStyleId } from '../../../types/canvas'
 
 const MAP_STYLE_ORDER: MapStyleId[] = [
-  'dark-matter', 'satellite', 'monochrome', 'outdoors',
-  'blueprint', 'moonlight', 'decimal', 'odyssey', 'noir',
+  'noir','dark-matter', 'satellite', 'monochrome', 'outdoors',
+  'blueprint', 'moonlight', 'decimal', 'odyssey', 
 ]
 
 // Shorter display names for the grid cards
