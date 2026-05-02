@@ -1,0 +1,28 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { LandingPage } from './components/landing/LandingPage'
+import { EditorPageV2 } from './components/editor-v2/EditorPageV2'
+import { MultiEditorPage } from './components/editor-v2/MultiEditorPage'
+import { HistoryPage } from './components/history/HistoryPage'
+import { AuthProvider } from './lib/auth/AuthProvider'
+import { dropLegacyIndexedDB } from './lib/migrations/dropLegacyIndexedDB'
+import { AuthGateModal } from './components/auth/AuthGateModal'
+import { UpgradeModal } from './components/auth/UpgradeModal'
+
+dropLegacyIndexedDB()
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/editor" element={<EditorPageV2 />} />
+          <Route path="/editor/multi" element={<MultiEditorPage />} />
+        </Routes>
+        <AuthGateModal />
+        <UpgradeModal />
+      </BrowserRouter>
+    </AuthProvider>
+  )
+}

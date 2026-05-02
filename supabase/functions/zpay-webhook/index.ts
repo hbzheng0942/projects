@@ -1,0 +1,113 @@
+import { createClient } from 'npm:@supabase/supabase-js@2.49.8'
+import md5 from 'npm:blueimp-md5@2.19.0'
+
+function signPayload(params: Record<string, string>, key: string): string {
+  const base = Object.keys(params)
+    .filter((k) => k !== 'sign' && k !== 'sign_type' && params[k] !== '')
+    .sort()
+    .map((k) => `${k}=${params[k]}`)
+    .join('&')
+  return md5(base + key)
+}
+
+function addMonths(iso: string, months: number): string {
+  const d = new Date(iso)
+  d.setMonth(d.getMonth() + months)
+  return d.toISOString()
+}
+
+Deno.serve(async (req) => {
+  try {
+    const zpayKey = Deno.env.get('ZPAY_KEY')
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')
+    const serviceRole = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+    if (!zpayKey || !supabaseUrl || !serviceRole) {
+      return new Response('missing env', { status: 500 })
+    }
+
+    const supabase = createClient(supabaseUrl, serviceRole)
+
+    const form = await req.formData()
+    const payload: Record<string, string> = {}
+    for (const [k, v] of form.entries()) payload[k] = String(v)
+
+    const incomingSign = payload.sign || ''
+    const expectedSign = signPayload(payload, zpayKey)
+    if (!incomingSign || incomingSign !== expectedSign) {
+      return new Response('sign error', { status: 400 })
+    }
+
+    const outTradeNo = payload.out_trade_no
+    const tradeNo = payload.trade_no || null
+    const tradeStatus = payload.trade_status
+
+    if (!outTradeNo) return new Response('out_trade_no missing', { status: 400 })
+
+    const { data: order } = await supabase
+      .from('billing_orders')
+      .select('id, user_id, plan_cycle, status')
+      .eq('out_trade_no', outTradeNo)
+      .maybeSingle()
+
+    if (!order) return new Response('order not found', { status: 404 })
+
+    if (order.status === 'paid') {
+      return new Response('success', { status: 200 })
+    }
+
+    if (tradeStatus !== 'TRADE_SUCCESS') {
+      await supabase
+        .from('billing_orders')
+        .update({
+          status: 'failed',
+          provider_trade_no: tradeNo,
+          notify_payload: payload,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', order.id)
+      return new Response('success', { status: 200 })
+    }
+
+    const nowIso = new Date().toISOString()
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('subscription_end_at')
+      .eq('id', order.user_id)
+      .single()
+
+    const currentEnd = profile?.subscription_end_at && new Date(profile.subscription_end_at) > new Date(nowIso)
+      ? profile.subscription_end_at
+      : nowIso
+
+    const nextEnd = addMonths(currentEnd, order.plan_cycle === 'annual' ? 12 : 1)
+
+    await supabase
+      .from('profiles')
+      .update({
+        tier: 'pro',
+        billing_provider: 'zpay',
+        billing_customer_id: payload.pid || null,
+        billing_subscription_id: outTradeNo,
+        subscription_status: 'active',
+        subscription_end_at: nextEnd,
+        updated_at: nowIso,
+      })
+      .eq('id', order.user_id)
+
+    await supabase
+      .from('billing_orders')
+      .update({
+        status: 'paid',
+        provider_trade_no: tradeNo,
+        paid_at: nowIso,
+        notify_payload: payload,
+        updated_at: nowIso,
+      })
+      .eq('id', order.id)
+
+    return new Response('success', { status: 200 })
+  } catch {
+    return new Response('error', { status: 500 })
+  }
+})
