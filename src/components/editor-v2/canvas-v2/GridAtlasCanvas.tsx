@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Rnd } from 'react-rnd'
 import { useStore } from '../../../store'
 import { resolveMultiLayout } from '../../../templates/applyMultiTemplate'
@@ -13,7 +13,11 @@ import { formatDistance } from '../../../lib/format'
  * Each mini-card shows that activity's own trail on a mini map (or photo
  * SVG) + the activity's distance label. Paginates at 20/page for sets >50.
  */
-export function GridAtlasCanvas() {
+export function GridAtlasCanvas({
+  page,
+}: {
+  page: number
+}) {
   const canvasSize = useStore((s) => s.canvasSize)
   const activitySet = useStore((s) => s.activitySet)
   const assignments = useStore((s) => s.multiSlotAssignments)
@@ -24,7 +28,6 @@ export function GridAtlasCanvas() {
   const preset = STYLE_PRESETS[presetId]
   const labelColor = fontColor ?? trailColor
 
-  const [page, setPage] = useState(0)
   const PAGE_SIZE = 20
 
   const advancedMode = useStore((s) => s.advancedMode)
@@ -215,36 +218,6 @@ export function GridAtlasCanvas() {
         )
       })}
 
-      {/* Page indicator (only if >1 page) */}
-      {totalPages > 1 && (
-        <div
-          className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 font-headline"
-          style={{
-            bottom: Math.round(canvasSize.height * 0.015),
-            fontSize: Math.max(10, Math.round(canvasSize.height * 0.015)),
-            color: labelColor,
-            zIndex: 2,
-          }}
-        >
-          <button
-            className="px-2 py-0.5 rounded bg-black/30 disabled:opacity-40"
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
-            disabled={safePage === 0}
-          >
-            ‹
-          </button>
-          <span>
-            {safePage + 1} / {totalPages}
-          </span>
-          <button
-            className="px-2 py-0.5 rounded bg-black/30 disabled:opacity-40"
-            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-            disabled={safePage === totalPages - 1}
-          >
-            ›
-          </button>
-        </div>
-      )}
     </>
   )
 }

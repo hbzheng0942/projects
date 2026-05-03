@@ -1,10 +1,9 @@
 import type { StylePreset, StylePresetId } from './types'
 
 /*
- * Six curated bundles of (mapStyle, trail color/thickness/glow, background,
- * typography). Selecting a preset restyles the whole card in one click.
- * Mutations are applied through the existing store setters so legacy fields
- * (mapStyle, trailStyle, background) stay the single source of truth.
+ * Curated bundles of (mapStyle, trail style, background, typography).
+ * Presets are intentionally aligned to both the map-style library and
+ * layout families so first-click results feel intentional.
  */
 
 export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
@@ -29,6 +28,10 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#00FF88',
       onSurfaceColor: '#F5F5F7',
     },
+    layoutHint: 'cinematic-band',
+    multiLayoutHint: 'cinematic_band',
+    multiTrailColorMode: 'neon',
+    moods: ['dark', 'bold'],
   },
 
   sunrise: {
@@ -52,12 +55,16 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#FF6B2B',
       onSurfaceColor: '#FFE9D8',
     },
+    layoutHint: 'horizon-strip',
+    multiLayoutHint: 'twin_panorama',
+    multiTrailColorMode: 'sunset',
+    moods: ['dark', 'bold'],
   },
 
   forest: {
     id: 'forest',
     name: 'Forest',
-    description: 'Deep green terrain for MTB',
+    description: 'Deep terrain tones for mountain routes',
     mapStyle: 'outdoors',
     trail: { color: '#38BDF8', thickness: 3, glowIntensity: 2 },
     background: {
@@ -75,12 +82,16 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#38BDF8',
       onSurfaceColor: '#D9F1E4',
     },
+    layoutHint: 'terrain-ledger',
+    multiLayoutHint: 'elevation_story',
+    multiTrailColorMode: 'aurora',
+    moods: ['dark'],
   },
 
   moonlight: {
     id: 'moonlight',
     name: 'Moonlight',
-    description: 'Pure black and white',
+    description: 'Pure black and white, very high contrast',
     mapStyle: 'moonlight',
     trail: { color: '#000000', thickness: 6, glowIntensity: 3 },
     background: {
@@ -99,6 +110,10 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       onSurfaceColor: '#CCCCCC',
     },
     fontColor: '#FFFFFF',
+    layoutHint: 'minimal',
+    multiLayoutHint: 'atlas_wall',
+    multiTrailColorMode: 'uniform',
+    moods: ['dark'],
   },
 
   neon: {
@@ -122,6 +137,37 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#FF3B3B',
       onSurfaceColor: '#FFE5E5',
     },
+    layoutHint: 'diagonal-hero',
+    multiLayoutHint: 'signal_cards',
+    multiTrailColorMode: 'neon',
+    moods: ['dark', 'bold'],
+  },
+
+  paper: {
+    id: 'paper',
+    name: 'Paper',
+    description: 'Print-style light theme',
+    mapStyle: 'monochrome',
+    trail: { color: '#1A1A1A', thickness: 4, glowIntensity: 1 },
+    background: {
+      type: 'solid',
+      solidColor: '#F5F3EE',
+      gradientColors: ['#F5F3EE', '#E9E6DE'],
+      gradientAngle: 135,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 0, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Manrope", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#1A1A1A',
+      onSurfaceColor: '#555555',
+    },
+    layoutHint: 'postcard',
+    multiLayoutHint: 'ledger_focus',
+    multiTrailColorMode: 'uniform',
+    moods: ['light'],
   },
 
   decimal: {
@@ -145,7 +191,10 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#FFFFFF',
       onSurfaceColor: '#E5E5EA',
     },
-    layoutHint: 'minimal',
+    layoutHint: 'route-chip',
+    multiLayoutHint: 'chrono_columns',
+    multiTrailColorMode: 'chronological',
+    moods: ['dark'],
   },
 
   'blueprint-grid': {
@@ -169,7 +218,10 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#8fd8ff',
       onSurfaceColor: '#dceeff',
     },
-    layoutHint: 'data-dense',
+    layoutHint: 'atlas-grid',
+    multiLayoutHint: 'atlas_wall',
+    multiTrailColorMode: 'chronological',
+    moods: ['dark', 'bold'],
   },
 
   'white-minimal': {
@@ -194,6 +246,9 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       onSurfaceColor: '#4b5563',
     },
     layoutHint: 'minimal',
+    multiLayoutHint: 'summit_board',
+    multiTrailColorMode: 'uniform',
+    moods: ['light'],
   },
 
   'oxide-night': {
@@ -217,7 +272,10 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#f2a65a',
       onSurfaceColor: '#f3e2cf',
     },
-    layoutHint: 'hero-stat',
+    layoutHint: 'cinematic-band',
+    multiLayoutHint: 'cinematic_band',
+    multiTrailColorMode: 'sunset',
+    moods: ['dark', 'bold'],
   },
 
   'coral-editorial': {
@@ -241,7 +299,10 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#b45a52',
       onSurfaceColor: '#5f4a44',
     },
-    layoutHint: 'magazine',
+    layoutHint: 'postcard',
+    multiLayoutHint: 'twin_panorama',
+    multiTrailColorMode: 'sunset',
+    moods: ['light'],
   },
 
   'violet-pulse': {
@@ -265,20 +326,104 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#4a45ff',
       onSurfaceColor: '#2f3550',
     },
-    layoutHint: 'story-vertical',
+    layoutHint: 'pulse-columns',
+    multiLayoutHint: 'route_radar',
+    multiTrailColorMode: 'chronological',
+    moods: ['light', 'bold'],
   },
 
-  paper: {
-    id: 'paper',
-    name: 'Paper',
-    description: 'Print-style light theme',
-    mapStyle: 'monochrome',
-    trail: { color: '#1A1A1A', thickness: 4, glowIntensity: 1 },
+  'blackprint-mono': {
+    id: 'blackprint-mono',
+    name: 'Blackprint Mono',
+    description: 'Monochrome engineering print with razor contrast',
+    mapStyle: 'blackprint',
+    trail: { color: '#F8FAFF', thickness: 3.3, glowIntensity: 2.4 },
     background: {
       type: 'solid',
-      solidColor: '#F5F3EE',
-      gradientColors: ['#F5F3EE', '#E9E6DE'],
-      gradientAngle: 135,
+      solidColor: '#05070A',
+      gradientColors: ['#0A1018', '#040507'],
+      gradientAngle: 130,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 8, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Space Grotesk", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#EAF2FF',
+      onSurfaceColor: '#B8C8DF',
+    },
+    layoutHint: 'terrain-ledger',
+    multiLayoutHint: 'ledger_focus',
+    multiTrailColorMode: 'uniform',
+    moods: ['dark', 'bold'],
+  },
+
+  'cyber-lime-flash': {
+    id: 'cyber-lime-flash',
+    name: 'Cyber Lime Flash',
+    description: 'Acid-lime signal trails over dark synthetic cartography',
+    mapStyle: 'cyber-lime',
+    trail: { color: '#D8FF00', thickness: 3.8, glowIntensity: 3.6 },
+    background: {
+      type: 'gradient',
+      solidColor: '#090E0A',
+      gradientColors: ['#101A12', '#060A07'],
+      gradientAngle: 145,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 10, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Space Grotesk", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#D8FF00',
+      onSurfaceColor: '#E8F5D0',
+    },
+    layoutHint: 'pulse-columns',
+    multiLayoutHint: 'signal_cards',
+    multiTrailColorMode: 'neon',
+    moods: ['dark', 'bold'],
+  },
+
+  'neon-grid': {
+    id: 'neon-grid',
+    name: 'Neon Grid',
+    description: 'Luminous synthetic map style with arcade energy',
+    mapStyle: 'neon',
+    trail: { color: '#FF4FDB', thickness: 3.5, glowIntensity: 4 },
+    background: {
+      type: 'gradient',
+      solidColor: '#0A0C16',
+      gradientColors: ['#11172A', '#06070D'],
+      gradientAngle: 145,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 12, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Space Grotesk", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#FF4FDB',
+      onSurfaceColor: '#F7E7FF',
+    },
+    layoutHint: 'diagonal-hero',
+    multiLayoutHint: 'chrono_columns',
+    multiTrailColorMode: 'neon',
+    moods: ['dark', 'bold'],
+  },
+
+  'pistachio-air': {
+    id: 'pistachio-air',
+    name: 'Pistachio Air',
+    description: 'Soft pastel topography for calm endurance stories',
+    mapStyle: 'pistachio',
+    trail: { color: '#4F8F4A', thickness: 3.1, glowIntensity: 1.7 },
+    background: {
+      type: 'gradient',
+      solidColor: '#F1F8EE',
+      gradientColors: ['#F1F8EE', '#E3EFD9'],
+      gradientAngle: 120,
       imageUrl: null,
       opacity: 1,
       adjustments: { brightness: 0, contrast: 0, blur: 0 },
@@ -286,9 +431,121 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     typography: {
       headlineFamily: '"Manrope", sans-serif',
       bodyFamily: '"Manrope", sans-serif',
-      primaryColor: '#1A1A1A',
-      onSurfaceColor: '#555555',
+      primaryColor: '#3C6D38',
+      onSurfaceColor: '#41533D',
     },
+    layoutHint: 'atlas-grid',
+    multiLayoutHint: 'summit_board',
+    multiTrailColorMode: 'aurora',
+    moods: ['light'],
+  },
+
+  'tea-house-film': {
+    id: 'tea-house-film',
+    name: 'Tea House Film',
+    description: 'Warm quiet tones with analog print character',
+    mapStyle: 'tea-house',
+    trail: { color: '#865A3A', thickness: 3.2, glowIntensity: 1.8 },
+    background: {
+      type: 'gradient',
+      solidColor: '#F4EEE3',
+      gradientColors: ['#F4EEE3', '#E7DCCB'],
+      gradientAngle: 130,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 2, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Manrope", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#6C4A2F',
+      onSurfaceColor: '#5B4B3E',
+    },
+    layoutHint: 'postcard',
+    multiLayoutHint: 'ledger_focus',
+    multiTrailColorMode: 'uniform',
+    moods: ['light'],
+  },
+
+  'odyssey-signal': {
+    id: 'odyssey-signal',
+    name: 'Odyssey Signal',
+    description: 'Deep-space topo style tuned for long-range achievements',
+    mapStyle: 'odyssey',
+    trail: { color: '#44D1FF', thickness: 3.4, glowIntensity: 3.1 },
+    background: {
+      type: 'gradient',
+      solidColor: '#081120',
+      gradientColors: ['#0F1B2E', '#060A13'],
+      gradientAngle: 145,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 8, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Space Grotesk", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#44D1FF',
+      onSurfaceColor: '#D5E8FF',
+    },
+    layoutHint: 'route-chip',
+    multiLayoutHint: 'route_radar',
+    multiTrailColorMode: 'aurora',
+    moods: ['dark', 'bold'],
+  },
+
+  'noir-luxe': {
+    id: 'noir-luxe',
+    name: 'Noir Luxe',
+    description: 'Premium noir atmosphere with copper-white accents',
+    mapStyle: 'noir',
+    trail: { color: '#F6D48A', thickness: 3.2, glowIntensity: 2.7 },
+    background: {
+      type: 'gradient',
+      solidColor: '#0B0D11',
+      gradientColors: ['#121722', '#08090C'],
+      gradientAngle: 150,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 6, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Space Grotesk", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#F6D48A',
+      onSurfaceColor: '#EFE7D7',
+    },
+    layoutHint: 'cinematic-band',
+    multiLayoutHint: 'cinematic_band',
+    multiTrailColorMode: 'uniform',
+    moods: ['dark'],
+  },
+
+  'topo-ember': {
+    id: 'topo-ember',
+    name: 'Topo Ember',
+    description: 'Burnt amber route accents over rich terrain style',
+    mapStyle: 'outdoors',
+    trail: { color: '#FF7E45', thickness: 3.5, glowIntensity: 2.9 },
+    background: {
+      type: 'gradient',
+      solidColor: '#1A1612',
+      gradientColors: ['#2C2118', '#120D09'],
+      gradientAngle: 150,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 6, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Space Grotesk", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#FF7E45',
+      onSurfaceColor: '#FCE8DB',
+    },
+    layoutHint: 'horizon-strip',
+    multiLayoutHint: 'elevation_story',
+    multiTrailColorMode: 'sunset',
+    moods: ['dark', 'bold'],
   },
 
   'photo-neon': {
@@ -313,13 +570,16 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#00FF88',
       onSurfaceColor: '#F5F5F7',
     },
+    multiLayoutHint: 'cinematic_band',
+    multiTrailColorMode: 'neon',
     editorMode: 'photo',
+    moods: ['dark', 'bold'],
   },
 
   'photo-warm': {
     id: 'photo-warm',
     name: 'Golden Hour',
-    description: 'Warm cinematic — upload your ride photo',
+    description: 'Warm cinematic overlay for ride photos',
     mapStyle: 'outdoors',
     trail: { color: '#FF6B2B', thickness: 3, glowIntensity: 2 },
     background: {
@@ -338,7 +598,10 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#FF6B2B',
       onSurfaceColor: '#FFFFFF',
     },
+    multiLayoutHint: 'twin_panorama',
+    multiTrailColorMode: 'sunset',
     editorMode: 'photo',
+    moods: ['dark', 'bold'],
   },
 
   'photo-clean': {
@@ -363,22 +626,33 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#FFFFFF',
       onSurfaceColor: 'rgba(255,255,255,0.75)',
     },
+    multiLayoutHint: 'contour_columns',
+    multiTrailColorMode: 'uniform',
     editorMode: 'photo',
+    moods: ['dark'],
   },
 }
 
 export const STYLE_PRESET_ORDER: StylePresetId[] = [
   'midnight',
+  'noir-luxe',
   'sunrise',
+  'topo-ember',
   'forest',
   'moonlight',
   'neon',
+  'neon-grid',
   'paper',
   'blueprint-grid',
   'white-minimal',
+  'blackprint-mono',
   'oxide-night',
+  'odyssey-signal',
   'coral-editorial',
   'violet-pulse',
+  'pistachio-air',
+  'tea-house-film',
+  'cyber-lime-flash',
   'decimal',
   'photo-neon',
   'photo-warm',

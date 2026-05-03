@@ -21,8 +21,8 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const prevStyleRef = useRef<string>('')
   const resizeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const styleEpochRef = useRef(0)
-  const [mapVisible, setMapVisible] = useState(false)
+  const labelApplyRafRef = useRef<number | null>(null)
+  const [mapVisible, setMapVisible] = useState(true)
   const canRenderMap = mapboxTokenConfigured
 
   const activity = useStore((s) => s.activity)
@@ -37,7 +37,7 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
   // Initialise map once per activity
   useEffect(() => {
     if (!canRenderMap) {
-      setMapVisible(false)
+      setMapVisible(true)
       setMapInstance(null)
       return
     }
@@ -63,10 +63,16 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
 
     map.on('error', (e) => console.error('[Mapbox error]', e.error?.message ?? e))
 
+    const scheduleApplyLabels = () => {
+      if (labelApplyRafRef.current != null) return
+      labelApplyRafRef.current = requestAnimationFrame(() => {
+        labelApplyRafRef.current = null
+        const latest = useStore.getState()
+        updateMapLabels(map, latest.mapLabels)
+      })
+    }
+
     map.on('style.load', () => {
-      styleEpochRef.current += 1
-      const epoch = styleEpochRef.current
-      setMapVisible(false)
       const s = useStore.getState()
       // Snapshot must happen first, before any visibility mutations.
       snapshotLabelVisibility(map)
@@ -77,33 +83,31 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
       }
       updateMapOpacity(map, s.mapOpacity)
       updateMapLabels(map, s.mapLabels)
-      // Keep hidden until idle so late-added text layers are suppressed before first reveal.
+      // Some hosted styles finalize/import text layers after style.load.
       map.once('idle', () => {
-        if (epoch !== styleEpochRef.current) return
-        const latest = useStore.getState()
-        updateMapLabels(map, latest.mapLabels)
-        requestAnimationFrame(() => {
-          if (epoch !== styleEpochRef.current) return
-          setMapVisible(true)
-        })
+        scheduleApplyLabels()
       })
     })
     // Re-apply on styledata to suppress any late-added text layers before they stick.
     map.on('styledata', () => {
-      const latest = useStore.getState()
-      updateMapLabels(map, latest.mapLabels)
+      scheduleApplyLabels()
     })
     map.once('load', () => {
       map.resize()
       refitTrail(map, activity, map.getContainer().offsetWidth, map.getContainer().offsetHeight)
       const latest = useStore.getState()
       updateMapLabels(map, latest.mapLabels)
+      setMapVisible(true)
     })
 
     mapRef.current = map
     setMapInstance(map)
 
     return () => {
+      if (labelApplyRafRef.current != null) {
+        cancelAnimationFrame(labelApplyRafRef.current)
+        labelApplyRafRef.current = null
+      }
       map.remove()
       mapRef.current = null
       setMapInstance(null)
@@ -118,7 +122,6 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
     const newUrl = MAP_STYLES[mapStyle].url
     if (newUrl === prevStyleRef.current) return
     prevStyleRef.current = newUrl
-    setMapVisible(false)
     // diff:false forces a full style reload so style.load always fires.
     // style.load handler re-applies labels, opacity, trail layers, etc.
     map.setStyle(newUrl, { diff: false } as any)

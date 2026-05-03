@@ -459,12 +459,16 @@ export const useStore = create<TrailSnapStore>((set) => ({
             vignette: p.background.vignette ?? 0,
           }
         : { ...p.background }
+      const nextTrailColorMode = s.uploadMode === 'multi'
+        ? (p.multiTrailColorMode ?? 'uniform')
+        : s.trailColorMode
       return {
         stylePresetId: id,
         mapStyle: p.mapStyle,
         trailStyle: { ...p.trail },
         background: newBackground,
         fontColor: p.fontColor ?? null,
+        trailColorMode: nextTrailColorMode,
         ...pushNextSnapshot(s, {
           stylePresetId: id,
           mapStyle: p.mapStyle,

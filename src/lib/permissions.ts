@@ -54,25 +54,35 @@ export const FREE_PRESETS: StylePresetId[] = [
   'forest',
   'moonlight',
   'neon',
+  'noir-luxe',
+  'topo-ember',
   'paper',
+]
+
+export const PRO_ONLY_PRESETS: StylePresetId[] = [
+  'decimal',
   'blueprint-grid',
   'white-minimal',
   'oxide-night',
   'coral-editorial',
   'violet-pulse',
+  'blackprint-mono',
+  'cyber-lime-flash',
+  'neon-grid',
+  'pistachio-air',
+  'tea-house-film',
+  'odyssey-signal',
   'photo-neon',
   'photo-warm',
   'photo-clean',
 ]
-
-export const PRO_ONLY_PRESETS: StylePresetId[] = ['decimal']
 export const ALL_PRESETS: StylePresetId[] = [...FREE_PRESETS, ...PRO_ONLY_PRESETS]
 
 export const TIER_PERMISSIONS: Record<Tier, TierPermissions> = {
   anonymous: {
     allowedMapStyles: FREE_MAP_STYLES,
     allowedPresets: FREE_PRESETS,
-    canToggleMapLabels: false,
+    canToggleMapLabels: true,
     canUseAdvancedMode: false,
     canCustomizeFontSize: false,
     canUsePhotoBackground: true,

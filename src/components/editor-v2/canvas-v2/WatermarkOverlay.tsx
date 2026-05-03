@@ -13,6 +13,7 @@ const SPORT_ICONS: Record<SportType, string> = {
 
 export function WatermarkOverlay() {
   const sportType = useStore((s) => s.sportType)
+  const uploadMode = useStore((s) => s.uploadMode)
   const stylePresetId = useStore((s) => s.stylePresetId)
   const templateId = useStore((s) => s.templateId)
   const canvasSize = useStore((s) => s.canvasSize)
@@ -24,7 +25,9 @@ export function WatermarkOverlay() {
 
   if (removeWatermark && isPro) return null
 
-  const position = template.watermarkPositions[canvasSize.preset]
+  const position = uploadMode === 'multi'
+    ? { x: 0.90, y: 0.965 }
+    : template.watermarkPositions[canvasSize.preset]
 
   return (
     <div

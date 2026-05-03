@@ -4,10 +4,10 @@ import type { MultiLayoutTemplate } from '../types/activitySet'
 import type { MultiWidgetType } from '../lib/multiWidgetValue'
 
 /**
- * Multi-activity templates. `unified_canvas`, `map_dominant`, `split_magazine`
- * and `stats_hero` use the static slotted layout. `grid_atlas` and
- * `timeline_ribbon` are dynamic — the layouts here only describe their header
- * regions; per-activity thumbnails are painted by their canvas components.
+ * Multi-activity templates. Most templates use the static slotted layout.
+ * `grid_atlas` and `timeline_ribbon` are dynamic — the layouts here only
+ * describe their header regions; per-activity thumbnails are painted by their
+ * canvas components.
  */
 
 function slot(
@@ -265,6 +265,490 @@ const statsHeroLayouts: Record<CanvasPreset, TemplateLayout> = {
   },
 }
 
+// ─── Cinematic Band ─────────────────────────────────────────────────────────
+const cinematicBandLayouts: Record<CanvasPreset, TemplateLayout> = {
+  '1:1': {
+    slots: [
+      slot('hero', 'hero', 0.06, 0.06, 0.88, 0.10, { textAlign: 'left', fontScale: 0.95 }),
+      slot('map', 'map', 0.08, 0.24, 0.84, 0.40),
+      slot('sec-1', 'secondary', 0.08, 0.70, 0.40, 0.08, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.52, 0.70, 0.40, 0.08, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.08, 0.84, 0.24, 0.07, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.84, 0.24, 0.07, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.84, 0.24, 0.07, { textAlign: 'right' }),
+    ],
+  },
+  '3:4': {
+    slots: [
+      slot('hero', 'hero', 0.06, 0.05, 0.88, 0.09, { textAlign: 'left', fontScale: 0.92 }),
+      slot('map', 'map', 0.08, 0.20, 0.84, 0.38),
+      slot('sec-1', 'secondary', 0.08, 0.64, 0.40, 0.07, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.52, 0.64, 0.40, 0.07, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.08, 0.78, 0.24, 0.07, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.78, 0.24, 0.07, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.78, 0.24, 0.07, { textAlign: 'right' }),
+    ],
+  },
+  '9:16': {
+    slots: [
+      slot('hero', 'hero', 0.08, 0.05, 0.84, 0.07, { textAlign: 'left', fontScale: 0.90 }),
+      slot('map', 'map', 0.08, 0.18, 0.84, 0.28),
+      slot('sec-1', 'secondary', 0.08, 0.54, 0.84, 0.06, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.08, 0.62, 0.84, 0.06, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.08, 0.76, 0.24, 0.06, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.76, 0.24, 0.06, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.76, 0.24, 0.06, { textAlign: 'right' }),
+    ],
+  },
+  '16:9': {
+    slots: [
+      slot('hero', 'hero', 0.06, 0.08, 0.88, 0.10, { textAlign: 'left', fontScale: 0.92 }),
+      slot('map', 'map', 0.10, 0.28, 0.80, 0.26),
+      slot('sec-1', 'secondary', 0.10, 0.66, 0.32, 0.10, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.58, 0.66, 0.32, 0.10, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.10, 0.82, 0.22, 0.08, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.39, 0.82, 0.22, 0.08, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.82, 0.22, 0.08, { textAlign: 'right' }),
+    ],
+  },
+}
+
+// ─── Atlas Wall ─────────────────────────────────────────────────────────────
+const atlasWallLayouts: Record<CanvasPreset, TemplateLayout> = {
+  '1:1': {
+    slots: [
+      slot('hero', 'hero', 0.06, 0.08, 0.22, 0.28, { textAlign: 'left', fontScale: 0.90 }),
+      slot('sec-1', 'secondary', 0.06, 0.42, 0.22, 0.10, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.06, 0.56, 0.22, 0.10, { textAlign: 'left' }),
+      slot('map', 'map', 0.34, 0.08, 0.58, 0.42),
+      slot('tert-1', 'tertiary', 0.34, 0.60, 0.18, 0.10, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.56, 0.60, 0.18, 0.10, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.78, 0.60, 0.14, 0.10, { textAlign: 'right' }),
+    ],
+  },
+  '3:4': {
+    slots: [
+      slot('hero', 'hero', 0.06, 0.08, 0.22, 0.26, { textAlign: 'left', fontScale: 0.88 }),
+      slot('sec-1', 'secondary', 0.06, 0.38, 0.22, 0.09, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.06, 0.50, 0.22, 0.09, { textAlign: 'left' }),
+      slot('map', 'map', 0.34, 0.08, 0.58, 0.38),
+      slot('tert-1', 'tertiary', 0.34, 0.56, 0.18, 0.09, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.56, 0.56, 0.18, 0.09, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.78, 0.56, 0.14, 0.09, { textAlign: 'right' }),
+    ],
+  },
+  '9:16': {
+    slots: [
+      slot('hero', 'hero', 0.08, 0.06, 0.84, 0.08, { textAlign: 'left', fontScale: 0.88 }),
+      slot('map', 'map', 0.08, 0.18, 0.84, 0.24),
+      slot('sec-1', 'secondary', 0.08, 0.50, 0.40, 0.06, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.52, 0.50, 0.40, 0.06, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.08, 0.62, 0.24, 0.07, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.62, 0.24, 0.07, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.62, 0.24, 0.07, { textAlign: 'right' }),
+    ],
+  },
+  '16:9': {
+    slots: [
+      slot('hero', 'hero', 0.06, 0.12, 0.16, 0.32, { textAlign: 'left', fontScale: 0.88 }),
+      slot('sec-1', 'secondary', 0.06, 0.50, 0.16, 0.12, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.06, 0.66, 0.16, 0.12, { textAlign: 'left' }),
+      slot('map', 'map', 0.30, 0.12, 0.46, 0.44),
+      slot('tert-1', 'tertiary', 0.82, 0.12, 0.10, 0.18, { textAlign: 'right' }),
+      slot('tert-2', 'tertiary', 0.82, 0.36, 0.10, 0.18, { textAlign: 'right' }),
+      slot('tert-3', 'tertiary', 0.82, 0.60, 0.10, 0.18, { textAlign: 'right' }),
+    ],
+  },
+}
+
+// ─── Contour Columns ────────────────────────────────────────────────────────
+const contourColumnsLayouts: Record<CanvasPreset, TemplateLayout> = {
+  '1:1': {
+    slots: [
+      slot('sec-1', 'secondary', 0.08, 0.10, 0.18, 0.10, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.08, 0.24, 0.18, 0.10, { textAlign: 'left' }),
+      slot('map', 'map', 0.39, 0.10, 0.22, 0.50),
+      slot('sec-2', 'secondary', 0.74, 0.14, 0.18, 0.10, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.74, 0.28, 0.18, 0.10, { textAlign: 'right' }),
+      slot('hero', 'hero', 0.08, 0.72, 0.84, 0.12, { textAlign: 'center', fontScale: 0.92 }),
+      slot('tert-3', 'tertiary', 0.36, 0.88, 0.28, 0.06, { textAlign: 'center' }),
+    ],
+  },
+  '3:4': {
+    slots: [
+      slot('sec-1', 'secondary', 0.08, 0.10, 0.18, 0.09, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.08, 0.23, 0.18, 0.09, { textAlign: 'left' }),
+      slot('map', 'map', 0.39, 0.10, 0.22, 0.46),
+      slot('sec-2', 'secondary', 0.74, 0.13, 0.18, 0.09, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.74, 0.26, 0.18, 0.09, { textAlign: 'right' }),
+      slot('hero', 'hero', 0.08, 0.66, 0.84, 0.10, { textAlign: 'center', fontScale: 0.90 }),
+      slot('tert-3', 'tertiary', 0.36, 0.80, 0.28, 0.06, { textAlign: 'center' }),
+    ],
+  },
+  '9:16': {
+    slots: [
+      slot('sec-1', 'secondary', 0.10, 0.10, 0.18, 0.08, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.10, 0.22, 0.18, 0.08, { textAlign: 'left' }),
+      slot('map', 'map', 0.41, 0.10, 0.18, 0.38),
+      slot('sec-2', 'secondary', 0.72, 0.14, 0.18, 0.08, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.72, 0.26, 0.18, 0.08, { textAlign: 'right' }),
+      slot('hero', 'hero', 0.10, 0.58, 0.80, 0.08, { textAlign: 'center', fontScale: 0.90 }),
+      slot('tert-3', 'tertiary', 0.36, 0.72, 0.28, 0.05, { textAlign: 'center' }),
+    ],
+  },
+  '16:9': {
+    slots: [
+      slot('sec-1', 'secondary', 0.08, 0.14, 0.16, 0.10, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.08, 0.30, 0.16, 0.10, { textAlign: 'left' }),
+      slot('map', 'map', 0.42, 0.12, 0.16, 0.54),
+      slot('sec-2', 'secondary', 0.76, 0.18, 0.16, 0.10, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.76, 0.34, 0.16, 0.10, { textAlign: 'right' }),
+      slot('hero', 'hero', 0.22, 0.74, 0.56, 0.10, { textAlign: 'center', fontScale: 0.92 }),
+      slot('tert-3', 'tertiary', 0.42, 0.88, 0.16, 0.06, { textAlign: 'center' }),
+    ],
+  },
+}
+
+// ─── Signal Cards ───────────────────────────────────────────────────────────
+const signalCardsLayouts: Record<CanvasPreset, TemplateLayout> = {
+  '1:1': {
+    slots: [
+      slot('hero', 'hero', 0.06, 0.08, 0.40, 0.20, { textAlign: 'left', fontScale: 1.02 }),
+      slot('map', 'map', 0.58, 0.08, 0.28, 0.24),
+      slot('sec-1', 'secondary', 0.06, 0.40, 0.24, 0.11, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.34, 0.40, 0.24, 0.11, { textAlign: 'center' }),
+      slot('sec-3', 'secondary', 0.62, 0.40, 0.24, 0.11, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.06, 0.60, 0.24, 0.10, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.34, 0.60, 0.24, 0.10, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.62, 0.60, 0.24, 0.10, { textAlign: 'right' }),
+    ],
+  },
+  '3:4': {
+    slots: [
+      slot('hero', 'hero', 0.06, 0.08, 0.40, 0.18, { textAlign: 'left', fontScale: 0.98 }),
+      slot('map', 'map', 0.58, 0.08, 0.28, 0.22),
+      slot('sec-1', 'secondary', 0.06, 0.36, 0.24, 0.10, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.34, 0.36, 0.24, 0.10, { textAlign: 'center' }),
+      slot('sec-3', 'secondary', 0.62, 0.36, 0.24, 0.10, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.06, 0.54, 0.24, 0.09, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.34, 0.54, 0.24, 0.09, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.62, 0.54, 0.24, 0.09, { textAlign: 'right' }),
+    ],
+  },
+  '9:16': {
+    slots: [
+      slot('hero', 'hero', 0.08, 0.08, 0.84, 0.10, { textAlign: 'left', fontScale: 0.96 }),
+      slot('map', 'map', 0.18, 0.24, 0.64, 0.18),
+      slot('sec-1', 'secondary', 0.08, 0.50, 0.36, 0.08, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.56, 0.50, 0.36, 0.08, { textAlign: 'right' }),
+      slot('sec-3', 'secondary', 0.08, 0.61, 0.84, 0.08, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.08, 0.76, 0.24, 0.07, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.76, 0.24, 0.07, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.76, 0.24, 0.07, { textAlign: 'right' }),
+    ],
+  },
+  '16:9': {
+    slots: [
+      slot('hero', 'hero', 0.06, 0.12, 0.26, 0.18, { textAlign: 'left', fontScale: 0.96 }),
+      slot('map', 'map', 0.64, 0.12, 0.22, 0.22),
+      slot('sec-1', 'secondary', 0.06, 0.42, 0.18, 0.10, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.28, 0.42, 0.18, 0.10, { textAlign: 'center' }),
+      slot('sec-3', 'secondary', 0.50, 0.42, 0.18, 0.10, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.06, 0.62, 0.18, 0.10, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.28, 0.62, 0.18, 0.10, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.50, 0.62, 0.18, 0.10, { textAlign: 'right' }),
+    ],
+  },
+}
+
+// ─── Elevation Story ────────────────────────────────────────────────────────
+const elevationStoryLayouts: Record<CanvasPreset, TemplateLayout> = {
+  '1:1': {
+    slots: [
+      slot('hero', 'hero', 0.08, 0.10, 0.34, 0.20, { textAlign: 'left', fontScale: 1.04 }),
+      slot('sec-1', 'secondary', 0.08, 0.34, 0.26, 0.10, { textAlign: 'left' }),
+      slot('map', 'map', 0.56, 0.10, 0.28, 0.42),
+      slot('sec-2', 'secondary', 0.08, 0.48, 0.26, 0.10, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.08, 0.68, 0.24, 0.09, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.68, 0.24, 0.09, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.68, 0.16, 0.09, { textAlign: 'right' }),
+    ],
+  },
+  '3:4': {
+    slots: [
+      slot('hero', 'hero', 0.08, 0.09, 0.34, 0.18, { textAlign: 'left', fontScale: 1.00 }),
+      slot('sec-1', 'secondary', 0.08, 0.30, 0.26, 0.09, { textAlign: 'left' }),
+      slot('map', 'map', 0.56, 0.09, 0.28, 0.38),
+      slot('sec-2', 'secondary', 0.08, 0.42, 0.26, 0.09, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.08, 0.60, 0.24, 0.08, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.60, 0.24, 0.08, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.60, 0.16, 0.08, { textAlign: 'right' }),
+    ],
+  },
+  '9:16': {
+    slots: [
+      slot('hero', 'hero', 0.10, 0.08, 0.80, 0.10, { textAlign: 'left', fontScale: 0.98 }),
+      slot('map', 'map', 0.22, 0.24, 0.56, 0.22),
+      slot('sec-1', 'secondary', 0.10, 0.56, 0.80, 0.06, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.10, 0.64, 0.80, 0.06, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.10, 0.76, 0.24, 0.07, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.76, 0.24, 0.07, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.66, 0.76, 0.24, 0.07, { textAlign: 'right' }),
+    ],
+  },
+  '16:9': {
+    slots: [
+      slot('hero', 'hero', 0.08, 0.14, 0.24, 0.18, { textAlign: 'left', fontScale: 0.98 }),
+      slot('sec-1', 'secondary', 0.08, 0.38, 0.20, 0.10, { textAlign: 'left' }),
+      slot('map', 'map', 0.54, 0.12, 0.24, 0.46),
+      slot('sec-2', 'secondary', 0.08, 0.52, 0.20, 0.10, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.08, 0.76, 0.18, 0.10, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.36, 0.76, 0.18, 0.10, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.64, 0.76, 0.14, 0.10, { textAlign: 'right' }),
+    ],
+  },
+}
+
+// ─── Route Radar ────────────────────────────────────────────────────────────
+const routeRadarLayouts: Record<CanvasPreset, TemplateLayout> = {
+  '1:1': {
+    slots: [
+      slot('sec-1', 'secondary', 0.10, 0.14, 0.22, 0.10, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.68, 0.14, 0.22, 0.10, { textAlign: 'right' }),
+      slot('map', 'map', 0.32, 0.26, 0.36, 0.28),
+      slot('sec-3', 'secondary', 0.10, 0.60, 0.22, 0.10, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.68, 0.60, 0.22, 0.10, { textAlign: 'right' }),
+      slot('hero', 'hero', 0.18, 0.78, 0.64, 0.12, { textAlign: 'center', fontScale: 0.94 }),
+    ],
+  },
+  '3:4': {
+    slots: [
+      slot('sec-1', 'secondary', 0.10, 0.13, 0.22, 0.09, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.68, 0.13, 0.22, 0.09, { textAlign: 'right' }),
+      slot('map', 'map', 0.32, 0.24, 0.36, 0.26),
+      slot('sec-3', 'secondary', 0.10, 0.56, 0.22, 0.09, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.68, 0.56, 0.22, 0.09, { textAlign: 'right' }),
+      slot('hero', 'hero', 0.18, 0.72, 0.64, 0.10, { textAlign: 'center', fontScale: 0.92 }),
+    ],
+  },
+  '9:16': {
+    slots: [
+      slot('sec-1', 'secondary', 0.10, 0.14, 0.30, 0.07, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.60, 0.14, 0.30, 0.07, { textAlign: 'right' }),
+      slot('map', 'map', 0.28, 0.28, 0.44, 0.18),
+      slot('sec-3', 'secondary', 0.10, 0.54, 0.30, 0.07, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.60, 0.54, 0.30, 0.07, { textAlign: 'right' }),
+      slot('hero', 'hero', 0.16, 0.72, 0.68, 0.08, { textAlign: 'center', fontScale: 0.90 }),
+    ],
+  },
+  '16:9': {
+    slots: [
+      slot('sec-1', 'secondary', 0.10, 0.18, 0.18, 0.10, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.72, 0.18, 0.18, 0.10, { textAlign: 'right' }),
+      slot('map', 'map', 0.36, 0.24, 0.28, 0.20),
+      slot('sec-3', 'secondary', 0.10, 0.54, 0.18, 0.10, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.72, 0.54, 0.18, 0.10, { textAlign: 'right' }),
+      slot('hero', 'hero', 0.28, 0.74, 0.44, 0.10, { textAlign: 'center', fontScale: 0.92 }),
+    ],
+  },
+}
+
+// ─── Twin Panorama ──────────────────────────────────────────────────────────
+const twinPanoramaLayouts: Record<CanvasPreset, TemplateLayout> = {
+  '1:1': {
+    slots: [
+      slot('hero', 'hero', 0.10, 0.08, 0.80, 0.10, { textAlign: 'center', fontScale: 0.94 }),
+      slot('sec-1', 'secondary', 0.08, 0.22, 0.26, 0.08, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.66, 0.22, 0.26, 0.08, { textAlign: 'right' }),
+      slot('map', 'map', 0, 0.40, 1, 0.36),
+      slot('tert-1', 'tertiary', 0.08, 0.82, 0.24, 0.07, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.82, 0.24, 0.07, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.82, 0.24, 0.07, { textAlign: 'right' }),
+    ],
+  },
+  '3:4': {
+    slots: [
+      slot('hero', 'hero', 0.10, 0.08, 0.80, 0.09, { textAlign: 'center', fontScale: 0.92 }),
+      slot('sec-1', 'secondary', 0.08, 0.20, 0.26, 0.07, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.66, 0.20, 0.26, 0.07, { textAlign: 'right' }),
+      slot('map', 'map', 0, 0.36, 1, 0.34),
+      slot('tert-1', 'tertiary', 0.08, 0.78, 0.24, 0.07, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.78, 0.24, 0.07, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.78, 0.24, 0.07, { textAlign: 'right' }),
+    ],
+  },
+  '9:16': {
+    slots: [
+      slot('hero', 'hero', 0.10, 0.06, 0.80, 0.08, { textAlign: 'center', fontScale: 0.90 }),
+      slot('sec-1', 'secondary', 0.10, 0.18, 0.80, 0.06, { textAlign: 'center' }),
+      slot('sec-2', 'secondary', 0.10, 0.27, 0.80, 0.06, { textAlign: 'center' }),
+      slot('map', 'map', 0, 0.42, 1, 0.20),
+      slot('tert-1', 'tertiary', 0.10, 0.72, 0.24, 0.06, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.72, 0.24, 0.06, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.66, 0.72, 0.24, 0.06, { textAlign: 'right' }),
+    ],
+  },
+  '16:9': {
+    slots: [
+      slot('hero', 'hero', 0.12, 0.10, 0.76, 0.10, { textAlign: 'center', fontScale: 0.92 }),
+      slot('sec-1', 'secondary', 0.14, 0.24, 0.22, 0.08, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.64, 0.24, 0.22, 0.08, { textAlign: 'right' }),
+      slot('map', 'map', 0, 0.42, 1, 0.20),
+      slot('tert-1', 'tertiary', 0.14, 0.76, 0.18, 0.08, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.41, 0.76, 0.18, 0.08, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.76, 0.18, 0.08, { textAlign: 'right' }),
+    ],
+  },
+}
+
+// ─── Chrono Columns ─────────────────────────────────────────────────────────
+const chronoColumnsLayouts: Record<CanvasPreset, TemplateLayout> = {
+  '1:1': {
+    slots: [
+      slot('hero', 'hero', 0.08, 0.06, 0.84, 0.10, { textAlign: 'center', fontScale: 0.92 }),
+      slot('sec-1', 'secondary', 0.10, 0.22, 0.18, 0.10, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.72, 0.22, 0.18, 0.10, { textAlign: 'right' }),
+      slot('map', 'map', 0.40, 0.24, 0.20, 0.30),
+      slot('tert-1', 'tertiary', 0.10, 0.64, 0.22, 0.10, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.39, 0.64, 0.22, 0.10, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.64, 0.22, 0.10, { textAlign: 'right' }),
+    ],
+  },
+  '3:4': {
+    slots: [
+      slot('hero', 'hero', 0.08, 0.06, 0.84, 0.09, { textAlign: 'center', fontScale: 0.90 }),
+      slot('sec-1', 'secondary', 0.10, 0.20, 0.18, 0.09, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.72, 0.20, 0.18, 0.09, { textAlign: 'right' }),
+      slot('map', 'map', 0.40, 0.22, 0.20, 0.28),
+      slot('tert-1', 'tertiary', 0.10, 0.58, 0.22, 0.09, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.39, 0.58, 0.22, 0.09, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.58, 0.22, 0.09, { textAlign: 'right' }),
+    ],
+  },
+  '9:16': {
+    slots: [
+      slot('hero', 'hero', 0.08, 0.05, 0.84, 0.07, { textAlign: 'center', fontScale: 0.88 }),
+      slot('sec-1', 'secondary', 0.08, 0.16, 0.84, 0.06, { textAlign: 'center' }),
+      slot('sec-2', 'secondary', 0.08, 0.24, 0.84, 0.06, { textAlign: 'center' }),
+      slot('map', 'map', 0.36, 0.34, 0.28, 0.16),
+      slot('tert-1', 'tertiary', 0.10, 0.58, 0.22, 0.08, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.39, 0.58, 0.22, 0.08, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.58, 0.22, 0.08, { textAlign: 'right' }),
+    ],
+  },
+  '16:9': {
+    slots: [
+      slot('hero', 'hero', 0.14, 0.08, 0.72, 0.10, { textAlign: 'center', fontScale: 0.90 }),
+      slot('sec-1', 'secondary', 0.14, 0.22, 0.20, 0.08, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.66, 0.22, 0.20, 0.08, { textAlign: 'right' }),
+      slot('map', 'map', 0.41, 0.28, 0.18, 0.16),
+      slot('tert-1', 'tertiary', 0.14, 0.58, 0.18, 0.10, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.41, 0.58, 0.18, 0.10, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.58, 0.18, 0.10, { textAlign: 'right' }),
+    ],
+  },
+}
+
+// ─── Summit Board ───────────────────────────────────────────────────────────
+const summitBoardLayouts: Record<CanvasPreset, TemplateLayout> = {
+  '1:1': {
+    slots: [
+      slot('hero', 'hero', 0.08, 0.10, 0.46, 0.22, { textAlign: 'left', fontScale: 1.06 }),
+      slot('map', 'map', 0.62, 0.10, 0.24, 0.20),
+      slot('sec-1', 'secondary', 0.08, 0.38, 0.34, 0.09, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.52, 0.38, 0.34, 0.09, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.08, 0.60, 0.24, 0.09, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.60, 0.24, 0.09, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.60, 0.18, 0.09, { textAlign: 'right' }),
+    ],
+  },
+  '3:4': {
+    slots: [
+      slot('hero', 'hero', 0.08, 0.09, 0.46, 0.20, { textAlign: 'left', fontScale: 1.02 }),
+      slot('map', 'map', 0.62, 0.09, 0.24, 0.18),
+      slot('sec-1', 'secondary', 0.08, 0.34, 0.34, 0.08, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.52, 0.34, 0.34, 0.08, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.08, 0.54, 0.24, 0.08, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.54, 0.24, 0.08, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.68, 0.54, 0.18, 0.08, { textAlign: 'right' }),
+    ],
+  },
+  '9:16': {
+    slots: [
+      slot('hero', 'hero', 0.10, 0.08, 0.80, 0.10, { textAlign: 'center', fontScale: 0.98 }),
+      slot('map', 'map', 0.22, 0.24, 0.56, 0.16),
+      slot('sec-1', 'secondary', 0.10, 0.50, 0.36, 0.07, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.54, 0.50, 0.36, 0.07, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.10, 0.66, 0.24, 0.07, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.38, 0.66, 0.24, 0.07, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.66, 0.66, 0.24, 0.07, { textAlign: 'right' }),
+    ],
+  },
+  '16:9': {
+    slots: [
+      slot('hero', 'hero', 0.16, 0.12, 0.36, 0.16, { textAlign: 'center', fontScale: 1.00 }),
+      slot('map', 'map', 0.62, 0.12, 0.20, 0.18),
+      slot('sec-1', 'secondary', 0.16, 0.40, 0.20, 0.08, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.56, 0.40, 0.20, 0.08, { textAlign: 'right' }),
+      slot('tert-1', 'tertiary', 0.16, 0.62, 0.18, 0.10, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.41, 0.62, 0.18, 0.10, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.66, 0.62, 0.16, 0.10, { textAlign: 'right' }),
+    ],
+  },
+}
+
+// ─── Ledger Focus ───────────────────────────────────────────────────────────
+const ledgerFocusLayouts: Record<CanvasPreset, TemplateLayout> = {
+  '1:1': {
+    slots: [
+      slot('map', 'map', 0.08, 0.08, 0.84, 0.20),
+      slot('hero', 'hero', 0.08, 0.36, 0.84, 0.10, { textAlign: 'left' }),
+      slot('sec-1', 'secondary', 0.08, 0.52, 0.84, 0.07, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.08, 0.64, 0.84, 0.07, { textAlign: 'left' }),
+      slot('sec-3', 'secondary', 0.08, 0.76, 0.84, 0.07, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.08, 0.88, 0.22, 0.06, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.39, 0.88, 0.22, 0.06, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.70, 0.88, 0.22, 0.06, { textAlign: 'right' }),
+    ],
+  },
+  '3:4': {
+    slots: [
+      slot('map', 'map', 0.08, 0.08, 0.84, 0.18),
+      slot('hero', 'hero', 0.08, 0.33, 0.84, 0.09, { textAlign: 'left' }),
+      slot('sec-1', 'secondary', 0.08, 0.47, 0.84, 0.06, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.08, 0.58, 0.84, 0.06, { textAlign: 'left' }),
+      slot('sec-3', 'secondary', 0.08, 0.69, 0.84, 0.06, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.08, 0.82, 0.22, 0.05, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.39, 0.82, 0.22, 0.05, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.70, 0.82, 0.22, 0.05, { textAlign: 'right' }),
+    ],
+  },
+  '9:16': {
+    slots: [
+      slot('map', 'map', 0.08, 0.08, 0.84, 0.14),
+      slot('hero', 'hero', 0.08, 0.30, 0.84, 0.08, { textAlign: 'left' }),
+      slot('sec-1', 'secondary', 0.08, 0.42, 0.84, 0.05, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.08, 0.52, 0.84, 0.05, { textAlign: 'left' }),
+      slot('sec-3', 'secondary', 0.08, 0.62, 0.84, 0.05, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.08, 0.76, 0.22, 0.05, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.39, 0.76, 0.22, 0.05, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.70, 0.76, 0.22, 0.05, { textAlign: 'right' }),
+    ],
+  },
+  '16:9': {
+    slots: [
+      slot('map', 'map', 0.08, 0.10, 0.34, 0.16),
+      slot('hero', 'hero', 0.52, 0.10, 0.36, 0.10, { textAlign: 'left' }),
+      slot('sec-1', 'secondary', 0.52, 0.28, 0.36, 0.08, { textAlign: 'left' }),
+      slot('sec-2', 'secondary', 0.52, 0.42, 0.36, 0.08, { textAlign: 'left' }),
+      slot('sec-3', 'secondary', 0.52, 0.56, 0.36, 0.08, { textAlign: 'left' }),
+      slot('tert-1', 'tertiary', 0.08, 0.78, 0.22, 0.07, { textAlign: 'left' }),
+      slot('tert-2', 'tertiary', 0.39, 0.78, 0.22, 0.07, { textAlign: 'center' }),
+      slot('tert-3', 'tertiary', 0.70, 0.78, 0.22, 0.07, { textAlign: 'right' }),
+    ],
+  },
+}
+
 export interface MultiTemplate {
   id: MultiLayoutTemplate
   name: string
@@ -326,6 +810,147 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'tert-3': 'totalTime',
     },
   },
+  cinematic_band: {
+    id: 'cinematic_band',
+    name: 'Cinematic Band',
+    description: 'Hero title band with bottom stat rail over a full map.',
+    layouts: cinematicBandLayouts,
+    defaults: {
+      hero: 'totalDistance',
+      'sec-1': 'dateRange',
+      'sec-2': 'activityCount',
+      'tert-1': 'totalTime',
+      'tert-2': 'totalElevGain',
+      'tert-3': 'mostActiveMonth',
+    },
+  },
+  atlas_wall: {
+    id: 'atlas_wall',
+    name: 'Atlas Wall',
+    description: 'Framed map crown plus balanced aggregate board.',
+    layouts: atlasWallLayouts,
+    defaults: {
+      hero: 'dateRange',
+      'sec-1': 'totalDistance',
+      'sec-2': 'activityCount',
+      'tert-1': 'totalTime',
+      'tert-2': 'totalElevGain',
+      'tert-3': 'mostActiveMonth',
+    },
+  },
+  contour_columns: {
+    id: 'contour_columns',
+    name: 'Contour Columns',
+    description: 'Central route spine with mirrored side statistics.',
+    layouts: contourColumnsLayouts,
+    defaults: {
+      hero: 'dateRange',
+      'sec-1': 'totalDistance',
+      'sec-2': 'totalElevGain',
+      'tert-1': 'fastestAvgSpeed',
+      'tert-2': 'activityCount',
+      'tert-3': 'highestSingleElevGain',
+    },
+  },
+  signal_cards: {
+    id: 'signal_cards',
+    name: 'Signal Cards',
+    description: 'Map-led deck with compact metric cards.',
+    layouts: signalCardsLayouts,
+    defaults: {
+      hero: 'totalDistance',
+      'sec-1': 'totalTime',
+      'sec-2': 'totalElevGain',
+      'sec-3': 'activityCount',
+      'tert-1': 'longestActivity',
+      'tert-2': 'fastestAvgSpeed',
+      'tert-3': 'highestSingleElevGain',
+    },
+  },
+  elevation_story: {
+    id: 'elevation_story',
+    name: 'Elevation Story',
+    description: 'Topographic storytelling with layered aggregate rows.',
+    layouts: elevationStoryLayouts,
+    defaults: {
+      hero: 'totalElevGain',
+      'sec-1': 'totalDistance',
+      'sec-2': 'totalTime',
+      'tert-1': 'highestSingleElevGain',
+      'tert-2': 'longestActivity',
+      'tert-3': 'activityCount',
+    },
+  },
+  route_radar: {
+    id: 'route_radar',
+    name: 'Route Radar',
+    description: 'Compact map target with quick performance ring.',
+    layouts: routeRadarLayouts,
+    defaults: {
+      hero: 'activityCount',
+      'sec-1': 'totalTime',
+      'sec-2': 'totalElevGain',
+      'sec-3': 'calculatedAvgSpeed',
+      'tert-1': 'longestActivity',
+    },
+  },
+  twin_panorama: {
+    id: 'twin_panorama',
+    name: 'Twin Panorama',
+    description: 'Hard split panorama with stats on a dedicated panel.',
+    layouts: twinPanoramaLayouts,
+    defaults: {
+      hero: 'dateRange',
+      'sec-1': 'totalDistance',
+      'sec-2': 'activityCount',
+      'tert-1': 'totalTime',
+      'tert-2': 'totalElevGain',
+      'tert-3': 'mostActiveMonth',
+    },
+  },
+  chrono_columns: {
+    id: 'chrono_columns',
+    name: 'Chrono Columns',
+    description: 'Time-focused composition with side anchors and center map.',
+    layouts: chronoColumnsLayouts,
+    defaults: {
+      hero: 'dateRange',
+      'sec-1': 'activityCount',
+      'sec-2': 'mostActiveMonth',
+      'tert-1': 'totalDistance',
+      'tert-2': 'totalTime',
+      'tert-3': 'totalElevGain',
+    },
+  },
+  summit_board: {
+    id: 'summit_board',
+    name: 'Summit Board',
+    description: 'Big aggregate hero with map as supporting artifact.',
+    layouts: summitBoardLayouts,
+    defaults: {
+      hero: 'totalDistance',
+      'sec-1': 'dateRange',
+      'sec-2': 'activityCount',
+      'tert-1': 'totalTime',
+      'tert-2': 'totalElevGain',
+      'tert-3': 'fastestAvgSpeed',
+    },
+  },
+  ledger_focus: {
+    id: 'ledger_focus',
+    name: 'Ledger Focus',
+    description: 'Disciplined ledger rows paired with a route header.',
+    layouts: ledgerFocusLayouts,
+    defaults: {
+      hero: 'dateRange',
+      'sec-1': 'totalDistance',
+      'sec-2': 'totalTime',
+      'sec-3': 'totalElevGain',
+      'tert-1': 'activityCount',
+      'tert-2': 'longestActivity',
+      'tert-3': 'mostActiveMonth',
+    },
+  },
   grid_atlas: {
     id: 'grid_atlas',
     name: 'Grid Atlas',
@@ -349,3 +974,22 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
     disabledPresets: ['9:16'],
   },
 }
+
+export const MULTI_TEMPLATE_ORDER: MultiLayoutTemplate[] = [
+  'unified_canvas',
+  'map_dominant',
+  'split_magazine',
+  'stats_hero',
+  'cinematic_band',
+  'atlas_wall',
+  'contour_columns',
+  'signal_cards',
+  'elevation_story',
+  'route_radar',
+  'twin_panorama',
+  'chrono_columns',
+  'summit_board',
+  'ledger_focus',
+  'grid_atlas',
+  'timeline_ribbon',
+]

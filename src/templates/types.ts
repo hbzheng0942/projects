@@ -7,6 +7,7 @@ import type {
   WidgetType,
   EditorMode,
 } from '../types/canvas'
+import type { MultiLayoutTemplate, TrailColorMode } from '../types/activitySet'
 
 export type SlotRole = 'map' | 'hero' | 'secondary' | 'tertiary'
 
@@ -17,6 +18,16 @@ export type TemplateId =
   | 'minimal'
   | 'data-dense'
   | 'magazine'
+  | 'cinematic-band'
+  | 'atlas-grid'
+  | 'diagonal-hero'
+  | 'twin-panel'
+  | 'summit-focus'
+  | 'route-chip'
+  | 'horizon-strip'
+  | 'postcard'
+  | 'pulse-columns'
+  | 'terrain-ledger'
 
 export type StylePresetId =
   | 'midnight'
@@ -34,6 +45,14 @@ export type StylePresetId =
   | 'photo-neon'
   | 'photo-warm'
   | 'photo-clean'
+  | 'blackprint-mono'
+  | 'cyber-lime-flash'
+  | 'neon-grid'
+  | 'pistachio-air'
+  | 'tea-house-film'
+  | 'odyssey-signal'
+  | 'noir-luxe'
+  | 'topo-ember'
 
 /**
  * A slot is a named rectangular region inside a template. The rect is
@@ -88,6 +107,12 @@ export interface StylePreset {
   fontColor?: string
   /** Optional layout recommendation for this visual style. */
   layoutHint?: TemplateId
+  /** Optional multi-activity layout recommendation for this visual style. */
+  multiLayoutHint?: MultiLayoutTemplate
+  /** Optional multi-activity trail coloring recommendation. */
+  multiTrailColorMode?: TrailColorMode
+  /** Optional filter hints for the presets flyout. */
+  moods?: Array<'dark' | 'light' | 'bold'>
   /** If set, preset only appears in the specified editor mode. Absent = both modes. */
   editorMode?: EditorMode
 }

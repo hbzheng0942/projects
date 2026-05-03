@@ -1,15 +1,5 @@
 import { useStore } from '../../../store'
-import { MULTI_TEMPLATES } from '../../../templates/multiTemplates'
-import type { MultiLayoutTemplate } from '../../../types/activitySet'
-
-const ORDER: MultiLayoutTemplate[] = [
-  'unified_canvas',
-  'map_dominant',
-  'split_magazine',
-  'stats_hero',
-  'grid_atlas',
-  'timeline_ribbon',
-]
+import { MULTI_TEMPLATES, MULTI_TEMPLATE_ORDER } from '../../../templates/multiTemplates'
 
 export function LayoutTemplateSelector() {
   const layoutTemplate = useStore((s) => s.layoutTemplate)
@@ -22,7 +12,7 @@ export function LayoutTemplateSelector() {
         Layout Template
       </label>
       <div className="space-y-1 max-h-[140px] overflow-y-auto pr-0.5">
-        {ORDER.map((id) => {
+        {MULTI_TEMPLATE_ORDER.map((id) => {
           const tmpl = MULTI_TEMPLATES[id]
           const disabled = tmpl.disabledPresets?.includes(canvasPreset) ?? false
           const isSelected = layoutTemplate === id

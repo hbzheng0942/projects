@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import mapboxgl, { mapboxTokenConfigured } from '../../../lib/mapbox'
 import { useStore } from '../../../store'
 import { MAP_STYLES } from '../../../lib/constants'
@@ -49,7 +49,30 @@ export const SHORT_MAP_STYLE_NAMES: Record<MapStyleId, string> = {
 }
 
 const THUMBNAIL_CENTER: [number, number] = [121.4737, 31.2304]
-const THUMBNAIL_ZOOM = 10.6
+const THUMBNAIL_ZOOM = 11.2
+const THUMB_VERSION = '20260503b'
+const thumb = (name: string) => `/style-thumbs/${name}.png?v=${THUMB_VERSION}`
+
+const STYLE_THUMBNAILS: Record<MapStyleId, string> = {
+  noir: thumb('noir'),
+  'dark-matter': thumb('dark-matter'),
+  monochrome: thumb('monochrome'),
+  outdoors: thumb('outdoors'),
+  blueprint: thumb('blueprint'),
+  whiteprint: thumb('whiteprint'),
+  blackprint: thumb('blackprint'),
+  'copper-oxide': thumb('copper-oxide'),
+  coral: thumb('coral'),
+  'icy-violet': thumb('icy-violet'),
+  pistachio: thumb('pistachio'),
+  'tea-house': thumb('tea-house'),
+  neon: thumb('neon'),
+  'cyber-lime': thumb('cyber-lime'),
+  moonlight: thumb('moonlight'),
+  decimal: thumb('decimal'),
+  odyssey: thumb('odyssey'),
+  satellite: thumb('satellite'),
+}
 
 interface MapStyleSectionProps {
   inlineCount?: number
@@ -185,6 +208,25 @@ export function MapStyleSection({
 }
 
 export function MapStyleThumb({ styleId }: { styleId: MapStyleId }) {
+  const [fallbackToLive, setFallbackToLive] = useState(false)
+  if (!fallbackToLive) {
+    return (
+      <div className="relative w-full h-full overflow-hidden">
+        <img
+          src={STYLE_THUMBNAILS[styleId]}
+          alt={SHORT_MAP_STYLE_NAMES[styleId]}
+          className="absolute inset-0 w-full h-full object-cover object-center scale-[5] origin-center transform-gpu"
+          loading="lazy"
+          decoding="async"
+          onError={() => setFallbackToLive(true)}
+        />
+      </div>
+    )
+  }
+  return <LiveMapStyleThumb styleId={styleId} />
+}
+
+function LiveMapStyleThumb({ styleId }: { styleId: MapStyleId }) {
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -192,8 +234,8 @@ export function MapStyleThumb({ styleId }: { styleId: MapStyleId }) {
     const needsToken = styleUrl.startsWith('mapbox://')
     if (needsToken && !mapboxTokenConfigured) return
     if (!ref.current) return
-
     ref.current.innerHTML = ''
+
     const map = new mapboxgl.Map({
       container: ref.current,
       style: styleUrl,
@@ -228,5 +270,9 @@ export function MapStyleThumb({ styleId }: { styleId: MapStyleId }) {
   const styleUrl = MAP_STYLES[styleId].url
   const needsToken = styleUrl.startsWith('mapbox://')
   if (needsToken && !mapboxTokenConfigured) return <div className="w-full h-full bg-surface-container-highest" />
-  return <div ref={ref} className="w-full h-full" />
+  return (
+    <div className="relative w-full h-full overflow-hidden">
+      <div ref={ref} className="absolute inset-0 scale-[2] origin-center transform-gpu" />
+    </div>
+  )
 }

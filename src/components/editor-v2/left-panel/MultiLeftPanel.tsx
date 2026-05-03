@@ -5,19 +5,9 @@ import { MapStyleSection } from './MapStyleSection'
 import { BackgroundSection } from './BackgroundSection'
 import { STYLE_PRESETS, STYLE_PRESET_ORDER } from '../../../templates/presets'
 import type { StylePresetId } from '../../../templates/types'
-import { MULTI_TEMPLATES } from '../../../templates/multiTemplates'
-import type { MultiLayoutTemplate } from '../../../types/activitySet'
+import { MULTI_TEMPLATES, MULTI_TEMPLATE_ORDER } from '../../../templates/multiTemplates'
 import { ProGate } from '../../auth/ProGate'
 import { PRO_ONLY_PRESETS } from '../../../lib/permissions'
-
-const MULTI_LAYOUT_ORDER: MultiLayoutTemplate[] = [
-  'unified_canvas',
-  'map_dominant',
-  'split_magazine',
-  'stats_hero',
-  'grid_atlas',
-  'timeline_ribbon',
-]
 
 export function MultiLeftPanel() {
   const activitySet = useStore((s) => s.activitySet)
@@ -222,7 +212,7 @@ export function MultiLeftPanel() {
           Layout Template
         </label>
         <div className="space-y-1">
-          {MULTI_LAYOUT_ORDER.slice(0, 3).map((id) => {
+          {MULTI_TEMPLATE_ORDER.slice(0, 3).map((id) => {
             const tmpl = MULTI_TEMPLATES[id]
             const disabled = tmpl.disabledPresets?.includes(canvasPreset) ?? false
             const isSelected = layoutTemplate === id

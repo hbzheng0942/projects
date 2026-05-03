@@ -27,8 +27,8 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const prevStyleRef = useRef<string>('')
   const resizeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const styleEpochRef = useRef(0)
-  const [mapVisible, setMapVisible] = useState(false)
+  const labelApplyRafRef = useRef<number | null>(null)
+  const [mapVisible, setMapVisible] = useState(true)
   const canRenderMap = mapboxTokenConfigured
   // Stable ref always holds the latest context so async handlers (style.load)
   // don't capture stale closure values.
@@ -57,7 +57,7 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
   // Initialise map once (independent of source data)
   useEffect(() => {
     if (!canRenderMap) {
-      setMapVisible(false)
+      setMapVisible(true)
       registerMultiMapInstance(slotId, null)
       return
     }
@@ -78,35 +78,36 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
     })
 
     map.on('error', (e) => console.error('[Mapbox error]', e.error?.message ?? e))
+
+    const scheduleApplyLabels = () => {
+      if (labelApplyRafRef.current != null) return
+      labelApplyRafRef.current = requestAnimationFrame(() => {
+        labelApplyRafRef.current = null
+        const latest = useStore.getState()
+        updateMapLabels(map, latest.mapLabels)
+      })
+    }
+
     // Use ctxRef so this always gets the current context, not the stale closure.
     map.on('style.load', () => {
-      styleEpochRef.current += 1
-      const epoch = styleEpochRef.current
-      setMapVisible(false)
       snapshotLabelVisibility(map)
       if (ctxRef.current) addMultiTrailLayers(map, ctxRef.current)
       const s = useStore.getState()
       updateMapLabels(map, s.mapLabels)
-      // Keep hidden until idle so late-added text layers are suppressed before first reveal.
+      // Some hosted styles finalize/import text layers after style.load.
       map.once('idle', () => {
-        if (epoch !== styleEpochRef.current) return
-        const latest = useStore.getState()
-        updateMapLabels(map, latest.mapLabels)
-        requestAnimationFrame(() => {
-          if (epoch !== styleEpochRef.current) return
-          setMapVisible(true)
-        })
+        scheduleApplyLabels()
       })
     })
     // Re-apply on styledata to suppress any late-added text layers before they stick.
     map.on('styledata', () => {
-      const latest = useStore.getState()
-      updateMapLabels(map, latest.mapLabels)
+      scheduleApplyLabels()
     })
     map.once('load', () => {
       map.resize()
       const latest = useStore.getState()
       updateMapLabels(map, latest.mapLabels)
+      setMapVisible(true)
       const ctx = ctxRef.current
       if (!ctx) return
       const bounds = computeUnionBounds(ctx.activities, ctx.activeIds)
@@ -124,6 +125,10 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
     registerMultiMapInstance(slotId, map)
 
     return () => {
+      if (labelApplyRafRef.current != null) {
+        cancelAnimationFrame(labelApplyRafRef.current)
+        labelApplyRafRef.current = null
+      }
       map.remove()
       mapRef.current = null
       registerMultiMapInstance(slotId, null)
@@ -138,7 +143,6 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
     const newUrl = MAP_STYLES[mapStyle].url
     if (newUrl === prevStyleRef.current) return
     prevStyleRef.current = newUrl
-    setMapVisible(false)
     // diff:false forces full reload so style.load always fires reliably.
     map.setStyle(newUrl, { diff: false } as any)
     // eslint-disable-next-line react-hooks/exhaustive-deps
