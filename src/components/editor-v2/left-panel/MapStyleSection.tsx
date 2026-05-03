@@ -50,7 +50,7 @@ export const SHORT_MAP_STYLE_NAMES: Record<MapStyleId, string> = {
 
 const THUMBNAIL_CENTER: [number, number] = [121.4737, 31.2304]
 const THUMBNAIL_ZOOM = 11.2
-const THUMB_VERSION = '20260503b'
+const THUMB_VERSION = '20260503c'
 const thumb = (name: string) => `/style-thumbs/${name}.png?v=${THUMB_VERSION}`
 
 const STYLE_THUMBNAILS: Record<MapStyleId, string> = {
@@ -215,10 +215,13 @@ export function MapStyleThumb({ styleId }: { styleId: MapStyleId }) {
         <img
           src={STYLE_THUMBNAILS[styleId]}
           alt={SHORT_MAP_STYLE_NAMES[styleId]}
-          className="absolute inset-0 w-full h-full object-cover object-center scale-[5] origin-center transform-gpu"
+          className="absolute inset-0 w-full h-full object-cover object-center scale-[2] origin-center transform-gpu"
           loading="lazy"
           decoding="async"
-          onError={() => setFallbackToLive(true)}
+          onError={(e) => {
+            e.currentTarget.style.display = 'none'
+            setFallbackToLive(true)
+          }}
         />
       </div>
     )
