@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
       pid: zpayPid,
       type: Deno.env.get('ZPAY_DEFAULT_TYPE') || 'alipay',
       out_trade_no: outTradeNo,
-      notify_url: `${supabaseUrl}/functions/v1/zpay-webhook`,
+      notify_url: Deno.env.get('ZPAY_NOTIFY_URL') || `${supabaseUrl}/functions/v1/zpay-webhook`,
       return_url: `${origin}/?billing=success`,
       name: cycle === 'monthly'
         ? 'TrailSnap Pro Monthly'
