@@ -27,9 +27,20 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, serviceRole)
 
-    const form = await req.formData()
     const payload: Record<string, string> = {}
-    for (const [k, v] of form.entries()) payload[k] = String(v)
+
+    // Prefer query params when present (some gateways notify via GET),
+    // fallback to x-www-form-urlencoded body for POST callbacks.
+    const url = new URL(req.url)
+    for (const [k, v] of url.searchParams.entries()) payload[k] = v
+
+    if (Object.keys(payload).length === 0) {
+      const bodyText = await req.text()
+      if (bodyText) {
+        const bodyParams = new URLSearchParams(bodyText)
+        for (const [k, v] of bodyParams.entries()) payload[k] = v
+      }
+    }
 
     const incomingSign = payload.sign || ''
     const expectedSign = signPayload(payload, zpayKey)
