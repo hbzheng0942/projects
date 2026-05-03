@@ -5,9 +5,14 @@ import { MapStyleSection } from './MapStyleSection'
 import { BackgroundSection } from './BackgroundSection'
 import { STYLE_PRESETS, STYLE_PRESET_ORDER } from '../../../templates/presets'
 import type { StylePresetId } from '../../../templates/types'
-import { MULTI_TEMPLATES, MULTI_TEMPLATE_ORDER } from '../../../templates/multiTemplates'
+import {
+  MULTI_TEMPLATES,
+  MULTI_TEMPLATE_ORDER,
+  isMultiTemplateAvailableInMode,
+} from '../../../templates/multiTemplates'
 import { ProGate } from '../../auth/ProGate'
 import { PRO_ONLY_PRESETS } from '../../../lib/permissions'
+import { PresetArtwork } from './PresetArtwork'
 
 export function MultiLeftPanel() {
   const activitySet = useStore((s) => s.activitySet)
@@ -17,6 +22,7 @@ export function MultiLeftPanel() {
   const trailStyle = useStore((s) => s.trailStyle)
   const background = useStore((s) => s.background)
   const fontColor = useStore((s) => s.fontColor)
+  const trailColorMode = useStore((s) => s.trailColorMode)
   const setStylePreset = useStore((s) => s.setStylePreset)
   const splitPanelAuto = useStore((s) => s.splitPanelAuto)
   const layoutTemplate = useStore((s) => s.layoutTemplate)
@@ -47,14 +53,17 @@ export function MultiLeftPanel() {
       trailStyle.thickness !== preset.trail.thickness ||
       trailStyle.glowIntensity !== preset.trail.glowIntensity ||
       (fontColor ?? null) !== (preset.fontColor ?? null) ||
+      (preset.multiLayoutHint ? layoutTemplate !== preset.multiLayoutHint : false) ||
+      (preset.multiTrailColorMode ? trailColorMode !== preset.multiTrailColorMode : false) ||
       bgChanged
     )
-  }, [background, fontColor, mapStyle, stylePresetId, trailStyle])
+  }, [background, fontColor, mapStyle, stylePresetId, trailStyle, layoutTemplate, trailColorMode])
 
   const presetIds = STYLE_PRESET_ORDER.filter((id) => {
     const p = STYLE_PRESETS[id as StylePresetId]
     return !p.editorMode || p.editorMode === editorMode
   })
+  const visibleTemplateIds = MULTI_TEMPLATE_ORDER.filter((id) => isMultiTemplateAvailableInMode(id, editorMode))
 
   return (
     <aside className="h-full w-[260px] border-r border-white/5 bg-surface-container-low/80 backdrop-blur-xl px-3 py-4 overflow-y-auto space-y-4">
@@ -144,17 +153,8 @@ export function MultiLeftPanel() {
                       : preset.background.solidColor,
                 }}
               >
+                <PresetArtwork preset={preset} uploadMode="multi" className="absolute inset-0 w-full h-full opacity-70" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
-                <svg className="absolute inset-0 w-full h-full opacity-70" viewBox="0 0 100 100" preserveAspectRatio="none">
-                  <polyline
-                    points="8,78 20,70 34,66 48,60 62,54 74,42 84,28 92,16"
-                    fill="none"
-                    stroke={preset.trail.color}
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
                 <div className="absolute left-1.5 right-1.5 top-1.5">
                   <span className="block w-8 h-[2px] rounded-full opacity-95" style={{ backgroundColor: preset.trail.color }} />
                 </div>
@@ -212,7 +212,7 @@ export function MultiLeftPanel() {
           Layout Template
         </label>
         <div className="space-y-1">
-          {MULTI_TEMPLATE_ORDER.slice(0, 3).map((id) => {
+          {visibleTemplateIds.slice(0, 3).map((id) => {
             const tmpl = MULTI_TEMPLATES[id]
             const disabled = tmpl.disabledPresets?.includes(canvasPreset) ?? false
             const isSelected = layoutTemplate === id

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Rnd } from 'react-rnd'
 import { useStore } from '../../../store'
 import { resolveMultiLayout } from '../../../templates/applyMultiTemplate'
+import { MULTI_TEMPLATES } from '../../../templates/multiTemplates'
 import { MultiSlotView } from './MultiSlotView'
 import { MultiMapWidget } from './MultiMapWidget'
 import { MultiTrailSvgWidget } from './MultiTrailSvgWidget'
@@ -38,24 +39,7 @@ interface DynamicBlueprint {
   mode: 'map-cards' | 'trail-silhouettes' | 'ledger' | 'panorama'
 }
 
-const PAGE_SIZE: Record<DynamicTemplateId, number> = {
-  cinematic_band: 10,
-  atlas_wall: 9,
-  contour_columns: 6,
-  signal_cards: 7,
-  elevation_story: 6,
-  route_radar: 8,
-  twin_panorama: 8,
-  chrono_columns: 8,
-  summit_board: 8,
-  ledger_focus: 6,
-}
-
-export function DynamicMultiTemplateCanvas({
-  page,
-}: {
-  page: number
-}) {
+export function DynamicMultiTemplateCanvas() {
   const canvasSize = useStore((s) => s.canvasSize)
   const activitySet = useStore((s) => s.activitySet)
   const layoutTemplate = useStore((s) => s.layoutTemplate as DynamicTemplateId)
@@ -71,6 +55,7 @@ export function DynamicMultiTemplateCanvas({
   const slotOverrides = useStore((s) => s.slotOverrides)
   const setSlotOverride = useStore((s) => s.setSlotOverride)
 
+  const maxActivities = MULTI_TEMPLATES[layoutTemplate].maxActivities
   const baseLayout = useMemo(() => resolveMultiLayout(layoutTemplate, canvasSize), [layoutTemplate, canvasSize])
 
   if (!activitySet) return null
@@ -87,10 +72,7 @@ export function DynamicMultiTemplateCanvas({
     )
   }
 
-  const pageSize = PAGE_SIZE[layoutTemplate]
-  const totalPages = Math.max(1, Math.ceil(active.length / pageSize))
-  const safePage = Math.min(page, totalPages - 1)
-  const pageItems = active.slice(safePage * pageSize, (safePage + 1) * pageSize)
+  const pageItems = active.slice(0, maxActivities ?? active.length)
 
   const headerLayout = remapDynamicHeaders(layoutTemplate, baseLayout, canvasSize)
   const blueprint = buildBlueprint(layoutTemplate, canvasSize, pageItems)
@@ -160,7 +142,7 @@ export function DynamicMultiTemplateCanvas({
       })}
 
       {blueprint.cells.map((cell) => {
-        const slotId = `${layoutTemplate}-${safePage}-${cell.id}`
+        const slotId = `${layoutTemplate}-${cell.id}`
         const ov = slotOverrides[slotId]
         const finalX = ov?.x ?? cell.x
         const finalY = ov?.y ?? cell.y
@@ -282,7 +264,7 @@ function buildBlueprint(
 ): DynamicBlueprint {
   switch (templateId) {
     case 'atlas_wall':
-      return buildGridBlueprint(canvas, records, 3, 3, 0.08, 0.26, 0.08, 'map-cards')
+      return buildAtlasWall(canvas, records)
     case 'signal_cards':
       return buildSignalCards(canvas, records)
     case 'summit_board':
@@ -302,6 +284,12 @@ function buildBlueprint(
     case 'ledger_focus':
       return buildLedgerFocus(canvas, records)
   }
+}
+
+function buildAtlasWall(canvas: { width: number; height: number }, records: ActivityRecord[]): DynamicBlueprint {
+  const cols = records.length <= 4 ? 2 : records.length <= 9 ? 3 : records.length <= 16 ? 4 : 5
+  const rows = Math.ceil(records.length / cols)
+  return buildGridBlueprint(canvas, records, cols, rows, 0.08, 0.26, 0.08, 'map-cards')
 }
 
 function buildGridBlueprint(
@@ -340,54 +328,121 @@ function buildSignalCards(canvas: { width: number; height: number }, records: Ac
   const y = Math.round(canvas.height * 0.28)
   const w = canvas.width - x * 2
   const gap = Math.round(canvas.width * 0.018)
-  const featureW = Math.round(w * 0.40)
-  const smallW = Math.round((w - featureW - gap * 2) / 2)
-  const featureH = Math.round(canvas.height * 0.26)
-  const smallH = Math.round(canvas.height * 0.16)
   const cells: CellRect[] = []
   const first = records[0]
+  const count = records.length
+  const featureH = Math.round(canvas.height * (count <= 8 ? 0.24 : count <= 14 ? 0.18 : 0.15))
+  const featureW = count <= 5 ? w : Math.round(w * (count <= 12 ? 0.58 : 0.52))
+  const sideCount = Math.min(2, Math.max(0, count - 1))
+  const sideW = sideCount > 0 ? w - featureW - gap : 0
+  const sideH = sideCount > 0 ? Math.floor((featureH - gap * (sideCount - 1)) / sideCount) : 0
   if (first) cells.push({ id: first.id, x, y, w: featureW, h: featureH, rec: first })
-  records.slice(1).forEach((rec, idx) => {
-    const rightCol = idx % 2
-    const row = Math.floor(idx / 2)
-    const cx = x + featureW + gap + rightCol * (smallW + gap)
-    const cy = y + row * (smallH + gap)
-    cells.push({ id: rec.id, x: cx, y: cy, w: smallW, h: smallH, rec })
+  records.slice(1, 1 + sideCount).forEach((rec, idx) => {
+    cells.push({
+      id: rec.id,
+      x: x + featureW + gap,
+      y: y + idx * (sideH + gap),
+      w: sideW,
+      h: sideH,
+      rec,
+    })
   })
+  const remainder = records.slice(1 + sideCount)
+  if (remainder.length > 0) {
+    const gridY = y + featureH + Math.round(canvas.height * 0.03)
+    const gridH = canvas.height - gridY - Math.round(canvas.height * 0.08)
+    const cols = remainder.length <= 6 ? 3 : 4
+    const rows = Math.ceil(remainder.length / cols)
+    const cellW = Math.floor((w - gap * (cols - 1)) / cols)
+    const cellH = Math.floor((gridH - gap * (rows - 1)) / rows)
+    remainder.forEach((rec, idx) => {
+      cells.push({
+        id: rec.id,
+        x: x + (idx % cols) * (cellW + gap),
+        y: gridY + Math.floor(idx / cols) * (cellH + gap),
+        w: cellW,
+        h: cellH,
+        rec,
+      })
+    })
+  }
   return { bodyTop: y, mode: 'map-cards', cells }
 }
 
 function buildContourColumns(canvas: { width: number; height: number }, records: ActivityRecord[]): DynamicBlueprint {
-  const top = Math.round(canvas.height * 0.30)
-  const leftX = Math.round(canvas.width * 0.08)
-  const rightX = Math.round(canvas.width * 0.72)
-  const cellW = Math.round(canvas.width * 0.18)
-  const cellH = Math.round(canvas.height * 0.10)
-  const gap = Math.round(canvas.height * 0.03)
-  const cells = records.map((rec, i) => ({
-    id: rec.id,
-    x: i % 2 === 0 ? leftX : rightX,
-    y: top + Math.floor(i / 2) * (cellH + gap),
-    w: cellW,
-    h: cellH,
-    rec,
-  }))
-  return { bodyTop: top, mode: 'trail-silhouettes', cells }
+  const x = Math.round(canvas.width * 0.08)
+  const y = Math.round(canvas.height * 0.30)
+  const w = canvas.width - x * 2
+  const cols = records.length <= 8 ? 2 : records.length <= 14 ? 3 : 4
+  const rows = Math.ceil(records.length / cols)
+  const gapX = Math.round(canvas.width * 0.02)
+  const gapY = Math.round(canvas.height * 0.022)
+  const cellW = Math.floor((w - gapX * (cols - 1)) / cols)
+  const bandH = canvas.height - y - Math.round(canvas.height * 0.10)
+  const cellH = Math.floor((bandH - gapY * (rows - 1)) / rows)
+  const stagger = Math.min(Math.round(canvas.height * 0.018), Math.round(cellH * 0.18))
+  const cells = records.map((rec, i) => {
+    const col = i % cols
+    const row = Math.floor(i / cols)
+    const shift = col % 2 === 1 ? stagger : 0
+    return {
+      id: rec.id,
+      x: x + col * (cellW + gapX),
+      y: y + row * (cellH + gapY) + shift,
+      w: cellW,
+      h: cellH,
+      rec,
+    }
+  })
+  return { bodyTop: y, mode: 'map-cards', cells }
 }
 
 function buildRouteRadar(canvas: { width: number; height: number }, records: ActivityRecord[]): DynamicBlueprint {
   const cx = canvas.width / 2
   const cy = canvas.height * 0.45
-  const radius = Math.min(canvas.width, canvas.height) * 0.26
-  const cellW = Math.round(canvas.width * 0.18)
-  const cellH = Math.round(canvas.height * 0.10)
-  const cells = records.map((rec, i) => {
-    const angle = (-90 + (360 / Math.max(records.length, 1)) * i) * (Math.PI / 180)
-    const x = Math.round(cx + Math.cos(angle) * radius - cellW / 2)
-    const y = Math.round(cy + Math.sin(angle) * radius - cellH / 2)
-    return { id: rec.id, x, y, w: cellW, h: cellH, rec }
+  const count = records.length
+  const compactness = count <= 8 ? 1 : count <= 12 ? 0.86 : count <= 16 ? 0.75 : 0.64
+  const cellW = Math.round(canvas.width * 0.18 * compactness)
+  const cellH = Math.round(canvas.height * 0.10 * compactness)
+  const maxRx = Math.round(canvas.width * 0.34 - cellW / 2)
+  const maxRy = Math.round(canvas.height * 0.25 - cellH / 2)
+  const ringCount = count <= 8 ? 1 : count <= 16 ? 2 : 3
+  const ringFractions =
+    ringCount === 1 ? [0.72] :
+    ringCount === 2 ? [0.46, 0.84] :
+    [0.30, 0.58, 0.86]
+  const ringCapacities = distributeRouteRadarRings(count, ringCount)
+  const cells: CellRect[] = []
+  let offset = 0
+
+  ringCapacities.forEach((ringSize, ringIndex) => {
+    if (ringSize <= 0) return
+    const rx = Math.round(maxRx * ringFractions[ringIndex])
+    const ry = Math.round(maxRy * ringFractions[ringIndex])
+    const angleOffset = ringIndex % 2 === 0 ? -90 : -72
+    for (let i = 0; i < ringSize; i += 1) {
+      const rec = records[offset + i]
+      const angle = (angleOffset + (360 / ringSize) * i) * (Math.PI / 180)
+      const x = Math.round(cx + Math.cos(angle) * rx - cellW / 2)
+      const y = Math.round(cy + Math.sin(angle) * ry - cellH / 2)
+      cells.push({ id: rec.id, x, y, w: cellW, h: cellH, rec })
+    }
+    offset += ringSize
   })
+
   return { bodyTop: Math.round(canvas.height * 0.20), mode: 'trail-silhouettes', cells }
+}
+
+function distributeRouteRadarRings(count: number, ringCount: number) {
+  if (ringCount === 1) return [count]
+  if (ringCount === 2) {
+    const inner = Math.min(6, Math.max(4, Math.round(count * 0.4)))
+    return [inner, count - inner]
+  }
+
+  const inner = Math.min(6, Math.max(4, Math.round(count * 0.22)))
+  const middle = Math.min(8, Math.max(6, Math.round(count * 0.32)))
+  return [inner, middle, count - inner - middle]
 }
 
 function buildTwinPanorama(canvas: { width: number; height: number }, records: ActivityRecord[]): DynamicBlueprint {
@@ -395,11 +450,11 @@ function buildTwinPanorama(canvas: { width: number; height: number }, records: A
   const x = Math.round(canvas.width * 0.08)
   const y = Math.round(canvas.height * 0.28)
   const w = canvas.width - x * 2
-  const topCount = Math.max(1, Math.ceil(records.length * 0.6))
+  const topCount = Math.max(1, Math.ceil(records.length / 2))
   const bottomCount = Math.max(1, records.length - topCount)
-  const topH = Math.round(canvas.height * 0.14)
-  const bottomH = Math.round(canvas.height * 0.21)
-  const row2Y = y + topH + Math.round(canvas.height * 0.04)
+  const topH = Math.round(canvas.height * (records.length <= 10 ? 0.15 : records.length <= 16 ? 0.12 : 0.10))
+  const bottomH = Math.round(canvas.height * (records.length <= 10 ? 0.22 : records.length <= 16 ? 0.16 : 0.13))
+  const row2Y = y + topH + Math.round(canvas.height * 0.03)
   return {
     bodyTop: y,
     mode: 'panorama',
@@ -424,12 +479,13 @@ function buildChronoColumns(canvas: { width: number; height: number }, records: 
   const x = Math.round(canvas.width * 0.08)
   const y = Math.round(canvas.height * 0.28)
   const w = canvas.width - x * 2
-  const cols = 4
+  const cols = records.length <= 8 ? 3 : records.length <= 15 ? 4 : 5
+  const rows = Math.ceil(records.length / cols)
   const gap = Math.round(canvas.width * 0.018)
   const colW = Math.floor((w - gap * (cols - 1)) / cols)
-  const cellH = Math.round(canvas.height * 0.18)
-  const stagger = Math.round(canvas.height * 0.03)
-  const secondRowY = y + cellH + Math.round(canvas.height * 0.07)
+  const bandH = Math.round(canvas.height * 0.56)
+  const cellH = Math.floor((bandH - gap * Math.max(0, rows - 1)) / rows)
+  const stagger = Math.min(Math.round(canvas.height * 0.02), Math.round(cellH * 0.18))
   return {
     bodyTop: y,
     mode: 'map-cards',
@@ -440,7 +496,7 @@ function buildChronoColumns(canvas: { width: number; height: number }, records: 
       return {
         id: rec.id,
         x: x + col * (colW + gap),
-        y: (row === 0 ? y : secondRowY) + (row === 0 ? oddShift : -oddShift),
+        y: y + row * (cellH + gap) + (row % 2 === 0 ? oddShift : -oddShift),
         w: colW,
         h: cellH,
         rec,
@@ -454,15 +510,22 @@ function buildSummitBoard(canvas: { width: number; height: number }, records: Ac
   const y = Math.round(canvas.height * 0.30)
   const w = canvas.width - x * 2
   const gap = Math.round(canvas.width * 0.014)
-  const featureW = Math.round(w * 0.64)
-  const featureH = Math.round(canvas.height * 0.18)
+  const count = records.length
+  const featureW = Math.round(w * (count <= 10 ? 0.64 : 0.52))
+  const featureH = Math.round(canvas.height * (count <= 10 ? 0.18 : count <= 16 ? 0.14 : 0.12))
   const featureX = x + Math.round((w - featureW) / 2)
-  const midY = y + featureH + Math.round(canvas.height * 0.04)
-  const midW = Math.floor((w - gap * 2) / 3)
-  const midH = Math.round(canvas.height * 0.14)
-  const baseY = midY + midH + Math.round(canvas.height * 0.03)
-  const baseW = Math.floor((w - gap * 3) / 4)
-  const baseH = Math.round(canvas.height * 0.11)
+  const midY = y + featureH + Math.round(canvas.height * 0.03)
+  const midCount = Math.min(count - 1, count <= 10 ? 3 : 4)
+  const midW = midCount > 0 ? Math.floor((w - gap * Math.max(0, midCount - 1)) / midCount) : 0
+  const midH = Math.round(canvas.height * (count <= 10 ? 0.14 : 0.11))
+  const baseY = midY + (midCount > 0 ? midH : 0) + Math.round(canvas.height * 0.025)
+  const baseCount = Math.max(0, count - 1 - midCount)
+  const baseCols = baseCount <= 8 ? 4 : 5
+  const baseRows = baseCount > 0 ? Math.ceil(baseCount / baseCols) : 0
+  const baseW = baseCount > 0 ? Math.floor((w - gap * (baseCols - 1)) / baseCols) : 0
+  const baseH = baseCount > 0
+    ? Math.floor((canvas.height - baseY - Math.round(canvas.height * 0.08) - gap * Math.max(0, baseRows - 1)) / baseRows)
+    : 0
   return {
     bodyTop: y,
     mode: 'map-cards',
@@ -470,7 +533,7 @@ function buildSummitBoard(canvas: { width: number; height: number }, records: Ac
       if (i === 0) {
         return { id: rec.id, x: featureX, y, w: featureW, h: featureH, rec }
       }
-      if (i <= 3) {
+      if (i <= midCount) {
         const idx = i - 1
         return {
           id: rec.id,
@@ -481,11 +544,11 @@ function buildSummitBoard(canvas: { width: number; height: number }, records: Ac
           rec,
         }
       }
-      const idx = i - 4
+      const idx = i - 1 - midCount
       return {
         id: rec.id,
-        x: x + idx * (baseW + gap),
-        y: baseY,
+        x: x + (idx % baseCols) * (baseW + gap),
+        y: baseY + Math.floor(idx / baseCols) * (baseH + gap),
         w: baseW,
         h: baseH,
         rec,
@@ -497,17 +560,21 @@ function buildSummitBoard(canvas: { width: number; height: number }, records: Ac
 function buildElevationStory(canvas: { width: number; height: number }, records: ActivityRecord[]): DynamicBlueprint {
   const gap = Math.round(canvas.width * 0.014)
   const x = Math.round(canvas.width * 0.08)
-  const y = Math.round(canvas.height * 0.40)
+  const y = Math.round(canvas.height * 0.36)
   const w = canvas.width - x * 2
-  const topCount = Math.min(records.length, 3)
+  const topCount = Math.min(records.length, records.length <= 8 ? 3 : 4)
   const bottomCount = Math.max(0, records.length - topCount)
   const topW = Math.floor((w - gap * Math.max(0, topCount - 1)) / Math.max(topCount, 1))
-  const topH = Math.round(canvas.height * 0.15)
+  const topH = Math.round(canvas.height * (records.length <= 10 ? 0.15 : records.length <= 16 ? 0.12 : 0.10))
   const chartY = y + topH + Math.round(canvas.height * 0.035)
-  const chartH = Math.round(canvas.height * 0.13)
+  const chartH = Math.round(canvas.height * 0.12)
   const bottomY = chartY + chartH + Math.round(canvas.height * 0.03)
-  const bottomW = bottomCount > 0 ? Math.floor((w - gap * Math.max(0, bottomCount - 1)) / bottomCount) : 0
-  const bottomH = Math.round(canvas.height * 0.10)
+  const bottomCols = bottomCount <= 6 ? 3 : 4
+  const bottomRows = bottomCount > 0 ? Math.ceil(bottomCount / bottomCols) : 0
+  const bottomW = bottomCount > 0 ? Math.floor((w - gap * Math.max(0, bottomCols - 1)) / bottomCols) : 0
+  const bottomH = bottomCount > 0
+    ? Math.floor((canvas.height - bottomY - Math.round(canvas.height * 0.08) - gap * Math.max(0, bottomRows - 1)) / bottomRows)
+    : 0
   return {
     bodyTop: y,
     mode: 'map-cards',
@@ -531,8 +598,8 @@ function buildElevationStory(canvas: { width: number; height: number }, records:
       const idx = i - topCount
       return {
         id: rec.id,
-        x: x + idx * (bottomW + gap),
-        y: bottomY,
+        x: x + (idx % bottomCols) * (bottomW + gap),
+        y: bottomY + Math.floor(idx / bottomCols) * (bottomH + gap),
         w: bottomW,
         h: bottomH,
         rec,
@@ -546,22 +613,25 @@ function buildCinematicBand(canvas: { width: number; height: number }, records: 
   const x = Math.round(canvas.width * 0.06)
   const y = Math.round(canvas.height * 0.28)
   const w = canvas.width - x * 2
-  const cols = records.length
+  const rows = records.length <= 8 ? 1 : records.length <= 14 ? 2 : 3
+  const cols = Math.ceil(records.length / rows)
+  const rowGap = Math.round(canvas.height * 0.022)
   const cellW = Math.floor((w - gap * Math.max(0, cols - 1)) / Math.max(cols, 1))
-  const cellH = Math.round(canvas.height * 0.18)
+  const stripH = Math.round(canvas.height * (rows === 1 ? 0.20 : rows === 2 ? 0.31 : 0.39))
+  const cellH = Math.floor((stripH - rowGap * Math.max(0, rows - 1)) / rows)
   return {
     bodyTop: y,
-    mode: 'trail-silhouettes',
+    mode: 'map-cards',
     chart: {
       x,
-      y: y + cellH + Math.round(canvas.height * 0.08),
+      y: y + rows * cellH + rowGap * Math.max(0, rows - 1) + Math.round(canvas.height * 0.05),
       w,
       h: Math.round(canvas.height * 0.16),
     },
     cells: records.map((rec, i) => ({
       id: rec.id,
-      x: x + i * (cellW + gap),
-      y,
+      x: x + (i % cols) * (cellW + gap),
+      y: y + Math.floor(i / cols) * (cellH + rowGap),
       w: cellW,
       h: cellH,
       rec,
@@ -571,18 +641,22 @@ function buildCinematicBand(canvas: { width: number; height: number }, records: 
 
 function buildLedgerFocus(canvas: { width: number; height: number }, records: ActivityRecord[]): DynamicBlueprint {
   const x = Math.round(canvas.width * 0.08)
-  const y = Math.round(canvas.height * 0.40)
+  const y = Math.round(canvas.height * 0.36)
   const w = canvas.width - x * 2
   const gap = Math.round(canvas.height * 0.015)
-  const rowH = Math.round(canvas.height * 0.072)
+  const cols = records.length <= 10 ? 1 : 2
+  const colGap = Math.round(canvas.width * 0.03)
+  const rows = Math.ceil(records.length / cols)
+  const colW = Math.floor((w - colGap * (cols - 1)) / cols)
+  const rowH = Math.floor((canvas.height - y - Math.round(canvas.height * 0.08) - gap * Math.max(0, rows - 1)) / rows)
   return {
     bodyTop: y,
     mode: 'ledger',
     cells: records.map((rec, i) => ({
       id: rec.id,
-      x,
-      y: y + i * (rowH + gap),
-      w,
+      x: x + (i % cols) * (colW + colGap),
+      y: y + Math.floor(i / cols) * (rowH + gap),
+      w: colW,
       h: rowH,
       rec,
     })),

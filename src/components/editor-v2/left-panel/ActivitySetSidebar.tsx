@@ -97,7 +97,7 @@ export function ActivitySetSidebar() {
         />
       </div>
 
-      <ul className="space-y-0.5 max-h-[68px] overflow-y-auto pr-1">
+      <ul className="space-y-0 max-h-[80px] overflow-y-auto pr-1">
         {sorted.map((rec) => {
           const isActive = activeSet.has(rec.id)
           const isErrored = !!rec.parseError
@@ -125,10 +125,10 @@ export function ActivitySetSidebar() {
                 {isErrored ? 'error' : icon}
               </span>
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-headline text-on-surface truncate leading-tight">
+                <p className="text-[9px] font-headline text-on-surface truncate leading-tight">
                   {formatShortDate(rec.startTime)} · {rec.fileName}
                 </p>
-                <p className="text-[9px] font-headline text-on-surface-variant/70 leading-tight">
+                <p className="text-[8px] font-headline text-on-surface-variant/70 leading-tight">
                   {isErrored
                     ? rec.parseError
                     : rec.data

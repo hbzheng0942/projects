@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 
-export type BillingCycle = 'monthly' | 'annual'
+export type BillingCycle = 'monthly' | 'annual' | 'lifetime'
 export type BillingProvider = 'zpay' | 'stripe'
 
 function getProvider(): BillingProvider {
@@ -10,6 +10,9 @@ function getProvider(): BillingProvider {
 }
 
 function getStripePriceId(billingCycle: BillingCycle): string {
+  if (billingCycle === 'lifetime') {
+    throw new Error('Lifetime plan is currently only available via Z-Pay.')
+  }
   const monthly = import.meta.env.VITE_STRIPE_MONTHLY_PRICE_ID as string | undefined
   const annual = import.meta.env.VITE_STRIPE_ANNUAL_PRICE_ID as string | undefined
   const value = billingCycle === 'annual' ? annual : monthly

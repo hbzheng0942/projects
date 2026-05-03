@@ -11,13 +11,9 @@ import { formatDistance } from '../../../lib/format'
 /**
  * Grid Atlas: header hero/sub + N mini-cards (one per active activity).
  * Each mini-card shows that activity's own trail on a mini map (or photo
- * SVG) + the activity's distance label. Paginates at 20/page for sets >50.
+ * SVG) + the activity's distance label. Caps at 20 to preserve readability.
  */
-export function GridAtlasCanvas({
-  page,
-}: {
-  page: number
-}) {
+export function GridAtlasCanvas() {
   const canvasSize = useStore((s) => s.canvasSize)
   const activitySet = useStore((s) => s.activitySet)
   const assignments = useStore((s) => s.multiSlotAssignments)
@@ -28,7 +24,7 @@ export function GridAtlasCanvas({
   const preset = STYLE_PRESETS[presetId]
   const labelColor = fontColor ?? trailColor
 
-  const PAGE_SIZE = 20
+  const MAX_ITEMS = 20
 
   const advancedMode = useStore((s) => s.advancedMode)
   const canvasZoom = useStore((s) => s.canvasZoom)
@@ -54,9 +50,7 @@ export function GridAtlasCanvas({
     )
   }
 
-  const totalPages = Math.ceil(active.length / PAGE_SIZE)
-  const safePage = Math.min(page, totalPages - 1)
-  const pageSlice = active.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE)
+  const pageSlice = active.slice(0, MAX_ITEMS)
 
   // Grid region = everything below the hero band (sec-1 sits just below hero)
   const headerBottom = Math.max(
@@ -137,7 +131,7 @@ export function GridAtlasCanvas({
         const row = Math.floor(i / cols)
         const defaultCellX = gridX + col * (cellW + gap)
         const defaultCellY = gridY + row * (cellH + gap)
-        const slotId = `grid-${safePage}-${i}`
+        const slotId = `grid-${i}`
         const ov = slotOverrides[slotId]
         const cellX = ov?.x ?? defaultCellX
         const cellY = ov?.y ?? defaultCellY

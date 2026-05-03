@@ -7,6 +7,7 @@ import { BackgroundSection } from './BackgroundSection'
 import type { TemplateId, StylePresetId } from '../../../templates/types'
 import { ProGate } from '../../auth/ProGate'
 import { PRO_ONLY_PRESETS } from '../../../lib/permissions'
+import { PresetArtwork } from './PresetArtwork'
 
 export function LeftPanelV2() {
   const templateId = useStore((s) => s.templateId)
@@ -39,9 +40,10 @@ export function LeftPanelV2() {
       trailStyle.thickness !== preset.trail.thickness ||
       trailStyle.glowIntensity !== preset.trail.glowIntensity ||
       (fontColor ?? null) !== (preset.fontColor ?? null) ||
+      (preset.layoutHint ? templateId !== preset.layoutHint : false) ||
       bgChanged
     )
-  }, [background, fontColor, mapStyle, stylePresetId, trailStyle])
+  }, [background, fontColor, mapStyle, stylePresetId, trailStyle, templateId])
 
   const presetIds = STYLE_PRESET_ORDER.filter((id) => {
     const p = STYLE_PRESETS[id as StylePresetId]
@@ -120,17 +122,8 @@ export function LeftPanelV2() {
                       : preset.background.solidColor,
                 }}
               >
+                <PresetArtwork preset={preset} uploadMode="single" className="absolute inset-0 w-full h-full opacity-70" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
-                <svg className="absolute inset-0 w-full h-full opacity-70" viewBox="0 0 100 100" preserveAspectRatio="none">
-                  <polyline
-                    points="8,78 20,70 34,66 48,60 62,54 74,42 84,28 92,16"
-                    fill="none"
-                    stroke={preset.trail.color}
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
                 <div className="absolute left-1.5 right-1.5 top-1.5">
                   <span className="block w-8 h-[2px] rounded-full opacity-95" style={{ backgroundColor: preset.trail.color }} />
                 </div>

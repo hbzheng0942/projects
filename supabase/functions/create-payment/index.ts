@@ -4,9 +4,10 @@ import md5 from 'npm:blueimp-md5@2.19.0'
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 
-type BillingCycle = 'monthly' | 'annual'
+type BillingCycle = 'monthly' | 'annual' | 'lifetime'
 
 function signPayload(params: Record<string, string>, key: string): string {
   const base = Object.keys(params)
@@ -19,6 +20,12 @@ function signPayload(params: Record<string, string>, key: string): string {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      status: 405,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
 
   try {
     const zpayBase = Deno.env.get('ZPAY_BASE_URL') || 'https://z-pay.cn'
@@ -57,10 +64,17 @@ Deno.serve(async (req) => {
       })
     }
 
-    const { userId, billingCycle } = (await req.json()) as {
-      userId: string
-      billingCycle: BillingCycle
+    let body: { userId?: string; billingCycle?: BillingCycle } = {}
+    try {
+      body = await req.json()
+    } catch {
+      return new Response(JSON.stringify({ error: 'Invalid JSON body' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
     }
+
+    const { userId, billingCycle } = body
 
     if (!userId || userId !== user.id) {
       return new Response(JSON.stringify({ error: 'userId mismatch' }), {
@@ -69,10 +83,15 @@ Deno.serve(async (req) => {
       })
     }
 
-    const cycle = billingCycle === 'monthly' ? 'monthly' : 'annual'
+    const cycle: BillingCycle =
+      billingCycle === 'monthly' || billingCycle === 'annual' || billingCycle === 'lifetime'
+        ? billingCycle
+        : 'annual'
     const money = cycle === 'monthly'
-      ? Deno.env.get('ZPAY_MONTHLY_PRICE') || '4.99'
-      : Deno.env.get('ZPAY_ANNUAL_PRICE') || '35.99'
+      ? Deno.env.get('ZPAY_MONTHLY_PRICE') || '5.00'
+      : cycle === 'annual'
+        ? Deno.env.get('ZPAY_ANNUAL_PRICE') || '29.00'
+        : Deno.env.get('ZPAY_LIFETIME_PRICE') || '99.00'
 
     const outTradeNo = `ts_${cycle}_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`
     const origin = req.headers.get('origin') || Deno.env.get('SITE_URL') || 'http://localhost:5173'
@@ -83,7 +102,11 @@ Deno.serve(async (req) => {
       out_trade_no: outTradeNo,
       notify_url: `${supabaseUrl}/functions/v1/zpay-webhook`,
       return_url: `${origin}/?billing=success`,
-      name: cycle === 'monthly' ? 'TrailSnap Pro Monthly' : 'TrailSnap Pro Annual',
+      name: cycle === 'monthly'
+        ? 'TrailSnap Pro Monthly'
+        : cycle === 'annual'
+          ? 'TrailSnap Pro Annual'
+          : 'TrailSnap Pro Lifetime',
       money,
       param: JSON.stringify({ user_id: userId, cycle }),
       sign_type: 'MD5',

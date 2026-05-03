@@ -9,6 +9,9 @@ export interface Profile {
   tier: 'free' | 'pro'
   subscription_status: string | null
   subscription_end_at: string | null
+  subscription_plan: 'free' | 'monthly' | 'annual' | 'lifetime' | 'invite_trial' | null
+  invite_trial_code: string | null
+  invite_trial_used_at: string | null
 }
 
 interface AuthContextValue {
@@ -17,7 +20,12 @@ interface AuthContextValue {
   loading: boolean
   signInWithGoogle: () => Promise<void>
   signInWithEmail: (email: string, password: string) => Promise<void>
-  signUpWithEmail: (email: string, password: string, displayName: string) => Promise<void>
+  signUpWithEmail: (
+    email: string,
+    password: string,
+    displayName: string,
+    inviteCode?: string,
+  ) => Promise<void>
   signInWithMagicLink: (email: string) => Promise<{ error: string | null }>
   verifyEmailOtp: (email: string, token: string) => Promise<void>
   resendSignUpVerification: (email: string) => Promise<{ error: string | null }>
@@ -33,14 +41,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const userId = session?.user?.id ?? null
 
+  async function syncMembershipState() {
+    try {
+      await supabase.rpc('refresh_my_membership')
+    } catch {
+      // noop: app still works from currently persisted profile state.
+    }
+  }
+
   async function fetchProfile(user: User | null) {
     if (!user) {
       setProfile(null)
       return
     }
+    await syncMembershipState()
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, display_name, avatar_url, tier, subscription_status, subscription_end_at')
+      .select(
+        'id, display_name, avatar_url, tier, subscription_status, subscription_end_at, subscription_plan, invite_trial_code, invite_trial_used_at',
+      )
       .eq('id', user.id)
       .single()
     if (error) {
@@ -71,9 +90,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
       try {
+        await syncMembershipState()
         const { data, error } = await supabase
           .from('profiles')
-          .select('id, display_name, avatar_url, tier, subscription_status, subscription_end_at')
+          .select(
+            'id, display_name, avatar_url, tier, subscription_status, subscription_end_at, subscription_plan, invite_trial_code, invite_trial_used_at',
+          )
           .eq('id', userId)
           .single()
         if (cancelled) return
@@ -121,7 +143,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) throw new Error(error.message)
     },
-    signUpWithEmail: async (email, password, displayName) => {
+    signUpWithEmail: async (email, password, displayName, inviteCode) => {
+      const normalizedInviteCode = inviteCode?.trim()
       const { error } = await supabase.auth.signUp({
         email,
         password,
@@ -130,6 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           data: {
             full_name: displayName,
             name: displayName,
+            invite_code: normalizedInviteCode || undefined,
           },
         },
       })

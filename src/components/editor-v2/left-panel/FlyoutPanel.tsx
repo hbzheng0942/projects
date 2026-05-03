@@ -2,11 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../../../store'
 import { STYLE_PRESETS, STYLE_PRESET_ORDER } from '../../../templates/presets'
 import { TEMPLATES, TEMPLATE_ORDER } from '../../../templates/templates'
-import { MULTI_TEMPLATES, MULTI_TEMPLATE_ORDER } from '../../../templates/multiTemplates'
+import {
+  MULTI_TEMPLATES,
+  MULTI_TEMPLATE_ORDER,
+  isMultiTemplateAvailableInMode,
+} from '../../../templates/multiTemplates'
 import type { StylePresetId, TemplateId } from '../../../templates/types'
 import { PRO_ONLY_MAP_STYLES, PRO_ONLY_PRESETS } from '../../../lib/permissions'
 import { ProGate } from '../../auth/ProGate'
 import { MAP_STYLE_ORDER, MapStyleThumb, SHORT_MAP_STYLE_NAMES } from './MapStyleSection'
+import { PresetArtwork } from './PresetArtwork'
 
 const PRESET_FILTERS = ['All', 'Dark', 'Light', 'Photo', 'Bold'] as const
 const MAP_FILTERS = ['All', 'Dark', 'Light', 'Topo', 'Print', 'Custom'] as const
@@ -125,7 +130,7 @@ export function FlyoutPanel() {
                               : preset.background.solidColor,
                         }}
                       >
-                        <PresetArt preset={preset} uploadMode={uploadMode} />
+                        <PresetArtwork preset={preset} uploadMode={uploadMode} />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
                         <div className="absolute left-3 right-3 top-3 flex items-center gap-2">
                           <span className="w-8 h-[3px] rounded-full shrink-0" style={{ backgroundColor: preset.trail.color }} />
@@ -206,7 +211,7 @@ export function FlyoutPanel() {
             <div className="px-4 pb-4 overflow-y-auto">
               <div className="grid grid-cols-2 gap-3">
                 {uploadMode === 'multi'
-                  ? MULTI_TEMPLATE_ORDER.map((id) => {
+                  ? MULTI_TEMPLATE_ORDER.filter((id) => isMultiTemplateAvailableInMode(id, editorMode)).map((id) => {
                       const tmpl = MULTI_TEMPLATES[id]
                       const isSelected = layoutTemplate === id
                       const disabled = tmpl.disabledPresets?.includes(canvasPreset) ?? false
@@ -554,115 +559,6 @@ function renderMultiLayoutMock(
     default:
       return renderSlotMock(slots)
   }
-}
-
-function PresetArt({
-  preset,
-  uploadMode,
-}: {
-  preset: (typeof STYLE_PRESETS)[keyof typeof STYLE_PRESETS]
-  uploadMode: 'single' | 'multi'
-}) {
-  const hint = uploadMode === 'multi' ? preset.multiLayoutHint : preset.layoutHint
-  const trail = preset.trail.color
-  const line = {
-    stroke: trail,
-    strokeWidth: 2.8,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    fill: 'none',
-  }
-
-  return (
-    <svg className="absolute inset-0 w-full h-full opacity-80" viewBox="0 0 100 100" preserveAspectRatio="none">
-      {uploadMode === 'multi' && (hint === 'atlas_wall' || hint === 'grid_atlas') && (
-        <>
-          {Array.from({ length: 9 }).map((_, i) => {
-            const col = i % 3
-            const row = Math.floor(i / 3)
-            return <rect key={i} x={8 + col * 28} y={26 + row * 18} width="20" height="14" rx="2" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)" />
-          })}
-        </>
-      )}
-      {uploadMode === 'multi' && (hint === 'cinematic_band' || hint === 'timeline_ribbon') && (
-        <>
-          {Array.from({ length: 6 }).map((_, i) => (
-            <polyline key={i} points={`${8 + i * 15},54 ${12 + i * 15},49 ${17 + i * 15},52 ${21 + i * 15},45`} {...line} />
-          ))}
-          <path d="M8 82 L20 80 L34 77 L48 72 L62 66 L78 58 L92 52" stroke={trail} strokeWidth="1.8" fill="none" opacity="0.9" />
-        </>
-      )}
-      {uploadMode === 'multi' && hint === 'ledger_focus' && (
-        <>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <rect key={i} x="8" y={34 + i * 10} width="84" height="7" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          ))}
-        </>
-      )}
-      {uploadMode === 'multi' && hint === 'route_radar' && (
-        <>
-          <circle cx="50" cy="52" r="24" fill="none" stroke="rgba(255,255,255,0.16)" />
-          <polyline points="14,28 21,31 18,38 14,28" {...line} />
-          <polyline points="78,28 85,31 82,38 78,28" {...line} />
-          <polyline points="14,66 21,69 18,76 14,66" {...line} />
-          <polyline points="78,66 85,69 82,76 78,66" {...line} />
-        </>
-      )}
-      {uploadMode === 'multi' && hint === 'twin_panorama' && (
-        <>
-          <rect x="8" y="28" width="84" height="14" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          <rect x="8" y="50" width="84" height="22" rx="2" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)" />
-          <path d="M12 61 L24 58 L36 62 L48 56 L62 60 L74 54 L88 58" stroke={trail} strokeWidth="2" fill="none" opacity="0.9" />
-        </>
-      )}
-      {uploadMode === 'multi' && hint === 'contour_columns' && (
-        <>
-          <polyline points="16,34 20,30 22,38 24,28" {...line} />
-          <polyline points="16,54 20,50 22,58 24,48" {...line} />
-          <polyline points="76,40 80,36 82,44 84,34" {...line} />
-          <polyline points="76,60 80,56 82,64 84,54" {...line} />
-          <polyline points="46,24 50,20 54,28 58,18 62,26" {...line} />
-        </>
-      )}
-      {uploadMode === 'multi' && hint === 'signal_cards' && (
-        <>
-          <rect x="8" y="30" width="38" height="24" rx="2" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)" />
-          <rect x="54" y="30" width="16" height="11" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          <rect x="76" y="30" width="16" height="11" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          <rect x="54" y="45" width="16" height="11" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          <rect x="76" y="45" width="16" height="11" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-        </>
-      )}
-      {uploadMode === 'multi' && hint === 'elevation_story' && (
-        <>
-          <rect x="8" y="28" width="24" height="18" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          <rect x="38" y="28" width="24" height="18" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          <rect x="68" y="28" width="24" height="18" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          <path d="M8 72 L20 69 L34 66 L48 59 L62 54 L78 49 L92 42" stroke={trail} strokeWidth="2" fill="none" opacity="0.95" />
-        </>
-      )}
-      {uploadMode === 'multi' && hint === 'chrono_columns' && (
-        <>
-          {Array.from({ length: 4 }).map((_, i) => (
-            <rect key={i} x={10 + i * 21} y={28 + (i % 2) * 4} width="16" height="18" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          ))}
-          {Array.from({ length: 4 }).map((_, i) => (
-            <rect key={`b-${i}`} x={10 + i * 21} y={50 - (i % 2) * 4} width="16" height="18" rx="2" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)" />
-          ))}
-        </>
-      )}
-      {uploadMode === 'multi' && hint === 'summit_board' && (
-        <>
-          <rect x="18" y="30" width="64" height="16" rx="2" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)" />
-          <rect x="8" y="52" width="26" height="12" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          <rect x="37" y="52" width="26" height="12" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          <rect x="66" y="52" width="26" height="12" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-        </>
-      )}
-      {uploadMode === 'multi' && !hint && <polyline points="8,78 20,70 34,66 48,60 62,54 74,42 84,28 92,16" {...line} />}
-      {uploadMode === 'single' && <polyline points="8,78 20,70 34,66 48,60 62,54 74,42 84,28 92,16" {...line} />}
-    </svg>
-  )
 }
 
 function formatHintLabel(hint: string) {

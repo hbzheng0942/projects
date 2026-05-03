@@ -64,12 +64,13 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
       if (limit !== null) {
         const existingCount = options.append ? (activitySet?.activities.length ?? 0) : 0
         const remaining = Math.max(limit - existingCount, 0)
+        const tierLabel = limit >= 100 ? 'Pro' : 'Free'
         if (remaining <= 0) {
-          window.alert(`Free accounts support up to ${limit} activities. Upgrade to Pro for unlimited uploads.`)
+          window.alert(`${tierLabel} supports up to ${limit} activities in Multi mode.`)
           return
         }
         if (selectedFiles.length > remaining) {
-          window.alert(`Free accounts support up to ${limit} activities. Only the first ${remaining} file(s) were added.`)
+          window.alert(`Multi mode limit is ${limit}. Only the first ${remaining} file(s) were added.`)
           selectedFiles = selectedFiles.slice(0, remaining)
         }
       }

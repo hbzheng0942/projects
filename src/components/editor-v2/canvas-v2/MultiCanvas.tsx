@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Rnd } from 'react-rnd'
 import { useStore } from '../../../store'
 import { resolveMultiLayout } from '../../../templates/applyMultiTemplate'
+import { MULTI_TEMPLATES } from '../../../templates/multiTemplates'
 import { MultiMapWidget } from './MultiMapWidget'
 import { MultiTrailSvgWidget } from './MultiTrailSvgWidget'
 import { MultiSlotView } from './MultiSlotView'
@@ -32,24 +33,9 @@ const DYNAMIC_TEMPLATES = new Set([
   'ledger_focus',
 ])
 
-const PAGED_LAYOUT_SIZES: Partial<Record<string, number>> = {
-  grid_atlas: 20,
-  cinematic_band: 10,
-  atlas_wall: 9,
-  contour_columns: 6,
-  signal_cards: 7,
-  elevation_story: 6,
-  route_radar: 8,
-  twin_panorama: 8,
-  chrono_columns: 8,
-  summit_board: 8,
-  ledger_focus: 6,
-}
-
 export function MultiCanvas() {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const [containerSize, setContainerSize] = useState({ w: 0, h: 0 })
-  const [page, setPage] = useState(0)
 
   const canvasSize = useStore((s) => s.canvasSize)
   const canvasZoom = useStore((s) => s.canvasZoom)
@@ -90,10 +76,6 @@ export function MultiCanvas() {
     setCanvasZoom(Math.max(Math.min(scaleX, scaleY, 1), 0.1))
   }, [containerSize, canvasSize.width, canvasSize.height, setCanvasZoom])
 
-  useEffect(() => {
-    setPage(0)
-  }, [layoutTemplate, activitySet?.activeIds.join(','), activitySet?.activities.length])
-
   // Auto split-panel only for unified_canvas map mode.
   const shouldAutoSplit = useMemo(() => {
     if (editorMode !== 'map' || layoutTemplate !== 'unified_canvas') return false
@@ -109,6 +91,13 @@ export function MultiCanvas() {
 
   const isStatic = !DYNAMIC_TEMPLATES.has(layoutTemplate)
   const labelColor = fontColor ?? trailColor
+  const maxActivities = MULTI_TEMPLATES[layoutTemplate].maxActivities
+  const activeCount = useMemo(() => {
+    if (!activitySet) return 0
+    return activitySet.activities.filter(
+      (a) => activitySet.activeIds.includes(a.id) && a.data && !a.parseError,
+    ).length
+  }, [activitySet])
 
   const baseLayout = useMemo(
     () => (isStatic ? resolveMultiLayout(layoutTemplate, canvasSize) : null),
@@ -133,17 +122,6 @@ export function MultiCanvas() {
     }
     return out
   }, [baseLayout, slotOverrides])
-
-  const activeCount = activitySet
-    ? activitySet.activities.filter((a) => activitySet.activeIds.includes(a.id) && a.data && !a.parseError).length
-    : 0
-  const pageSize = PAGED_LAYOUT_SIZES[layoutTemplate]
-  const totalPages = pageSize ? Math.max(1, Math.ceil(activeCount / pageSize)) : 1
-  const safePage = Math.min(page, totalPages - 1)
-
-  useEffect(() => {
-    if (page > totalPages - 1) setPage(Math.max(0, totalPages - 1))
-  }, [page, totalPages])
 
   const handleSlotClick = useCallback(
     (slotId: string, e: React.MouseEvent) => {
@@ -252,6 +230,7 @@ export function MultiCanvas() {
                     activities={activitySet.activities}
                     activeIds={activitySet.activeIds}
                     embedded={embedded}
+                    composition="unified"
                   />
                 )
               }
@@ -372,41 +351,22 @@ export function MultiCanvas() {
             </>
           )}
 
-          {layoutTemplate === 'grid_atlas' && <GridAtlasCanvas page={safePage} />}
+          {layoutTemplate === 'grid_atlas' && <GridAtlasCanvas />}
 
           {layoutTemplate === 'timeline_ribbon' && <TimelineRibbon />}
 
           {!isStatic && layoutTemplate !== 'grid_atlas' && layoutTemplate !== 'timeline_ribbon' && (
-            <DynamicMultiTemplateCanvas page={safePage} />
+            <DynamicMultiTemplateCanvas />
           )}
 
           <WatermarkOverlay />
         </div>
-
-        {totalPages > 1 && (
+        {activitySet && maxActivities && activeCount > maxActivities && (
           <div
-            className="absolute right-0 flex items-center gap-2 rounded-full border border-white/10 bg-black/55 px-3 py-1 font-headline backdrop-blur-md"
-            style={{
-              top: -34,
-              color: labelColor,
-              fontSize: 12,
-            }}
+            className="absolute right-0 rounded-full border border-white/10 bg-black/55 px-3 py-1 font-headline backdrop-blur-md"
+            style={{ top: -34, color: labelColor, fontSize: 12 }}
           >
-            <button
-              className="disabled:opacity-35"
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
-              disabled={safePage === 0}
-            >
-              ‹
-            </button>
-            <span>{safePage + 1} / {totalPages}</span>
-            <button
-              className="disabled:opacity-35"
-              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              disabled={safePage === totalPages - 1}
-            >
-              ›
-            </button>
+            layout cap {maxActivities}
           </div>
         )}
       </div>

@@ -9,8 +9,8 @@ import { STYLE_PRESETS } from '../../../templates/presets'
 import { formatDistance } from '../../../lib/format'
 
 /**
- * Timeline Ribbon: horizontal strip of chronological thumbnails + a
- * cumulative-distance line chart beneath. Landscape-only (9:16 disabled).
+ * Timeline Ribbon: chronological thumbnail band + cumulative-distance chart.
+ * Switches from one row to two rows so it can still present 20 activities.
  */
 export function TimelineRibbon() {
   const canvasSize = useStore((s) => s.canvasSize)
@@ -37,6 +37,7 @@ export function TimelineRibbon() {
   const active = activitySet.activities
     .filter((a) => activitySet.activeIds.includes(a.id) && a.data && !a.parseError)
     .sort((a, b) => a.startTime.localeCompare(b.startTime))
+    .slice(0, 20)
 
   if (active.length === 0) {
     return (
@@ -59,14 +60,18 @@ export function TimelineRibbon() {
   const stripW = canvasSize.width - 2 * stripX
 
   const n = active.length
+  const rows = n <= 10 ? 1 : 2
+  const cols = Math.ceil(n / rows)
   const gap = 6
-  const thumbW = Math.floor((stripW - gap * (n - 1)) / n)
+  const rowGap = rows === 1 ? 0 : Math.round(canvasSize.height * 0.02)
+  const thumbW = Math.floor((stripW - gap * (cols - 1)) / cols)
+  const thumbH = Math.floor((stripH - rowGap * Math.max(0, rows - 1)) / rows)
   // Label band must honor thumb width too, or narrow cells get giant text.
   // Cap at ~18% of thumb width; minimum 14px for legibility, max 26px overall.
   const labelBand = Math.min(
     Math.max(14, Math.round(thumbW * 0.18)),
     26,
-    Math.round(stripH * 0.18),
+    Math.round(thumbH * 0.18),
   )
   // Label text sits inside the label band — cap font at ~50% of band, and
   // ~14% of thumb width so two tokens ("3/21", "83.0") fit side-by-side.
@@ -157,12 +162,15 @@ export function TimelineRibbon() {
       {/* Thumbnail strip */}
       {active.map((rec, i) => {
         const slotId = `ribbon-${i}`
-        const defaultX = stripX + i * (thumbW + gap)
+        const col = i % cols
+        const row = Math.floor(i / cols)
+        const defaultX = stripX + col * (thumbW + gap)
+        const defaultY = stripY + row * (thumbH + rowGap)
         const ov = slotOverrides[slotId]
         const cellX = ov?.x ?? defaultX
-        const cellY = ov?.y ?? stripY
+        const cellY = ov?.y ?? defaultY
         const cellW = ov?.width ?? thumbW
-        const cellH = ov?.height ?? stripH
+        const cellH = ov?.height ?? thumbH
         const mapH = Math.max(40, cellH - labelBand)
 
         const cellBody = (

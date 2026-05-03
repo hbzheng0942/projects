@@ -129,8 +129,8 @@ export const TIER_PERMISSIONS: Record<Tier, TierPermissions> = {
     allowedFormats: ['png', 'jpg', 'webp'],
     canRemoveWatermark: true,
     canBatchExport: true,
-    activityHistoryLimit: null,
-    multiActivityFileLimit: null,
+    activityHistoryLimit: 50,
+    multiActivityFileLimit: 100,
     canSaveActivity: true,
   },
 }

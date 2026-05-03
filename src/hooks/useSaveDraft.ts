@@ -27,6 +27,7 @@ export function useSaveDraft() {
       const { data: sessionData } = await supabase.auth.getSession()
       const user = sessionData.session?.user
       if (!user) throw new Error('not-signed-in')
+      await supabase.rpc('refresh_my_membership')
 
       const state = useStore.getState()
       const isMulti = !!state.activitySet && state.activitySet.activities.length > 0

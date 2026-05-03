@@ -1,10 +1,15 @@
 import { useStore } from '../../../store'
-import { MULTI_TEMPLATES, MULTI_TEMPLATE_ORDER } from '../../../templates/multiTemplates'
+import {
+  MULTI_TEMPLATES,
+  MULTI_TEMPLATE_ORDER,
+  isMultiTemplateAvailableInMode,
+} from '../../../templates/multiTemplates'
 
 export function LayoutTemplateSelector() {
   const layoutTemplate = useStore((s) => s.layoutTemplate)
   const setLayoutTemplate = useStore((s) => s.setLayoutTemplate)
   const canvasPreset = useStore((s) => s.canvasSize.preset)
+  const editorMode = useStore((s) => s.editorMode)
 
   return (
     <section className="space-y-1">
@@ -12,7 +17,7 @@ export function LayoutTemplateSelector() {
         Layout Template
       </label>
       <div className="space-y-1 max-h-[140px] overflow-y-auto pr-0.5">
-        {MULTI_TEMPLATE_ORDER.map((id) => {
+        {MULTI_TEMPLATE_ORDER.filter((id) => isMultiTemplateAvailableInMode(id, editorMode)).map((id) => {
           const tmpl = MULTI_TEMPLATES[id]
           const disabled = tmpl.disabledPresets?.includes(canvasPreset) ?? false
           const isSelected = layoutTemplate === id

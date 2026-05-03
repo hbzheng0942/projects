@@ -72,15 +72,19 @@ Deno.serve(async (req) => {
 
     const { data: profile } = await supabase
       .from('profiles')
-      .select('subscription_end_at')
+      .select('subscription_end_at, subscription_plan')
       .eq('id', order.user_id)
       .single()
 
+    const isLifetime = order.plan_cycle === 'lifetime'
+    const alreadyLifetime = profile?.subscription_plan === 'lifetime'
     const currentEnd = profile?.subscription_end_at && new Date(profile.subscription_end_at) > new Date(nowIso)
       ? profile.subscription_end_at
       : nowIso
-
-    const nextEnd = addMonths(currentEnd, order.plan_cycle === 'annual' ? 12 : 1)
+    const nextEnd = isLifetime || alreadyLifetime
+      ? null
+      : addMonths(currentEnd, order.plan_cycle === 'annual' ? 12 : 1)
+    const nextPlan = alreadyLifetime ? 'lifetime' : (order.plan_cycle as 'monthly' | 'annual' | 'lifetime')
 
     await supabase
       .from('profiles')
@@ -90,6 +94,7 @@ Deno.serve(async (req) => {
         billing_customer_id: payload.pid || null,
         billing_subscription_id: outTradeNo,
         subscription_status: 'active',
+        subscription_plan: nextPlan,
         subscription_end_at: nextEnd,
         updated_at: nowIso,
       })

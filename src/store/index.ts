@@ -20,7 +20,10 @@ import type {
   UploadMode,
 } from '../types/activitySet'
 import { computeAggregates } from '../lib/activitySetAggregates'
-import { MULTI_TEMPLATES } from '../templates/multiTemplates'
+import {
+  MULTI_TEMPLATES,
+  coerceMultiTemplateForEditorMode,
+} from '../templates/multiTemplates'
 import type { MultiWidgetType } from '../lib/multiWidgetValue'
 import {
   DEFAULT_TRAIL_STYLE,
@@ -459,6 +462,14 @@ export const useStore = create<TrailSnapStore>((set) => ({
             vignette: p.background.vignette ?? 0,
           }
         : { ...p.background }
+      const nextTemplateId = s.uploadMode === 'single' ? (p.layoutHint ?? s.templateId) : s.templateId
+      const hintedLayoutTemplate = s.uploadMode === 'multi' ? (p.multiLayoutHint ?? s.layoutTemplate) : s.layoutTemplate
+      const nextLayoutTemplate = s.uploadMode === 'multi'
+        ? coerceMultiTemplateForEditorMode(hintedLayoutTemplate, s.editorMode)
+        : s.layoutTemplate
+      const nextSlotAssignments = nextTemplateId !== s.templateId ? seedAssignments(nextTemplateId) : s.slotAssignments
+      const nextMultiSlotAssignments =
+        nextLayoutTemplate !== s.layoutTemplate ? seedMultiAssignments(nextLayoutTemplate) : s.multiSlotAssignments
       const nextTrailColorMode = s.uploadMode === 'multi'
         ? (p.multiTrailColorMode ?? 'uniform')
         : s.trailColorMode
@@ -468,13 +479,27 @@ export const useStore = create<TrailSnapStore>((set) => ({
         trailStyle: { ...p.trail },
         background: newBackground,
         fontColor: p.fontColor ?? null,
+        templateId: nextTemplateId,
+        slotAssignments: nextSlotAssignments,
+        detachedAssignments: nextTemplateId !== s.templateId ? [] : s.detachedAssignments,
+        layoutTemplate: nextLayoutTemplate,
+        multiSlotAssignments: nextMultiSlotAssignments,
         trailColorMode: nextTrailColorMode,
+        slotOverrides: {},
+        hiddenSlotIds: [],
+        selectedSlotIds: [],
         ...pushNextSnapshot(s, {
           stylePresetId: id,
           mapStyle: p.mapStyle,
           trailStyle: { ...p.trail },
           background: newBackground,
           fontColor: p.fontColor ?? null,
+          templateId: nextTemplateId,
+          slotAssignments: nextSlotAssignments,
+          detachedAssignments: nextTemplateId !== s.templateId ? [] : s.detachedAssignments,
+          slotOverrides: {},
+          hiddenSlotIds: [],
+          selectedSlotIds: [],
         }),
       }
     }),
@@ -543,13 +568,29 @@ export const useStore = create<TrailSnapStore>((set) => ({
   editorMode: 'map',
   setEditorMode: (mode) =>
     set((s) => {
+      const nextLayoutTemplate = s.uploadMode === 'multi'
+        ? coerceMultiTemplateForEditorMode(s.layoutTemplate, mode)
+        : s.layoutTemplate
+      const nextMultiSlotAssignments =
+        nextLayoutTemplate !== s.layoutTemplate ? seedMultiAssignments(nextLayoutTemplate) : s.multiSlotAssignments
       // Switching to map mode resets background to the current preset's default
       // (clears any photo the user uploaded in photo mode)
       if (mode === 'map' && s.editorMode !== 'map') {
         const preset = STYLE_PRESETS[s.stylePresetId]
-        return { editorMode: mode, background: { ...preset.background } }
+        return {
+          editorMode: mode,
+          background: { ...preset.background },
+          layoutTemplate: nextLayoutTemplate,
+          multiSlotAssignments: nextMultiSlotAssignments,
+          slotOverrides: nextLayoutTemplate !== s.layoutTemplate ? {} : s.slotOverrides,
+        }
       }
-      return { editorMode: mode }
+      return {
+        editorMode: mode,
+        layoutTemplate: nextLayoutTemplate,
+        multiSlotAssignments: nextMultiSlotAssignments,
+        slotOverrides: nextLayoutTemplate !== s.layoutTemplate ? {} : s.slotOverrides,
+      }
     }),
 
   // Sport type
@@ -678,7 +719,14 @@ export const useStore = create<TrailSnapStore>((set) => ({
 
   layoutTemplate: 'unified_canvas',
   setLayoutTemplate: (t) =>
-    set({ layoutTemplate: t, multiSlotAssignments: seedMultiAssignments(t) }),
+    set((s) => {
+      const nextLayoutTemplate = coerceMultiTemplateForEditorMode(t, s.editorMode)
+      return {
+        layoutTemplate: nextLayoutTemplate,
+        multiSlotAssignments: seedMultiAssignments(nextLayoutTemplate),
+        slotOverrides: {},
+      }
+    }),
 
   multiSlotAssignments: seedMultiAssignments('unified_canvas'),
   setMultiSlotAssignment: (slotId, type) =>

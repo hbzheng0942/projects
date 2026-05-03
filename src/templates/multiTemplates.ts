@@ -1,4 +1,5 @@
 import type { CanvasPreset } from '../types/canvas'
+import type { EditorMode } from '../types/canvas'
 import type { Slot, TemplateLayout } from './types'
 import type { MultiLayoutTemplate } from '../types/activitySet'
 import type { MultiWidgetType } from '../lib/multiWidgetValue'
@@ -755,6 +756,8 @@ export interface MultiTemplate {
   description: string
   layouts: Record<CanvasPreset, TemplateLayout>
   defaults: Record<string, MultiWidgetType>
+  maxActivities?: number
+  editorModes?: EditorMode[]
   /** Presets where this template should be disabled in the selector. */
   disabledPresets?: CanvasPreset[]
 }
@@ -823,6 +826,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'tert-2': 'totalElevGain',
       'tert-3': 'mostActiveMonth',
     },
+    maxActivities: 20,
   },
   atlas_wall: {
     id: 'atlas_wall',
@@ -837,6 +841,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'tert-2': 'totalElevGain',
       'tert-3': 'mostActiveMonth',
     },
+    maxActivities: 20,
   },
   contour_columns: {
     id: 'contour_columns',
@@ -851,6 +856,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'tert-2': 'activityCount',
       'tert-3': 'highestSingleElevGain',
     },
+    maxActivities: 20,
   },
   signal_cards: {
     id: 'signal_cards',
@@ -866,6 +872,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'tert-2': 'fastestAvgSpeed',
       'tert-3': 'highestSingleElevGain',
     },
+    maxActivities: 20,
   },
   elevation_story: {
     id: 'elevation_story',
@@ -880,6 +887,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'tert-2': 'longestActivity',
       'tert-3': 'activityCount',
     },
+    maxActivities: 20,
   },
   route_radar: {
     id: 'route_radar',
@@ -893,6 +901,8 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'sec-3': 'calculatedAvgSpeed',
       'tert-1': 'longestActivity',
     },
+    maxActivities: 20,
+    editorModes: ['photo'],
   },
   twin_panorama: {
     id: 'twin_panorama',
@@ -907,6 +917,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'tert-2': 'totalElevGain',
       'tert-3': 'mostActiveMonth',
     },
+    maxActivities: 20,
   },
   chrono_columns: {
     id: 'chrono_columns',
@@ -921,6 +932,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'tert-2': 'totalTime',
       'tert-3': 'totalElevGain',
     },
+    maxActivities: 20,
   },
   summit_board: {
     id: 'summit_board',
@@ -935,6 +947,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'tert-2': 'totalElevGain',
       'tert-3': 'fastestAvgSpeed',
     },
+    maxActivities: 20,
   },
   ledger_focus: {
     id: 'ledger_focus',
@@ -950,6 +963,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'tert-2': 'longestActivity',
       'tert-3': 'mostActiveMonth',
     },
+    maxActivities: 20,
   },
   grid_atlas: {
     id: 'grid_atlas',
@@ -960,6 +974,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       hero: 'totalDistance',
       'sec-1': 'activityCount',
     },
+    maxActivities: 20,
   },
   timeline_ribbon: {
     id: 'timeline_ribbon',
@@ -971,6 +986,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
       'sec-1': 'dateRange',
       'sec-2': 'activityCount',
     },
+    maxActivities: 20,
     disabledPresets: ['9:16'],
   },
 }
@@ -993,3 +1009,18 @@ export const MULTI_TEMPLATE_ORDER: MultiLayoutTemplate[] = [
   'grid_atlas',
   'timeline_ribbon',
 ]
+
+export function isMultiTemplateAvailableInMode(templateId: MultiLayoutTemplate, editorMode: EditorMode) {
+  const modes = MULTI_TEMPLATES[templateId].editorModes
+  return !modes || modes.includes(editorMode)
+}
+
+export function getFirstAvailableMultiTemplate(editorMode: EditorMode) {
+  return MULTI_TEMPLATE_ORDER.find((id) => isMultiTemplateAvailableInMode(id, editorMode)) ?? 'unified_canvas'
+}
+
+export function coerceMultiTemplateForEditorMode(templateId: MultiLayoutTemplate, editorMode: EditorMode) {
+  return isMultiTemplateAvailableInMode(templateId, editorMode)
+    ? templateId
+    : getFirstAvailableMultiTemplate(editorMode)
+}

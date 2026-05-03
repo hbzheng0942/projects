@@ -14,18 +14,22 @@ interface MultiTrailSvgWidgetProps {
   activeIds?: string[]
   /** Fill parent container (position inset-0) and use viewBox sizing for live resize. */
   embedded?: boolean
+  composition?: 'grid' | 'unified'
 }
 
 /**
- * Photo-mode multi-trail: each trail is normalized to its OWN cell and
- * arranged in an ordered grid (date-ASC). This is editorial composition,
- * NOT geographic projection — that's Map mode's job. PRD 4.4: "editorially
- * composed, not cartographic."
- *
- * Special case: when exactly 1 trail is supplied (e.g. Grid Atlas per-cell
- * rendering), fill the whole rect with that single trail.
+ * `composition="grid"`: each trail is normalized into its own cell and
+ * arranged editorially.
+ * `composition="unified"`: all trails share one projected coordinate space,
+ * matching the unified multi-map semantics without map tiles.
  */
-export function MultiTrailSvgWidget({ px, activities, activeIds, embedded = false }: MultiTrailSvgWidgetProps) {
+export function MultiTrailSvgWidget({
+  px,
+  activities,
+  activeIds,
+  embedded = false,
+  composition = 'grid',
+}: MultiTrailSvgWidgetProps) {
   const activitySet = useStore((s) => s.activitySet)
   const trailStyle = useStore((s) => s.trailStyle)
   const colorMode = useStore((s) => s.trailColorMode)
@@ -53,7 +57,6 @@ export function MultiTrailSvgWidget({ px, activities, activeIds, embedded = fals
   const svgW = embedded ? VB : px.w
   const svgH = embedded ? VB : px.h
 
-  // Grid sizing: pick cols ~sqrt(n), prefer landscape-friendly aspect.
   const n = active.length
   const aspect = svgW / svgH
   const cols = n === 1 ? 1 : Math.min(n, Math.max(1, Math.round(Math.sqrt(n * aspect))))
@@ -99,7 +102,9 @@ export function MultiTrailSvgWidget({ px, activities, activeIds, embedded = fals
           const row = Math.floor(idx / cols)
           const cellX = col * (cellW + gap)
           const cellY = row * (cellH + gap)
-          const points = projectTrailToCell(rec, cellX, cellY, cellW, cellH)
+          const points = composition === 'unified'
+            ? projectTrailToUnifiedBounds(rec, active, svgW, svgH)
+            : projectTrailToCell(rec, cellX, cellY, cellW, cellH)
           const color = colorForTrail(rec, idx, active.length, colorMode, trailStyle.color)
 
           return (
@@ -143,6 +148,50 @@ export function MultiTrailSvgWidget({ px, activities, activeIds, embedded = fals
       </svg>
     </div>
   )
+}
+
+function projectTrailToUnifiedBounds(
+  rec: ActivityRecord,
+  activities: ActivityRecord[],
+  width: number,
+  height: number,
+): string {
+  const coords = rec.data!.geojson.geometry.coordinates as [number, number][]
+  const bounds = activities.reduce(
+    (acc, activity) => {
+      const b = activity.data!.bounds
+      return {
+        west: Math.min(acc.west, b.west),
+        east: Math.max(acc.east, b.east),
+        south: Math.min(acc.south, b.south),
+        north: Math.max(acc.north, b.north),
+      }
+    },
+    {
+      west: Number.POSITIVE_INFINITY,
+      east: Number.NEGATIVE_INFINITY,
+      south: Number.POSITIVE_INFINITY,
+      north: Number.NEGATIVE_INFINITY,
+    },
+  )
+  const spanLng = bounds.east - bounds.west || 1e-9
+  const spanLat = bounds.north - bounds.south || 1e-9
+  const padFraction = 0.08
+  const padX = width * padFraction
+  const padY = height * padFraction
+  const usableW = width - 2 * padX
+  const usableH = height - 2 * padY
+  const scale = Math.min(usableW / spanLng, usableH / spanLat)
+  const offX = padX + (usableW - spanLng * scale) / 2
+  const offY = padY + (usableH - spanLat * scale) / 2
+
+  return coords
+    .map(([lng, lat]) => {
+      const x = offX + (lng - bounds.west) * scale
+      const y = offY + (bounds.north - lat) * scale
+      return `${x.toFixed(1)},${y.toFixed(1)}`
+    })
+    .join(' ')
 }
 
 /** Project a single trail into an individual cell rect (8% inner padding). */

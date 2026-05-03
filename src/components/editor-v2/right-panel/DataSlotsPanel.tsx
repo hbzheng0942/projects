@@ -42,7 +42,7 @@ export function DataSlotsPanel({ multi = false }: DataSlotsPanelProps = {}) {
         {slots.map((slot) => (
           <div key={slot.id} className="bg-surface-container-high rounded-lg px-2 py-1 border border-white/10">
             <div className="flex items-center gap-2">
-              <span className={`w-[60px] h-8 flex items-center px-1.5 text-[9px] leading-none font-headline font-bold uppercase tracking-widest rounded ${slotRoleClass(slot.role)}`}>
+              <span className={`w-[70px] h-7 flex items-center px-1 text-[9px] leading-none font-headline font-bold uppercase tracking-widest rounded ${slotRoleClass(slot.role)}`}>
                 {slotRoleText(slot.role)}
               </span>
               {multi ? (
@@ -52,7 +52,7 @@ export function DataSlotsPanel({ multi = false }: DataSlotsPanelProps = {}) {
                     onChange={(e) =>
                       setMultiAssignment(slot.id, (e.target.value as MultiWidgetType) || null)
                     }
-                    className="appearance-none w-full bg-surface-container-highest text-on-surface text-[11px] leading-none font-headline rounded-md px-2 pr-6 border border-white/10 focus:outline-none focus:border-primary/50 cursor-pointer h-8"
+                    className="appearance-none w-full bg-surface-container-highest text-on-surface text-[9px] leading-none font-headline rounded-md px-2 pr-6 border border-white/10 focus:outline-none focus:border-primary/50 cursor-pointer h-7"
                   >
                     <option value="">Empty</option>
                     {ALL_MULTI_WIDGET_TYPES.map((type) => (
@@ -61,9 +61,6 @@ export function DataSlotsPanel({ multi = false }: DataSlotsPanelProps = {}) {
                       </option>
                     ))}
                   </select>
-                  <span className="material-symbols-outlined absolute right-1.5 top-1/2 -translate-y-1/2 text-[12px] text-on-surface-variant pointer-events-none">
-                    expand_more
-                  </span>
                 </div>
               ) : (
                 <div className="relative flex-1 min-w-0">
