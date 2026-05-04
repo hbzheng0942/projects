@@ -7,11 +7,7 @@ export function usePermissions() {
 
   const tier: Tier = useMemo(() => {
     if (!user) return 'anonymous'
-    if (profile?.tier !== 'pro') return 'free'
-
-    if (profile.subscription_plan === 'lifetime') return 'pro'
-    if (!profile.subscription_end_at) return 'free'
-    return new Date(profile.subscription_end_at) > new Date() ? 'pro' : 'free'
+    return profile?.tier === 'pro' ? 'pro' : 'free'
   }, [user, profile])
 
   const permissions = useMemo(() => TIER_PERMISSIONS[tier], [tier])

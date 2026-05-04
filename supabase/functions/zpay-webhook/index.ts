@@ -1,6 +1,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.49.8'
 import md5 from 'npm:blueimp-md5@2.19.0'
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+}
+
 function signPayload(params: Record<string, string>, key: string): string {
   const base = Object.keys(params)
     .filter((k) => k !== 'sign' && k !== 'sign_type' && params[k] !== '')
@@ -17,12 +23,14 @@ function addMonths(iso: string, months: number): string {
 }
 
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+
   try {
     const zpayKey = Deno.env.get('ZPAY_KEY')
     const supabaseUrl = Deno.env.get('SUPABASE_URL')
     const serviceRole = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
     if (!zpayKey || !supabaseUrl || !serviceRole) {
-      return new Response('missing env', { status: 500 })
+      return new Response('missing env', { status: 500, headers: corsHeaders })
     }
 
     const supabase = createClient(supabaseUrl, serviceRole)
@@ -45,14 +53,14 @@ Deno.serve(async (req) => {
     const incomingSign = payload.sign || ''
     const expectedSign = signPayload(payload, zpayKey)
     if (!incomingSign || incomingSign !== expectedSign) {
-      return new Response('sign error', { status: 400 })
+      return new Response('sign error', { status: 400, headers: corsHeaders })
     }
 
     const outTradeNo = payload.out_trade_no
     const tradeNo = payload.trade_no || null
     const tradeStatus = payload.trade_status
 
-    if (!outTradeNo) return new Response('out_trade_no missing', { status: 400 })
+    if (!outTradeNo) return new Response('out_trade_no missing', { status: 400, headers: corsHeaders })
 
     const { data: order } = await supabase
       .from('billing_orders')
@@ -60,10 +68,10 @@ Deno.serve(async (req) => {
       .eq('out_trade_no', outTradeNo)
       .maybeSingle()
 
-    if (!order) return new Response('order not found', { status: 404 })
+    if (!order) return new Response('order not found', { status: 404, headers: corsHeaders })
 
     if (order.status === 'paid') {
-      return new Response('success', { status: 200 })
+      return new Response('success', { status: 200, headers: corsHeaders })
     }
 
     if (tradeStatus !== 'TRADE_SUCCESS') {
@@ -76,7 +84,7 @@ Deno.serve(async (req) => {
           updated_at: new Date().toISOString(),
         })
         .eq('id', order.id)
-      return new Response('success', { status: 200 })
+      return new Response('success', { status: 200, headers: corsHeaders })
     }
 
     const nowIso = new Date().toISOString()
@@ -122,8 +130,8 @@ Deno.serve(async (req) => {
       })
       .eq('id', order.id)
 
-    return new Response('success', { status: 200 })
+    return new Response('success', { status: 200, headers: corsHeaders })
   } catch {
-    return new Response('error', { status: 500 })
+    return new Response('error', { status: 500, headers: corsHeaders })
   }
 })

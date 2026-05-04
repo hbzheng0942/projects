@@ -12,19 +12,35 @@ const htmlPath = path.join(repoRoot, 'scripts', 'map-thumb-capture.html')
 
 const CHROME_BIN = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const ATTEMPTS = [
-  { width: 2200, height: 1760, timeoutMs: 24000, minContentWaitMs: 9000 },
-  { width: 1800, height: 1440, timeoutMs: 32000, minContentWaitMs: 12000 },
-  { width: 1500, height: 1200, timeoutMs: 42000, minContentWaitMs: 15000 },
+  { width: 1467, height: 1173, timeoutMs: 30000, minContentWaitMs: 14000 },
+  { width: 1200, height: 960, timeoutMs: 38000, minContentWaitMs: 18000 },
+  { width: 1000, height: 800, timeoutMs: 48000, minContentWaitMs: 22000 },
 ]
 const LON = 121.4737
 const LAT = 31.2304
-const ZOOM = 11.2
+const ZOOM = 11.07
 
 const STYLE_SPECS = [
-  ['noir', '/styles/dark-matter.json'],
-  ['dark-matter', 'mapbox://styles/mapbox/dark-v11'],
+  ['arctic', '/styles/arctic.json'],
+  ['aureole', '/styles/aureole.json'],
+  ['bubblegum', '/styles/bubblegum.json'],
+  ['candy', '/styles/candy.json'],
+  ['noir', '/styles/noir.json'],
+  ['dark', '/styles/dark.json'],
+  ['dusty', '/styles/dusty.json'],
+  ['golden', '/styles/golden.json'],
+  ['ivory', '/styles/ivory.json'],
+  ['lavender-print', '/styles/lavender-print.json'],
+  ['lavender', '/styles/lavender.json'],
+  ['midnight-aureole', '/styles/midnight-aureole.json'],
+  ['mint', '/styles/mint.json'],
   ['monochrome', '/styles/monochrome.json'],
   ['outdoors', '/styles/outdoors.json'],
+  ['peach-blossom', '/styles/peach_blossom.json'],
+  ['sand', '/styles/sand.json'],
+  ['sand-sage', '/styles/sand-sage.json'],
+  ['sandstormink', '/styles/sandstormink.json'],
+  ['soviet-cartography', '/styles/soviet_cartography.json'],
   ['blueprint', '/styles/blueprint.json'],
   ['whiteprint', '/styles/whiteprint.json'],
   ['blackprint', '/styles/blackprint.json'],
@@ -37,7 +53,7 @@ const STYLE_SPECS = [
   ['cyber-lime', '/styles/cyber_lime.json'],
   ['moonlight', '/styles/moonlight.json'],
   ['decimal', '/styles/decimal.json'],
-  ['odyssey', 'mapbox://styles/pwiqbtpi/cmnvsxlhj005m01sv0aqqfyk7'],
+  ['odyssey', '/styles/odyssey.json'],
   ['satellite', 'mapbox://styles/mapbox/satellite-streets-v12'],
 ]
 
@@ -200,7 +216,7 @@ async function run() {
           lastErr = `no-png ready=${ready} tiles=${tilesLoaded} unique=${unique} std=${std}`
           continue
         }
-        if (!(unique >= 6 || std >= 1.5 || tilesLoaded === '1')) {
+        if (!(unique >= 3 || std >= 0.8 || tilesLoaded === '1')) {
           lastErr = `blank-png ready=${ready} tiles=${tilesLoaded} unique=${unique} std=${std}`
           continue
         }

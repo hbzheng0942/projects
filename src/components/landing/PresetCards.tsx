@@ -10,7 +10,7 @@ import type { StylePresetId } from '../../templates/types'
 const PRESET_CONFIGS: {
   id: StylePresetId
   name: string
-  mapStyle: 'dark-matter' | 'decimal' | 'monochrome'
+  mapStyle: 'dark' | 'decimal' | 'monochrome'
   trailColor: string
   thickness: number
   glowIntensity: number
@@ -20,7 +20,7 @@ const PRESET_CONFIGS: {
   {
     id: 'midnight',
     name: 'MIDNIGHT',
-    mapStyle: 'dark-matter',
+    mapStyle: 'dark',
     trailColor: '#00FF88',
     thickness: 3,
     glowIntensity: 3.5,

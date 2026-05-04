@@ -22,6 +22,7 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
   const prevStyleRef = useRef<string>('')
   const resizeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const labelApplyRafRef = useRef<number | null>(null)
+  const labelSnapshotReadyRef = useRef(false)
   const [mapVisible, setMapVisible] = useState(true)
   const canRenderMap = mapboxTokenConfigured
 
@@ -64,6 +65,7 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
     map.on('error', (e) => console.error('[Mapbox error]', e.error?.message ?? e))
 
     const scheduleApplyLabels = () => {
+      if (!labelSnapshotReadyRef.current) return
       if (labelApplyRafRef.current != null) return
       labelApplyRafRef.current = requestAnimationFrame(() => {
         labelApplyRafRef.current = null
@@ -74,8 +76,10 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
 
     map.on('style.load', () => {
       const s = useStore.getState()
+      map.resize()
       // Snapshot must happen first, before any visibility mutations.
       snapshotLabelVisibility(map)
+      labelSnapshotReadyRef.current = true
       addTrailLayers(map, activity, s.trailStyle, s.mapStyle)
       updateMilestoneVisibility(map, s.kmMarkers)
       if (s.gradientEncoding !== 'none') {
@@ -121,6 +125,7 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
     if (!map || !activity) return
     const newUrl = MAP_STYLES[mapStyle].url
     if (newUrl === prevStyleRef.current) return
+    labelSnapshotReadyRef.current = false
     prevStyleRef.current = newUrl
     // diff:false forces a full style reload so style.load always fires.
     // style.load handler re-applies labels, opacity, trail layers, etc.

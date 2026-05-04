@@ -1,7 +1,8 @@
 import type { ActivityData } from '../types/activity'
 import { SUPPORTED_EXTENSIONS } from '../lib/constants'
+import type { ParseOptions } from './options'
 
-export async function parseFile(file: File): Promise<ActivityData> {
+export async function parseFile(file: File, options: ParseOptions = {}): Promise<ActivityData> {
   const ext = file.name.split('.').pop()?.toLowerCase()
 
   if (!ext || !SUPPORTED_EXTENSIONS.includes(ext)) {
@@ -12,12 +13,12 @@ export async function parseFile(file: File): Promise<ActivityData> {
     case 'gpx': {
       const { parseGPX } = await import('./gpx')
       const text = await file.text()
-      return parseGPX(text, file.name)
+      return parseGPX(text, file.name, options)
     }
     case 'tcx': {
       const { parseTCX } = await import('./tcx')
       const text = await file.text()
-      return parseTCX(text, file.name)
+      return parseTCX(text, file.name, options)
     }
     case 'fit': {
       const { parseFIT } = await import('./fit')
@@ -27,7 +28,7 @@ export async function parseFile(file: File): Promise<ActivityData> {
     case 'kml': {
       const { parseKML } = await import('./kml')
       const text = await file.text()
-      return parseKML(text, file.name)
+      return parseKML(text, file.name, options)
     }
     case 'xml': {
       const { parseAppleHealthXML } = await import('./applehealth')

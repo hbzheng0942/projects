@@ -106,22 +106,33 @@ export function extractTrackPoints(
   }))
 }
 
-/**
- * Maximum consecutive-point interval (seconds) counted as active movement.
- *
- * Garmin devices with auto-pause stop recording trackpoints while paused,
- * creating large timestamp gaps (>> 10 s). Any gap ≤ this value is treated
- * as active recording; larger gaps are pause periods excluded from movingTime
- * and distance — matching Garmin Connect's moving time exactly.
- *
- * A speed threshold is intentionally omitted: slow post-stop segments
- * (e.g. accelerating from a red light) have dt ≤ 10 s and Garmin counts
- * them as moving. Filtering by speed ≥ 3 km/h under-counts by ~95 s on
- * real cycling data vs. Garmin Connect.
- */
-const MAX_ACTIVE_INTERVAL_S = 10
+export type SummaryComputationProfile = 'ride' | 'run' | 'hike' | 'walk' | 'other'
 
-export function computeSummary(points: TrackPoint[]): ActivitySummary {
+function profileThresholds(profile: SummaryComputationProfile): {
+  movingGapSec: number
+  distanceGapSec: number
+} {
+  switch (profile) {
+    // Ride GPX/TCX often rely on dense recording + auto-pause gaps.
+    case 'ride':
+      return { movingGapSec: 10, distanceGapSec: 10 }
+    // Running exports are usually sparser than cycling.
+    case 'run':
+      return { movingGapSec: 20, distanceGapSec: 45 }
+    // Hike/walk/other: only drop clear pause gaps; preserve sparse moving samples.
+    case 'hike':
+    case 'walk':
+    case 'other':
+    default:
+      return { movingGapSec: 50, distanceGapSec: 180 }
+  }
+}
+
+export function computeSummary(
+  points: TrackPoint[],
+  profile: SummaryComputationProfile = 'ride',
+): ActivitySummary {
+  const { movingGapSec, distanceGapSec } = profileThresholds(profile)
   let distance = 0
   let movingTime = 0
   let maxSpeed = 0
@@ -129,17 +140,26 @@ export function computeSummary(points: TrackPoint[]): ActivitySummary {
   for (let i = 1; i < points.length; i++) {
     const prev = points[i - 1]
     const curr = points[i]
-
-    if (!prev.time || !curr.time) continue
-    const dt = (new Date(curr.time).getTime() - new Date(prev.time).getTime()) / 1000
-    if (dt <= 0 || dt > MAX_ACTIVE_INTERVAL_S) continue  // skip pause gaps
-
     const d = haversineDistance(prev.lat, prev.lng, curr.lat, curr.lng)
-    distance += d
-    movingTime += dt
 
-    const speed = (d / 1000) / (dt / 3600) // km/h
-    if (speed < 200) maxSpeed = Math.max(maxSpeed, speed)
+    // Untimed tracks: keep geometric distance only.
+    if (!prev.time || !curr.time) {
+      distance += d
+      continue
+    }
+
+    const dt = (new Date(curr.time).getTime() - new Date(prev.time).getTime()) / 1000
+    if (dt <= 0) continue
+
+    if (dt <= distanceGapSec) {
+      distance += d
+    }
+
+    if (dt <= movingGapSec) {
+      movingTime += dt
+      const speed = (d / 1000) / (dt / 3600) // km/h
+      if (speed < 200) maxSpeed = Math.max(maxSpeed, speed)
+    }
   }
 
   const startTime = points[0]?.time

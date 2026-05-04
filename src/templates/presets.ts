@@ -39,7 +39,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     name: 'Sunrise',
     description: 'Warm gradient, gravel and trail rides',
     mapStyle: 'outdoors',
-    trail: { color: '#FF6B2B', thickness: 4, glowIntensity: 3 },
+    trail: { color: '#FF6B2B', thickness: 2, glowIntensity: 3 },
     background: {
       type: 'gradient',
       solidColor: '#2A1810',
@@ -93,7 +93,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     name: 'Moonlight',
     description: 'Pure black and white, very high contrast',
     mapStyle: 'moonlight',
-    trail: { color: '#000000', thickness: 6, glowIntensity: 3 },
+    trail: { color: '#000000', thickness: 4, glowIntensity: 3 },
     background: {
       type: 'solid',
       solidColor: '#0A0A0A',
@@ -120,7 +120,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     id: 'neon',
     name: 'Neon',
     description: 'High-contrast red on near-black',
-    mapStyle: 'dark-matter',
+    mapStyle: 'dark',
     trail: { color: '#FF3B3B', thickness: 4, glowIntensity: 5 },
     background: {
       type: 'solid',
@@ -164,7 +164,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#1A1A1A',
       onSurfaceColor: '#555555',
     },
-    layoutHint: 'postcard',
+    layoutHint: 'magazine',
     multiLayoutHint: 'stats_hero',
     multiTrailColorMode: 'uniform',
     moods: ['light'],
@@ -552,7 +552,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     id: 'photo-neon',
     name: 'Night Ride',
     description: 'Neon trail on pure black — no map needed',
-    mapStyle: 'dark-matter',
+    mapStyle: 'dark',
     trail: { color: '#00FF88', thickness: 3, glowIntensity: 3.5 },
     background: {
       type: 'solid',

@@ -12,11 +12,6 @@ export function ColorPickerPopover({ color, onChange, onClose, anchorRef }: Colo
   const popoverRef = useRef<HTMLDivElement>(null)
   const nativeRef = useRef<HTMLInputElement>(null)
 
-  // Auto-open the native color picker as soon as the popover mounts
-  useEffect(() => {
-    nativeRef.current?.click()
-  }, [])
-
   // Close on outside click
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -41,12 +36,22 @@ export function ColorPickerPopover({ color, onChange, onClose, anchorRef }: Colo
 
   const currentHex = hex.length === 6 ? `#${hex}` : color
 
+  // Open native picker immediately after "+" click opens this popover.
+  useEffect(() => {
+    const input = nativeRef.current
+    if (!input) return
+    const timer = window.setTimeout(() => {
+      if (typeof input.showPicker === 'function') input.showPicker()
+      else input.click()
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [])
+
   return (
     <div
       ref={popoverRef}
       className="absolute left-0 top-full mt-2 z-50 bg-surface-container-high border border-white/10 rounded-xl p-3 shadow-xl space-y-2 w-44"
     >
-      {/* Hidden native picker — triggered programmatically on mount */}
       <input
         ref={nativeRef}
         type="color"
@@ -56,16 +61,12 @@ export function ColorPickerPopover({ color, onChange, onClose, anchorRef }: Colo
           setHex(val)
           onChange(e.target.value)
         }}
-        className="sr-only"
-        tabIndex={-1}
+        className="w-full h-20 rounded-lg border border-white/10 bg-surface-container-highest cursor-pointer"
       />
 
-      {/* Clickable color preview bar (re-opens native picker) */}
-      <button
-        onClick={() => nativeRef.current?.click()}
-        className="w-full h-10 rounded-lg border border-white/10 transition-opacity hover:opacity-90"
+      <div
+        className="w-full h-8 rounded-md border border-white/10"
         style={{ backgroundColor: currentHex }}
-        title="Click to open color picker"
       />
 
       {/* HEX input */}

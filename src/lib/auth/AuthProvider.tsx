@@ -73,7 +73,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
-      setLoading(false)
+      if (!data.session?.user) {
+        setLoading(false)
+        return
+      }
+      fetchProfile(data.session.user).finally(() => setLoading(false))
     })
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s)

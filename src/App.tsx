@@ -7,6 +7,8 @@ import { AuthProvider } from './lib/auth/AuthProvider'
 import { dropLegacyIndexedDB } from './lib/migrations/dropLegacyIndexedDB'
 import { AuthGateModal } from './components/auth/AuthGateModal'
 import { UpgradeModal } from './components/auth/UpgradeModal'
+import { BillingPage } from './components/account/BillingPage'
+import { BillingReturnPage } from './components/account/BillingReturnPage'
 
 dropLegacyIndexedDB()
 
@@ -17,6 +19,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/history" element={<HistoryPage />} />
+          <Route path="/account/billing" element={<BillingPage />} />
+          <Route path="/billing/return" element={<BillingReturnPage />} />
           <Route path="/editor" element={<EditorPageV2 />} />
           <Route path="/editor/multi" element={<MultiEditorPage />} />
         </Routes>

@@ -25,8 +25,10 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
   const setParseProgress = useStore((s) => s.setParseProgress)
   const uploadMode = useStore((s) => s.uploadMode)
   const sportType = useStore((s) => s.sportType)
+  const sportTypeExplicit = useStore((s) => s.sportTypeExplicit)
   const activitySet = useStore((s) => s.activitySet)
   const { permissions } = usePermissions()
+  const fallbackSportType = sportTypeExplicit ? sportType : undefined
 
   // Single-file: parse → setActivity. State is ephemeral until the user signs in.
   const handleFile = useCallback(
@@ -34,7 +36,7 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
       setLoading(true)
       setParseError(null)
       try {
-        const data = await parseFile(file)
+        const data = await parseFile(file, { fallbackSportType })
         setActivity(data)
         // Keep the raw File around so a later Export can persist it to cloud
         // storage without re-asking the user to upload.
@@ -50,7 +52,7 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
         setLoading(false)
       }
     },
-    [onSuccess, setActivity, setActivityFile, setLoading, setParseError],
+    [fallbackSportType, onSuccess, setActivity, setActivityFile, setLoading, setParseError],
   )
 
   // Multi-file: parallel parse, errored files retained in the set.
@@ -85,7 +87,7 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
           const fallbackId = `${file.name}-${file.size}-${file.lastModified}`
           try {
             const [data, hash] = await Promise.all([
-              parseFile(file),
+              parseFile(file, { fallbackSportType }),
               hashFile(file).catch(() => fallbackId),
             ])
             done += 1
@@ -94,7 +96,7 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
               id: hash,
               fileName: file.name,
               data,
-              activityType: inferMultiActivityType(data.sportHint, sportType),
+              activityType: inferMultiActivityType(data.sportHint, fallbackSportType),
               startTime: data.summary.startTime || new Date(file.lastModified).toISOString(),
               file,
             }
@@ -139,7 +141,7 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
       setLoading,
       setParseError,
       setParseProgress,
-      sportType,
+      fallbackSportType,
       activitySet?.activities.length,
       permissions.multiActivityFileLimit,
     ],

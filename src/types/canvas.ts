@@ -26,9 +26,25 @@ export interface DataWidgetConfig {
 }
 
 export type MapStyleId =
-  | 'dark-matter'
+  | 'arctic'
+  | 'aureole'
+  | 'bubblegum'
+  | 'candy'
+  | 'dark'
+  | 'dusty'
+  | 'golden'
+  | 'ivory'
+  | 'lavender-print'
+  | 'lavender'
+  | 'midnight-aureole'
+  | 'mint'
   | 'monochrome'
   | 'outdoors'
+  | 'peach-blossom'
+  | 'sand'
+  | 'sand-sage'
+  | 'sandstormink'
+  | 'soviet-cartography'
   | 'blueprint'
   | 'whiteprint'
   | 'blackprint'
@@ -43,7 +59,7 @@ export type MapStyleId =
   | 'decimal'
   | 'odyssey'
   | 'noir'
-  | 'satellite' // legacy only (hidden from style library)
+  | 'satellite'
 
 export type SportType = 'cycling' | 'running' | 'hiking' | 'other'
 

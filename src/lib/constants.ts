@@ -3,17 +3,81 @@ import type { CanvasPreset, CanvasSize, MapStyleId, TrailStyle, BackgroundConfig
 export const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || ''
 
 export const MAP_STYLES: Record<MapStyleId, { url: string; label: string }> = {
-  'dark-matter': {
-    url: 'mapbox://styles/mapbox/dark-v11',
-    label: 'Dark Matter',
+  arctic: {
+    url: '/styles/arctic.json',
+    label: 'Arctic',
+  },
+  aureole: {
+    url: '/styles/aureole.json',
+    label: 'Aureole',
+  },
+  bubblegum: {
+    url: '/styles/bubblegum.json',
+    label: 'Bubblegum',
+  },
+  candy: {
+    url: '/styles/candy.json',
+    label: 'Candy',
+  },
+  dark: {
+    url: '/styles/dark.json',
+    label: 'Dark',
+  },
+  dusty: {
+    url: '/styles/dusty.json',
+    label: 'Dusty',
+  },
+  golden: {
+    url: '/styles/golden.json',
+    label: 'Golden',
+  },
+  ivory: {
+    url: '/styles/ivory.json',
+    label: 'Ivory',
+  },
+  'lavender-print': {
+    url: '/styles/lavender-print.json',
+    label: 'Lavender Print',
+  },
+  lavender: {
+    url: '/styles/lavender.json',
+    label: 'Lavender',
+  },
+  'midnight-aureole': {
+    url: '/styles/midnight-aureole.json',
+    label: 'Midnight Aureole',
+  },
+  mint: {
+    url: '/styles/mint.json',
+    label: 'Mint',
   },
   monochrome: {
-    url: 'mapbox://styles/mapbox/light-v11',
+    url: '/styles/monochrome.json',
     label: 'Monochrome',
   },
   outdoors: {
-    url: 'mapbox://styles/mapbox/outdoors-v12',
+    url: '/styles/outdoors.json',
     label: 'Outdoors',
+  },
+  'peach-blossom': {
+    url: '/styles/peach_blossom.json',
+    label: 'Peach Blossom',
+  },
+  sand: {
+    url: '/styles/sand.json',
+    label: 'Sand',
+  },
+  'sand-sage': {
+    url: '/styles/sand-sage.json',
+    label: 'Sand Sage',
+  },
+  sandstormink: {
+    url: '/styles/sandstormink.json',
+    label: 'Sandstormink',
+  },
+  'soviet-cartography': {
+    url: '/styles/soviet_cartography.json',
+    label: 'Soviet Cartography',
   },
   blueprint: {
     url: '/styles/blueprint.json',
@@ -56,23 +120,23 @@ export const MAP_STYLES: Record<MapStyleId, { url: string; label: string }> = {
     label: 'Tea House',
   },
   moonlight: {
-    url: 'mapbox://styles/pwiqbtpi/cmnvsxr6o005n01sveend61xt',
+    url: '/styles/moonlight.json',
     label: 'Moonlight',
   },
   decimal: {
-    url: 'mapbox://styles/pwiqbtpi/cmnvsxr7x002401sra31eapxo',
+    url: '/styles/decimal.json',
     label: 'Decimal',
   },
   odyssey: {
-    url: 'mapbox://styles/pwiqbtpi/cmnvsxlhj005m01sv0aqqfyk7',
+    url: '/styles/odyssey.json',
     label: 'Odyssey',
   },
   noir: {
-    url: '/styles/dark-matter.json',
+    url: '/styles/noir.json',
     label: 'Noir',
   },
   satellite: {
-    url: 'mapbox://styles/mapbox/satellite-streets-v12',
+    url: '/styles/satellite.json',
     label: 'Satellite',
   },
 }

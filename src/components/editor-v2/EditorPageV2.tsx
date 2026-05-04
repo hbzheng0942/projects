@@ -26,6 +26,9 @@ export function EditorPageV2() {
   const { user, loading: authLoading } = useAuth()
   const [hydrating, setHydrating] = useState(!!cardIdParam)
   const attempted = useRef<string | null>(null)
+  const sportType = useStore((s) => s.sportType)
+  const sportTypeExplicit = useStore((s) => s.sportTypeExplicit)
+  const fallbackSportType = sportTypeExplicit ? sportType : undefined
 
   useEffect(() => {
     if (!cardIdParam) return
@@ -61,7 +64,7 @@ export function EditorPageV2() {
         const file = new File([blob], row.file_name, {
           type: blob.type || 'application/octet-stream',
         })
-        const parsed = await parseFile(file)
+        const parsed = await parseFile(file, { fallbackSportType })
         const store = useStore.getState()
         store.setActivity(parsed)
         store.setActivityFile(file, row.id)
@@ -91,7 +94,7 @@ export function EditorPageV2() {
         navigate('/')
       }
     })()
-  }, [cardIdParam, currentCardId, activity, user, authLoading, navigate])
+  }, [cardIdParam, currentCardId, activity, user, authLoading, navigate, fallbackSportType])
 
   useEffect(() => {
     if (activity) return

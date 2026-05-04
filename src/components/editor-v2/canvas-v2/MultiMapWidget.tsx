@@ -28,6 +28,7 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
   const prevStyleRef = useRef<string>('')
   const resizeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const labelApplyRafRef = useRef<number | null>(null)
+  const labelSnapshotReadyRef = useRef(false)
   const [mapVisible, setMapVisible] = useState(true)
   const canRenderMap = mapboxTokenConfigured
   // Stable ref always holds the latest context so async handlers (style.load)
@@ -80,6 +81,7 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
     map.on('error', (e) => console.error('[Mapbox error]', e.error?.message ?? e))
 
     const scheduleApplyLabels = () => {
+      if (!labelSnapshotReadyRef.current) return
       if (labelApplyRafRef.current != null) return
       labelApplyRafRef.current = requestAnimationFrame(() => {
         labelApplyRafRef.current = null
@@ -90,7 +92,9 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
 
     // Use ctxRef so this always gets the current context, not the stale closure.
     map.on('style.load', () => {
+      map.resize()
       snapshotLabelVisibility(map)
+      labelSnapshotReadyRef.current = true
       if (ctxRef.current) addMultiTrailLayers(map, ctxRef.current)
       const s = useStore.getState()
       updateMapLabels(map, s.mapLabels)
@@ -142,6 +146,7 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
     if (!map) return
     const newUrl = MAP_STYLES[mapStyle].url
     if (newUrl === prevStyleRef.current) return
+    labelSnapshotReadyRef.current = false
     prevStyleRef.current = newUrl
     // diff:false forces full reload so style.load always fires reliably.
     map.setStyle(newUrl, { diff: false } as any)

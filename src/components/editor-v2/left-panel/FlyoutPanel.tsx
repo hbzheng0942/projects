@@ -56,14 +56,60 @@ export function FlyoutPanel() {
       MAP_STYLE_ORDER.filter((id) => {
         if (mapFilter === 'All') return true
         if (mapFilter === 'Dark') {
-          return ['noir', 'dark-matter', 'blackprint', 'copper-oxide', 'neon', 'cyber-lime', 'moonlight'].includes(id)
+          return [
+            'noir',
+            'dark',
+            'blackprint',
+            'copper-oxide',
+            'neon',
+            'cyber-lime',
+            'moonlight',
+            'midnight-aureole',
+            'sandstormink',
+            'odyssey',
+          ].includes(id)
         }
         if (mapFilter === 'Light') {
-          return ['monochrome', 'whiteprint', 'coral', 'icy-violet', 'pistachio', 'tea-house', 'decimal'].includes(id)
+          return [
+            'arctic',
+            'monochrome',
+            'whiteprint',
+            'ivory',
+            'sand',
+            'sand-sage',
+            'dusty',
+            'mint',
+            'pistachio',
+            'tea-house',
+            'golden',
+            'peach-blossom',
+            'coral',
+            'candy',
+            'bubblegum',
+            'lavender',
+            'aureole',
+            'icy-violet',
+            'decimal',
+            'lavender-print',
+          ].includes(id)
         }
-        if (mapFilter === 'Topo') return ['outdoors', 'blueprint', 'odyssey'].includes(id)
-        if (mapFilter === 'Print') return ['blueprint', 'whiteprint', 'blackprint'].includes(id)
-        return ['blackprint', 'copper-oxide', 'coral', 'cyber-lime', 'icy-violet', 'neon', 'pistachio', 'tea-house'].includes(id)
+        if (mapFilter === 'Topo') return ['outdoors', 'blueprint', 'odyssey', 'soviet-cartography'].includes(id)
+        if (mapFilter === 'Print') {
+          return ['blueprint', 'whiteprint', 'blackprint', 'decimal', 'lavender-print', 'soviet-cartography'].includes(id)
+        }
+        return [
+          'copper-oxide',
+          'coral',
+          'cyber-lime',
+          'icy-violet',
+          'neon',
+          'candy',
+          'bubblegum',
+          'lavender',
+          'aureole',
+          'midnight-aureole',
+          'sandstormink',
+        ].includes(id)
       }),
     [mapFilter],
   )

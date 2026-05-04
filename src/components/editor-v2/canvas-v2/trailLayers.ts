@@ -243,8 +243,8 @@ export function addTrailLayers(
     },
   })
 
-  // Distance label — font stack must work for both Mapbox-hosted and local styles
-  const milestoneFont = ['Noto Sans Regular', 'Open Sans Regular', 'Arial Unicode MS Regular'] as string[]
+  // OpenFreeMap does not support comma-combined fontstacks in glyph URLs.
+  const milestoneFont = ['Noto Sans Regular'] as string[]
 
   map.addLayer({
     id: 'trail-milestone-label',
@@ -271,8 +271,6 @@ export function addTrailLayers(
   new mapboxgl.Marker({ element: createCheckeredMarkerEl(), anchor: 'center', scale: 0.65 })
     .setLngLat(coords[coords.length - 1])
     .addTo(map)
-
-  refitTrail(map, activity, map.getContainer().offsetWidth, map.getContainer().offsetHeight)
 }
 
 // ---------------------------------------------------------------------------
@@ -330,9 +328,12 @@ export function refitTrail(
   const bounds = bbox(activity.geojson)
   const pad = Math.max(20, Math.min(containerW, containerH) * 0.08)
   const aspectRatio = containerH / Math.max(containerW, 1)
-  // Tall portrait canvases can push fitBounds over a label-density threshold
-  // in the base map style, so cap zoom a little more aggressively there.
-  const maxZoom = aspectRatio >= 1.2 ? 11.4 : 12.2
+  const distKm = activity.summary.distance / 1000
+  // Keep short trails visually dominant in portrait cards.
+  let maxZoom = aspectRatio >= 1.2 ? 13.8 : 14.8
+  if (distKm <= 3) maxZoom += 0.8
+  else if (distKm <= 8) maxZoom += 0.4
+  maxZoom = Math.min(maxZoom, 16)
   map.fitBounds(
     [[bounds[0], bounds[1]], [bounds[2], bounds[3]]],
     { padding: pad, duration: 0, maxZoom },

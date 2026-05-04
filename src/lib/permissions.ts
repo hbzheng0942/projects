@@ -26,7 +26,7 @@ export interface TierPermissions {
 
 export const FREE_MAP_STYLES: MapStyleId[] = [
   'noir',
-  'dark-matter',
+  'dark',
   'monochrome',
   'outdoors',
   'blueprint',
@@ -34,13 +34,29 @@ export const FREE_MAP_STYLES: MapStyleId[] = [
 ]
 
 export const PRO_ONLY_MAP_STYLES: MapStyleId[] = [
+  'arctic',
+  'aureole',
   'blackprint',
+  'bubblegum',
+  'candy',
   'copper-oxide',
   'coral',
   'cyber-lime',
+  'dusty',
+  'golden',
   'icy-violet',
+  'ivory',
+  'lavender-print',
+  'lavender',
+  'midnight-aureole',
+  'mint',
   'neon',
+  'peach-blossom',
   'pistachio',
+  'sand',
+  'sand-sage',
+  'sandstormink',
+  'soviet-cartography',
   'tea-house',
   'moonlight',
   'decimal',

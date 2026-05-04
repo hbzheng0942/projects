@@ -199,11 +199,15 @@ export function refitMultiTrails(
   containerH: number,
 ) {
   const pad = Math.max(20, Math.min(containerW, containerH) * 0.08)
+  const spanDeg = Math.max(bounds.north - bounds.south, bounds.east - bounds.west)
+  let maxZoom = 14.4
+  if (spanDeg < 0.03) maxZoom = 15.2
+  if (spanDeg < 0.01) maxZoom = 15.8
   map.fitBounds(
     [
       [bounds.west, bounds.south],
       [bounds.east, bounds.north],
     ],
-    { padding: pad, duration: 0 },
+    { padding: pad, duration: 0, maxZoom },
   )
 }

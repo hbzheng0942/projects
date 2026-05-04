@@ -1,8 +1,10 @@
 import { tcx } from '@tmcw/togeojson'
 import type { ActivityData } from '../types/activity'
 import { computeSummary, extractTrackPoints, buildGeojsonFeature, computeBounds } from './utils'
+import { resolveSportProfile } from '../lib/sportType'
+import type { ParseOptions } from './options'
 
-export function parseTCX(text: string, fileName: string): ActivityData {
+export function parseTCX(text: string, fileName: string, options: ParseOptions = {}): ActivityData {
   const dom = new DOMParser().parseFromString(text, 'text/xml')
   const parsed = tcx(dom)
 
@@ -33,7 +35,8 @@ export function parseTCX(text: string, fileName: string): ActivityData {
   const sportAttr = activityEl?.getAttribute('Sport')?.toLowerCase() || undefined
 
   const trackPoints = extractTrackPoints(coords, times)
-  const summary = computeSummary(trackPoints)
+  const profile = resolveSportProfile(sportAttr, options.fallbackSportType)
+  const summary = computeSummary(trackPoints, profile)
   const geojson = buildGeojsonFeature(coords)
   const bounds = computeBounds(coords)
 

@@ -25,6 +25,8 @@ export function MultiEditorPage() {
   const [hydrating, setHydrating] = useState(!!cardIdParam)
   const attempted = useRef<string | null>(null)
   const sportType = useStore((s) => s.sportType)
+  const sportTypeExplicit = useStore((s) => s.sportTypeExplicit)
+  const fallbackSportType = sportTypeExplicit ? sportType : undefined
 
   useEffect(() => {
     if (!cardIdParam) return
@@ -59,12 +61,12 @@ export function MultiEditorPage() {
             const file = new File([blob], row.file_name, {
               type: blob.type || 'application/octet-stream',
             })
-            const data = await parseFile(file)
+            const data = await parseFile(file, { fallbackSportType })
             records.push({
               id: row.id,
               fileName: row.file_name,
               data,
-              activityType: inferMultiActivityType(data.sportHint, sportType),
+              activityType: inferMultiActivityType(data.sportHint, fallbackSportType),
               startTime: data.summary.startTime || row.start_time || new Date().toISOString(),
               file,
             })
@@ -102,7 +104,7 @@ export function MultiEditorPage() {
         navigate('/')
       }
     })()
-  }, [cardIdParam, currentCardId, activitySet, user, authLoading, navigate, sportType])
+  }, [cardIdParam, currentCardId, activitySet, user, authLoading, navigate, fallbackSportType])
 
   useEffect(() => {
     if (activitySet) return

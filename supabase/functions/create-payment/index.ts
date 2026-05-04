@@ -101,7 +101,8 @@ Deno.serve(async (req) => {
       type: Deno.env.get('ZPAY_DEFAULT_TYPE') || 'alipay',
       out_trade_no: outTradeNo,
       notify_url: Deno.env.get('ZPAY_NOTIFY_URL') || `${supabaseUrl}/functions/v1/zpay-webhook`,
-      return_url: `${origin}/?billing=success`,
+      // Z-Pay appends its own query params to return_url, so keep this URL query-free.
+      return_url: `${origin}/billing/return`,
       name: cycle === 'monthly'
         ? 'TrailSnap Pro Monthly'
         : cycle === 'annual'
@@ -113,7 +114,7 @@ Deno.serve(async (req) => {
     }
     payload.sign = signPayload(payload, zpayKey)
 
-    await adminClient.from('billing_orders').insert({
+    const { error: insertError } = await adminClient.from('billing_orders').insert({
       provider: 'zpay',
       user_id: userId,
       out_trade_no: outTradeNo,
@@ -123,6 +124,18 @@ Deno.serve(async (req) => {
       status: 'pending',
       payload,
     })
+    if (insertError) {
+      console.error('[create-payment] billing_orders insert failed', {
+        userId,
+        outTradeNo,
+        cycle,
+        message: insertError.message,
+      })
+      return new Response(JSON.stringify({ error: `billing_orders insert failed: ${insertError.message}` }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
 
     const query = new URLSearchParams(payload).toString()
     const url = `${zpayBase}/submit.php?${query}`

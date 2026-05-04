@@ -167,6 +167,7 @@ export interface TrailSnapStore {
 
   // Sport type
   sportType: SportType
+  sportTypeExplicit: boolean
   setSportType: (type: SportType) => void
 
   // Map opacity
@@ -311,7 +312,7 @@ export const useStore = create<TrailSnapStore>((set) => ({
   setParseError: (error) => set({ parseError: error }),
 
   // Map
-  mapStyle: 'dark-matter',
+  mapStyle: 'dark',
   trailStyle: { ...DEFAULT_TRAIL_STYLE },
   setMapStyle: (style) => set((s) => {
     const patch: Partial<TrailSnapStore> = { mapStyle: style }
@@ -595,7 +596,8 @@ export const useStore = create<TrailSnapStore>((set) => ({
 
   // Sport type
   sportType: 'cycling',
-  setSportType: (type) => set({ sportType: type }),
+  sportTypeExplicit: false,
+  setSportType: (type) => set({ sportType: type, sportTypeExplicit: true }),
 
   // Map opacity
   mapOpacity: 1,

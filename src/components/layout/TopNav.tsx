@@ -6,7 +6,6 @@ import { useAuth } from '../../lib/auth/AuthProvider'
 import { useSaveDraft } from '../../hooks/useSaveDraft'
 import type { EditorMode } from '../../types/canvas'
 import { usePermissions } from '../../hooks/usePermissions'
-import { createCustomerPortalSession } from '../../lib/billing'
 
 interface TopNavProps {
   showStats?: boolean
@@ -34,6 +33,7 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
   const setEditorMode = useStore((s) => s.setEditorMode)
   const { user, profile, signOut } = useAuth()
   const { isPro } = usePermissions()
+  const profilePending = !!user && !profile
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -266,12 +266,14 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
               </div>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-headline font-bold uppercase tracking-wider ${
-                  isPro
+                  profilePending
+                    ? 'border border-white/15 bg-white/5 text-on-surface-variant'
+                    : isPro
                     ? 'border border-primary/35 bg-primary/15 text-primary'
                     : 'border border-white/15 bg-white/5 text-on-surface-variant'
                 }`}
               >
-                {isPro ? 'Pro' : 'Free'}
+                {profilePending ? '...' : isPro ? 'Pro' : 'Free'}
               </span>
             </button>
 
@@ -303,15 +305,9 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
                   </button>
                 ) : (
                   <button
-                    onClick={async () => {
+                    onClick={() => {
                       setMenuOpen(false)
-                      try {
-                        const url = await createCustomerPortalSession(user.id)
-                        window.location.href = url
-                      } catch (err) {
-                        const msg = err instanceof Error ? err.message : 'Unable to open subscription management.'
-                        window.alert(msg)
-                      }
+                      navigate('/account/billing')
                     }}
                     className="mt-1 w-full rounded-md px-3 py-2 text-left text-sm text-on-surface hover:bg-white/5"
                   >
