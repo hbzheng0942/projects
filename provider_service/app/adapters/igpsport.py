@@ -85,7 +85,7 @@ class IGPSportProvider:
       raise ProviderError(body.get("msg") or body.get("message") or "iGPSPORT activities failed.", "provider_error")
 
     data = body.get("data") or {}
-    rows = data.get("list") or data.get("records") or data.get("items") or []
+    rows = data.get("rows") or data.get("list") or data.get("records") or data.get("items") or []
     items: list[dict] = []
     ride_meta: dict[str, dict] = {}
     for row in rows:
