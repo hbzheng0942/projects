@@ -173,13 +173,9 @@ class CorosProvider:
 
   def _auth_headers(self, session: dict) -> dict[str, str]:
     token = session.get("access_token") or ""
-    region_id = str(session.get("region_id") or "2")
     return {
       **self.headers,
       "accesstoken": token,
-      "accessToken": token,
-      "Authorization": f"Bearer {token}",
-      "Cookie": f"CPL-coros-token={token}; CPL-coros-region={region_id}",
     }
 
   async def list_activities(self, session: dict, cursor: str | None) -> tuple[list[dict], str | None, dict]:
