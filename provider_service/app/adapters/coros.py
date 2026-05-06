@@ -147,8 +147,19 @@ class CorosProvider:
         data = {}
     if not isinstance(data, dict):
       data = {}
-    access_token = data.get("accessToken") or data.get("token")
+    access_token = (
+      data.get("accessToken")
+      or data.get("access_token")
+      or data.get("token")
+      or data.get("accessTokenValue")
+    )
     user_id = data.get("userId")
+    print(
+      "COROS LOGIN keys:",
+      list(data.keys())[:40],
+      "token_prefix:",
+      str(access_token)[:12] if access_token else None,
+    )
     if not access_token:
       raise ProviderError("COROS login response missing access token.", "auth_failed")
     return {"access_token": access_token, "user_id": user_id}
@@ -158,7 +169,6 @@ class CorosProvider:
     return {
       **self.headers,
       "accesstoken": token,
-      "Cookie": f"CPL-coros-token={token}; CPL-coros-region=2",
     }
 
   async def list_activities(self, session: dict, cursor: str | None) -> tuple[list[dict], str | None, dict]:
@@ -179,6 +189,12 @@ class CorosProvider:
 
     body = res.json()
     if isinstance(body, dict):
+      result = str(body.get("result") or "")
+      if result and result != "0000":
+        msg = body.get("message") or "COROS API error"
+        code = "auth_required" if result in ("1019", "1004", "401") else "provider_error"
+        raise ProviderError(f"COROS error {result}: {msg}", code)
+
       d = body.get("data")
       count = d.get("count") if isinstance(d, dict) else None
       data_list = d.get("dataList") if isinstance(d, dict) else None
