@@ -67,6 +67,63 @@ function parseFileName(contentDisposition: string | null, fallback: string): str
   return (quoted || plain || fallback).replace(/^["']|["']$/g, '')
 }
 
+const SUPPORTED_EXTS = new Set(['gpx', 'fit', 'tcx', 'kml', 'xml'])
+
+function getExt(name: string): string | null {
+  const ext = name.split('.').pop()?.toLowerCase()
+  if (!ext || !SUPPORTED_EXTS.has(ext)) return null
+  return ext
+}
+
+function inferExtFromContentType(contentType: string): string | null {
+  const ct = contentType.toLowerCase()
+  if (ct.includes('gpx')) return 'gpx'
+  if (ct.includes('tcx')) return 'tcx'
+  if (ct.includes('kml')) return 'kml'
+  if (ct.includes('fit')) return 'fit'
+  if (ct.includes('xml')) return 'xml'
+  return null
+}
+
+async function inferExtFromBlob(blob: Blob): Promise<string | null> {
+  if (!blob.size) return null
+  const head = await blob.slice(0, 4096).arrayBuffer()
+  const bytes = new Uint8Array(head)
+
+  if (bytes.length >= 12) {
+    const fitMagic = new TextDecoder().decode(bytes.slice(8, 12))
+    if (fitMagic === '.FIT') return 'fit'
+  }
+
+  const textHead = new TextDecoder().decode(bytes).trimStart().toLowerCase()
+  if (textHead.startsWith('<?xml') || textHead.startsWith('<')) {
+    if (textHead.includes('<gpx')) return 'gpx'
+    if (textHead.includes('<trainingcenterdatabase')) return 'tcx'
+    if (textHead.includes('<kml')) return 'kml'
+    return 'xml'
+  }
+  return null
+}
+
+async function normalizeImportedFilename(
+  blob: Blob,
+  contentDisposition: string | null,
+  fallbackBase: string,
+): Promise<string> {
+  const rawName = parseFileName(contentDisposition, fallbackBase)
+  const existingExt = getExt(rawName)
+  if (existingExt) return rawName
+
+  const inferredExt =
+    inferExtFromContentType(blob.type) ||
+    (await inferExtFromBlob(blob)) ||
+    'fit'
+
+  const dotIndex = rawName.lastIndexOf('.')
+  const stem = dotIndex > 0 ? rawName.slice(0, dotIndex) : rawName
+  return `${stem}.${inferredExt}`
+}
+
 export function createStravaAuthorizeUrl(state: string): string {
   const clientId = import.meta.env.VITE_STRAVA_CLIENT_ID as string | undefined
   const redirectUri = import.meta.env.VITE_STRAVA_REDIRECT_URI as string | undefined
@@ -128,7 +185,6 @@ export async function downloadProviderActivityFile(
 ): Promise<File> {
   const res = await apiFetch(`/providers/${provider}/activities/${encodeURIComponent(activityId)}/file`)
   const blob = await res.blob()
-  const filename = parseFileName(res.headers.get('content-disposition'), `${provider}-${activityId}.gpx`)
+  const filename = await normalizeImportedFilename(blob, res.headers.get('content-disposition'), `${provider}-${activityId}`)
   return new File([blob], filename, { type: blob.type || 'application/octet-stream' })
 }
-

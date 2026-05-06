@@ -8,6 +8,7 @@ from .adapters.common import ProviderError
 from .adapters.registry import get_adapter
 from .adapters.strava import StravaError, download_activity_file, exchange_code, list_activities, refresh_token
 from .auth import require_user_id
+from .garmin_rate_limiter import acquire_slot, is_garmin_provider, note_rate_limited, note_success
 from .provider_accounts import load_provider_session, save_provider_session
 from .schemas import ActivitiesResponse, PasswordLoginRequest, ProviderActivitySummary, StravaExchangeRequest
 
@@ -19,6 +20,7 @@ app.add_middleware(
   allow_credentials=True,
   allow_methods=["*"],
   allow_headers=["*"],
+  expose_headers=["Content-Disposition", "Content-Type"],
 )
 
 
@@ -43,6 +45,25 @@ def _get_session_or_401(user_id: str, provider: str) -> dict:
       detail={"code": "auth_required", "message": f"{provider} account not connected.", "retryable": False},
     )
   return session
+
+
+async def _before_provider_call(user_id: str, provider: str) -> None:
+  if is_garmin_provider(provider):
+    await acquire_slot(user_id, provider)
+
+
+async def _after_provider_success(user_id: str, provider: str) -> None:
+  if is_garmin_provider(provider):
+    await note_success(user_id, provider)
+
+
+async def _after_provider_error(user_id: str, provider: str, err: Exception) -> None:
+  if (
+    is_garmin_provider(provider)
+    and isinstance(err, ProviderError)
+    and err.code == "rate_limited"
+  ):
+    await note_rate_limited(user_id, provider)
 
 
 @app.get("/healthz")
@@ -90,10 +111,13 @@ async def provider_auth_login(
       detail={"code": "provider_not_found", "message": str(err), "retryable": False},
     )
   try:
+    await _before_provider_call(user_id, provider)
     session = await adapter.login(body.username, body.password)
+    await _after_provider_success(user_id, provider)
     save_provider_session(user_id, provider, session, status="ready")
     return {"ok": True}
   except Exception as err:
+    await _after_provider_error(user_id, provider, err)
     _raise_provider_error(err)
 
 
@@ -105,11 +129,13 @@ async def provider_list_activities(
 ):
   session = _get_session_or_401(user_id, provider)
   try:
+    await _before_provider_call(user_id, provider)
     if provider == "strava":
       items, next_cursor, updated = await list_activities(session, cursor)
     else:
       adapter = get_adapter(provider)
       items, next_cursor, updated = await adapter.list_activities(session, cursor)
+    await _after_provider_success(user_id, provider)
     save_provider_session(user_id, provider, updated, status="ready")
     model_items = [ProviderActivitySummary.model_validate(item) for item in items]
     return ActivitiesResponse(items=model_items, nextCursor=next_cursor)
@@ -119,6 +145,7 @@ async def provider_list_activities(
       detail={"code": "invalid_provider_payload", "message": "Provider response shape invalid.", "retryable": False},
     )
   except Exception as err:
+    await _after_provider_error(user_id, provider, err)
     _raise_provider_error(err)
 
 
@@ -130,14 +157,16 @@ async def provider_download_file(
 ):
   session = _get_session_or_401(user_id, provider)
   try:
+    await _before_provider_call(user_id, provider)
     if provider == "strava":
       file_obj, updated = await download_activity_file(session, activity_id)
     else:
       adapter = get_adapter(provider)
       file_obj, updated = await adapter.download_activity_file(session, activity_id)
+    await _after_provider_success(user_id, provider)
     save_provider_session(user_id, provider, updated, status="ready")
     headers = {"Content-Disposition": f'attachment; filename="{file_obj.filename}"'}
     return Response(content=file_obj.content, media_type=file_obj.mime_type, headers=headers)
   except Exception as err:
+    await _after_provider_error(user_id, provider, err)
     _raise_provider_error(err)
-

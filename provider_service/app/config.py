@@ -30,5 +30,11 @@ class Settings(BaseSettings):
   coros_headers_json: str | None = None
   coros_cn_headers_json: str | None = None
 
+  # Garmin anti-burst controls (seconds).
+  garmin_global_min_interval_seconds: float = 2.0
+  garmin_user_min_interval_seconds: float = 4.0
+  garmin_cooldown_base_seconds: float = 120.0
+  garmin_cooldown_max_seconds: float = 1800.0
+
 
 settings = Settings()
