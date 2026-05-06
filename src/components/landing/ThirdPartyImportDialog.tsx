@@ -129,6 +129,14 @@ export function ThirdPartyImportDialog({
     () => PROVIDERS.find((p) => p.id === selectedProvider) ?? null,
     [selectedProvider],
   )
+  const activityIds = useMemo(() => activities.map((a) => a.id), [activities])
+  const isAllSelected = useMemo(
+    () =>
+      uploadMode === 'multi' &&
+      activityIds.length > 0 &&
+      activityIds.every((id) => selectedIds.includes(id)),
+    [activityIds, selectedIds, uploadMode],
+  )
 
   useEffect(() => {
     if (!open) return
@@ -165,7 +173,7 @@ export function ThirdPartyImportDialog({
       const data = await listProviderActivities(provider, cursor)
       setActivities((prev) => (cursor ? [...prev, ...data.items] : data.items))
       setNextCursor(data.nextCursor)
-      setSelectedIds([])
+      if (!cursor) setSelectedIds([])
       setStep('activities')
       setStatusByProvider((s) => ({ ...s, [provider]: 'ready' }))
     } catch (err) {
@@ -267,6 +275,16 @@ export function ThirdPartyImportDialog({
       return
     }
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  }
+
+  function selectAllActivities() {
+    if (uploadMode !== 'multi') return
+    setSelectedIds(activityIds)
+  }
+
+  function clearAllActivities() {
+    if (uploadMode !== 'multi') return
+    setSelectedIds([])
   }
 
   async function importSelected() {
@@ -439,14 +457,26 @@ export function ThirdPartyImportDialog({
                     {uploadMode === 'single' ? 'Single mode: choose 1 activity' : 'Multi mode: choose multiple activities'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => loadActivities(providerMeta.id)}
-                  disabled={loading}
-                  className="text-xs px-3 py-1.5 rounded-md border border-white/15 text-on-surface-variant hover:text-on-surface"
-                >
-                  Refresh
-                </button>
+                <div className="flex items-center gap-2">
+                  {uploadMode === 'multi' && (
+                    <button
+                      type="button"
+                      onClick={isAllSelected ? clearAllActivities : selectAllActivities}
+                      disabled={loading || activityIds.length === 0}
+                      className="text-xs px-3 py-1.5 rounded-md border border-white/15 text-on-surface-variant hover:text-on-surface disabled:opacity-50"
+                    >
+                      {isAllSelected ? '全不选' : '全选'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => loadActivities(providerMeta.id)}
+                    disabled={loading}
+                    className="text-xs px-3 py-1.5 rounded-md border border-white/15 text-on-surface-variant hover:text-on-surface"
+                  >
+                    Refresh
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2 max-h-[340px] overflow-y-auto">

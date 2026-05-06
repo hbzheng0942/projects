@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import hashlib
 from datetime import datetime, timezone
 from typing import Any
@@ -26,6 +27,28 @@ def _to_iso(value: Any) -> str:
     except ValueError:
       continue
   return s
+
+
+def _to_float(value: Any, default: float = 0.0) -> float:
+  try:
+    if value is None:
+      return default
+    if isinstance(value, bool):
+      return default
+    return float(value)
+  except (TypeError, ValueError):
+    return default
+
+
+def _to_int(value: Any, default: int = 0) -> int:
+  try:
+    if value is None:
+      return default
+    if isinstance(value, bool):
+      return default
+    return int(float(value))
+  except (TypeError, ValueError):
+    return default
 
 
 class CorosProvider:
@@ -89,15 +112,35 @@ class CorosProvider:
       raise ProviderError("COROS activities request failed.", "provider_error")
 
     body = res.json()
-    rows = body.get("data", {}).get("list") or body.get("data", {}).get("items") or body.get("data") or []
+    data = body.get("data") if isinstance(body, dict) else body
+    if isinstance(data, str):
+      try:
+        data = json.loads(data)
+      except ValueError:
+        data = []
+
+    if isinstance(data, dict):
+      rows_raw = data.get("list") or data.get("items") or data.get("rows") or data.get("records") or []
+    elif isinstance(data, list):
+      rows_raw = data
+    else:
+      rows_raw = []
+
+    if isinstance(rows_raw, str):
+      try:
+        rows_raw = json.loads(rows_raw)
+      except ValueError:
+        rows_raw = []
+
+    rows: list[dict[str, Any]] = [row for row in rows_raw if isinstance(row, dict)]
     items: list[dict] = []
     meta: dict[str, dict] = {}
     for row in rows:
       label_id = str(row.get("labelId") or row.get("id") or "")
       if not label_id:
         continue
-      sport_type = int(row.get("sportType") or row.get("type") or 200)
-      distance_m = float(row.get("distance") or 0)
+      sport_type = _to_int(row.get("sportType") or row.get("type"), 200)
+      distance_m = _to_float(row.get("distance"), 0)
       if distance_m <= 0:
         continue
       items.append(
@@ -106,7 +149,7 @@ class CorosProvider:
           "title": str(row.get("name") or row.get("title") or f"COROS {label_id}"),
           "startTime": _to_iso(row.get("date") or row.get("startTime")),
           "distanceM": distance_m,
-          "durationS": float(row.get("totalTime") or row.get("workoutTime") or 0),
+          "durationS": _to_float(row.get("totalTime") or row.get("workoutTime"), 0),
           "type": str(sport_type),
         }
       )
