@@ -13,6 +13,8 @@ def _region_for_provider(provider: str) -> str | None:
     return "cn"
   if provider == "garmin_global":
     return "global"
+  if provider == "coros":
+    return "cn"
   return None
 
 
