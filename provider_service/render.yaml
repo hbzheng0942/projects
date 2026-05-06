@@ -7,3 +7,16 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+      - key: PROVIDER_ACCOUNTS_ENCRYPTION_KEY
+        generateValue: true
+      - key: IGPSPORT_LOGIN_URL
+        value: https://prod.zh.igpsport.com/service/auth/account/login
+      - key: IGPSPORT_ACTIVITIES_URL
+        value: https://prod.zh.igpsport.com/service/web-gateway/web-analyze/activity/queryMyActivity
+      - key: COROS_CN_LOGIN_URL
+        value: https://teamcnapi.coros.com/account/login
+      - key: COROS_CN_ACTIVITIES_URL
+        value: https://teamcnapi.coros.com/activity/query
