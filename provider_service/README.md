@@ -2,6 +2,14 @@
 
 Python aggregation service for third-party imports.
 
+## Deploy to Render
+
+Use `provider_service/render.yaml` via Render Blueprint, or create a Web Service manually:
+
+- Root Directory: `provider_service`
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+
 ## Run
 
 ```bash
