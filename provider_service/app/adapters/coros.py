@@ -178,6 +178,17 @@ class CorosProvider:
       raise ProviderError("COROS activities request failed.", "provider_error")
 
     body = res.json()
+    if isinstance(body, dict):
+      d = body.get("data")
+      count = d.get("count") if isinstance(d, dict) else None
+      data_list = d.get("dataList") if isinstance(d, dict) else None
+      data_list_len = len(data_list) if isinstance(data_list, list) else None
+      print(
+        f"COROS DEBUG result={body.get('result')} message={body.get('message')} "
+        f"apiCode={body.get('apiCode')} count={count} dataList_len={data_list_len}"
+      )
+    else:
+      print(f"COROS DEBUG body_type={type(body).__name__}")
     rows = _extract_rows(body)
     items: list[dict] = []
     meta: dict[str, dict] = {}
