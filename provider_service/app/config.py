@@ -40,6 +40,9 @@ class Settings(BaseSettings):
   garmin_user_min_interval_seconds: float = 4.0
   garmin_cooldown_base_seconds: float = 120.0
   garmin_cooldown_max_seconds: float = 1800.0
+  # L1 cache TTL for rate-limiter state fetched from Supabase.
+  # Keep short so a cooldown set on one instance propagates quickly to others.
+  garmin_cache_ttl_seconds: float = 5.0
 
 
 settings = Settings()

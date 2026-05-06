@@ -8,11 +8,18 @@ from .adapters.common import ProviderError
 from .adapters.registry import get_adapter
 from .adapters.strava import StravaError, download_activity_file, exchange_code, list_activities, refresh_token
 from .auth import require_user_id
-from .garmin_rate_limiter import acquire_slot, is_garmin_provider, note_rate_limited, note_success
+from .garmin_rate_limiter import acquire_slot, is_garmin_provider, note_rate_limited, note_success, warm_cache
 from .provider_accounts import load_provider_session, save_provider_session
 from .schemas import ActivitiesResponse, PasswordLoginRequest, ProviderActivitySummary, StravaExchangeRequest
 
 app = FastAPI(title="TrailSnap Provider Aggregator", version="0.1.0")
+
+
+@app.on_event("startup")
+async def _startup():
+    # Pre-warm L1 rate-limiter cache from Supabase so a fresh Render instance
+    # immediately honours any active cooldown set by a previous deployment.
+    await warm_cache()
 
 app.add_middleware(
   CORSMiddleware,

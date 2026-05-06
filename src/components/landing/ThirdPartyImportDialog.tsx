@@ -35,6 +35,14 @@ const STATUS_LABELS: Record<ProviderStatus, string> = {
 const IMPORT_NOTICE =
   '点击登录，即表示您同意授权本应用访问您的运动数据。本功能未获得平台官方授权，采用模拟登录方式，存在账号风控、封禁、接口失效风险。账号信息会存储在当前浏览器本地。若有疑虑，请勿使用此功能。'
 
+const PROVIDER_ICON_SRC: Record<ProviderId, string> = {
+  strava: '/provider-icons/strava.jpg',
+  garmin_cn: '/provider-icons/garmin-connect.jpg',
+  garmin_global: '/provider-icons/garmin-connect.jpg',
+  igpsport: '/provider-icons/igpsport.jpg',
+  coros: '/provider-icons/coros.jpg',
+}
+
 interface ThirdPartyImportDialogProps {
   open: boolean
   onClose: () => void
@@ -58,10 +66,15 @@ function randomState() {
 }
 
 function ProviderLogo({ providerId }: { providerId: ProviderId }) {
-  const common = 'w-7 h-7 rounded-md shrink-0'
+  const common = 'w-7 h-7 rounded-md shrink-0 object-cover'
+  const src = PROVIDER_ICON_SRC[providerId]
+  if (src) {
+    return <img className={common} src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+  }
+  const fallbackCommon = 'w-7 h-7 rounded-md shrink-0'
   if (providerId === 'strava') {
     return (
-      <svg className={common} viewBox="0 0 28 28" aria-hidden="true">
+      <svg className={fallbackCommon} viewBox="0 0 28 28" aria-hidden="true">
         <rect width="28" height="28" rx="6" fill="#FC4C02" />
         <polygon points="12,6 16,14 8,14" fill="#FFFFFF" />
         <polygon points="17,11 21,19 13,19" fill="#FFFFFF" />
@@ -70,7 +83,7 @@ function ProviderLogo({ providerId }: { providerId: ProviderId }) {
   }
   if (providerId === 'igpsport') {
     return (
-      <svg className={common} viewBox="0 0 28 28" aria-hidden="true">
+      <svg className={fallbackCommon} viewBox="0 0 28 28" aria-hidden="true">
         <rect width="28" height="28" rx="6" fill="#E8452E" />
         <circle cx="14" cy="14" r="7.2" fill="#FFFFFF" />
         <circle cx="14" cy="14" r="3.2" fill="#E8452E" />
@@ -79,7 +92,7 @@ function ProviderLogo({ providerId }: { providerId: ProviderId }) {
   }
   if (providerId === 'coros') {
     return (
-      <svg className={common} viewBox="0 0 28 28" aria-hidden="true">
+      <svg className={fallbackCommon} viewBox="0 0 28 28" aria-hidden="true">
         <rect width="28" height="28" rx="6" fill="#0F111A" />
         <path
           d="M14 7l4.9 2.8v5.4L14 18l-4.9-2.8V9.8L14 7zm0 2.4L11.2 11v3l2.8 1.6 2.8-1.6v-3L14 9.4z"
@@ -90,7 +103,7 @@ function ProviderLogo({ providerId }: { providerId: ProviderId }) {
   }
   if (providerId === 'garmin_cn' || providerId === 'garmin_global') {
     return (
-      <svg className={common} viewBox="0 0 28 28" aria-hidden="true">
+      <svg className={fallbackCommon} viewBox="0 0 28 28" aria-hidden="true">
         <defs>
           <clipPath id={`garmin-clip-${providerId}`}>
             <rect x="0" y="0" width="28" height="28" rx="6" />
@@ -129,7 +142,7 @@ function ProviderLogo({ providerId }: { providerId: ProviderId }) {
     )
   }
   return (
-    <svg className={common} viewBox="0 0 28 28" aria-hidden="true">
+    <svg className={fallbackCommon} viewBox="0 0 28 28" aria-hidden="true">
       <rect width="28" height="28" rx="6" fill="#0F111A" />
       <path d="M7 18.5V9.5h10.2l2.3 3.2V18.5h-2.6V14H9.6v4.5H7zm2.6-7h6.2l-1-1.4H9.6v1.4z" fill="#00AEEF" />
       <polygon points="21.8,8.1 24.6,8.1 21.8,10.9" fill="#00AEEF" />
