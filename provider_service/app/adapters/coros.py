@@ -196,12 +196,14 @@ class CorosProvider:
     if res.status_code in (401, 403):
       raise ProviderError("COROS auth expired.", "auth_required")
     if res.status_code >= 400:
+      print(f"COROS activities HTTP {res.status_code} body={res.text[:800]}")
       raise ProviderError("COROS activities request failed.", "provider_error")
 
     body = res.json()
     if isinstance(body, dict):
       result = str(body.get("result") or "")
       if result and result != "0000":
+        print(f"COROS activities business error result={result} message={body.get('message')} body={str(body)[:800]}")
         if result == "1019" and session.get("username") and session.get("password"):
           refreshed = await self.login(str(session["username"]), str(session["password"]))
           session.update(refreshed)
@@ -211,6 +213,7 @@ class CorosProvider:
             except httpx.HTTPError:
               raise ProviderError("COROS activities request failed.", "network_error", retryable=True)
           if retry_res.status_code >= 400:
+            print(f"COROS activities retry HTTP {retry_res.status_code} body={retry_res.text[:800]}")
             raise ProviderError("COROS activities request failed.", "provider_error")
           body = retry_res.json()
           result = str(body.get("result") or "") if isinstance(body, dict) else ""
