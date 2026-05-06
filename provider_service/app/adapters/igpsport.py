@@ -132,12 +132,13 @@ class IGPSportProvider:
     body = res.json()
     if body.get("code") not in (0, "0", None):
       raise ProviderError(body.get("msg") or body.get("message") or "iGPSPORT file request failed.", "provider_error")
-    file_url = (
-      body.get("data", {}).get("url")
-      or body.get("data", {}).get("downloadUrl")
-      or body.get("data", {}).get("fileUrl")
-      or body.get("data")
-    )
+    raw_data = body.get("data")
+    if isinstance(raw_data, str):
+        file_url = raw_data
+    elif isinstance(raw_data, dict):
+        file_url = raw_data.get("url") or raw_data.get("downloadUrl") or raw_data.get("fileUrl")
+    else:
+        file_url = None
     if not isinstance(file_url, str) or not file_url:
       raise ProviderError("iGPSPORT file URL missing.", "provider_error")
 
