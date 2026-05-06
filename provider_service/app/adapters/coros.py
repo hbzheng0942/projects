@@ -51,6 +51,65 @@ def _to_int(value: Any, default: int = 0) -> int:
     return default
 
 
+def _maybe_json(value: Any) -> Any:
+  if isinstance(value, str):
+    try:
+      return json.loads(value)
+    except ValueError:
+      return value
+  return value
+
+
+def _extract_rows(body: Any) -> list[dict[str, Any]]:
+  payload = _maybe_json(body)
+  if isinstance(payload, dict):
+    payload = _maybe_json(payload.get("data", payload))
+
+  candidates: list[Any] = []
+  if isinstance(payload, list):
+    candidates = [payload]
+  elif isinstance(payload, dict):
+    candidates = [
+      payload.get("dataList"),
+      payload.get("list"),
+      payload.get("items"),
+      payload.get("rows"),
+      payload.get("records"),
+      payload.get("data"),
+    ]
+
+  for c in candidates:
+    c = _maybe_json(c)
+    if isinstance(c, list):
+      return [row for row in c if isinstance(row, dict)]
+  return []
+
+
+def _parse_distance_m(row: dict[str, Any]) -> float:
+  # COROS APIs vary: some use meters, others use km-like fields.
+  meter_keys = [
+    "distance",
+    "distanceM",
+    "distanceMeter",
+    "distanceInMeter",
+    "totalDistance",
+  ]
+  km_keys = [
+    "distanceKm",
+    "distanceInKm",
+    "totalDistanceKm",
+  ]
+  for k in meter_keys:
+    v = _to_float(row.get(k), 0)
+    if v > 0:
+      return v
+  for k in km_keys:
+    v = _to_float(row.get(k), 0)
+    if v > 0:
+      return v * 1000
+  return 0.0
+
+
 class CorosProvider:
   def __init__(self):
     self.login_url = settings.coros_login_url or settings.coros_cn_login_url
@@ -119,25 +178,7 @@ class CorosProvider:
       raise ProviderError("COROS activities request failed.", "provider_error")
 
     body = res.json()
-    data = body.get("data") if isinstance(body, dict) else body
-    if isinstance(data, str):
-      try:
-        data = json.loads(data)
-      except ValueError:
-        data = []
-
-    if isinstance(data, dict):
-      rows_raw = data.get("dataList") or data.get("list") or data.get("items") or data.get("rows") or data.get("records") or []
-    else:
-      rows_raw = []
-
-    if isinstance(rows_raw, str):
-      try:
-        rows_raw = json.loads(rows_raw)
-      except ValueError:
-        rows_raw = []
-
-    rows: list[dict[str, Any]] = [row for row in rows_raw if isinstance(row, dict)]
+    rows = _extract_rows(body)
     items: list[dict] = []
     meta: dict[str, dict] = {}
     for row in rows:
@@ -145,7 +186,7 @@ class CorosProvider:
       if not label_id:
         continue
       sport_type = _to_int(row.get("sportType") or row.get("type"), 200)
-      distance_m = _to_float(row.get("distance"), 0)
+      distance_m = _parse_distance_m(row)
       if distance_m <= 0:
         continue
       items.append(
@@ -159,6 +200,18 @@ class CorosProvider:
         }
       )
       meta[label_id] = {"sportType": sport_type}
+
+    if rows and not items:
+      sample = rows[0] if rows else {}
+      print(
+        f"COROS activities parsed rows={len(rows)} but filtered to 0 items; sample_keys={list(sample.keys())[:30]}",
+      )
+    if not rows:
+      payload = body.get("data") if isinstance(body, dict) else body
+      payload = _maybe_json(payload)
+      payload_type = type(payload).__name__
+      payload_keys = list(payload.keys())[:30] if isinstance(payload, dict) else []
+      print(f"COROS activities rows empty; payload_type={payload_type} payload_keys={payload_keys}")
 
     session["activity_meta"] = {**(session.get("activity_meta") or {}), **meta}
     has_more = len(rows) >= 20

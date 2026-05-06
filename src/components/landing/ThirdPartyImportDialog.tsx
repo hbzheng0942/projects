@@ -373,7 +373,9 @@ export function ThirdPartyImportDialog({
   return (
     <div
       className="fixed inset-0 z-[90] bg-black/70 backdrop-blur-sm flex items-center justify-center px-4"
-      onClick={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
     >
       <div
         className="w-full max-w-[560px] rounded-2xl border border-white/10 bg-surface-container-low shadow-2xl"
