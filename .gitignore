@@ -4,3 +4,4 @@ node_modules
 .env.local
 dist/
 .DS_Store
+supabase/migrations/004_provider_accounts.sql
