@@ -154,6 +154,7 @@ class CorosProvider:
       or data.get("accessTokenValue")
     )
     user_id = data.get("userId")
+    region_id = data.get("regionId")
     print(
       "COROS LOGIN keys:",
       list(data.keys())[:40],
@@ -162,13 +163,23 @@ class CorosProvider:
     )
     if not access_token:
       raise ProviderError("COROS login response missing access token.", "auth_failed")
-    return {"access_token": access_token, "user_id": user_id}
+    return {
+      "access_token": access_token,
+      "user_id": user_id,
+      "region_id": region_id,
+      "username": username,
+      "password": password,
+    }
 
   def _auth_headers(self, session: dict) -> dict[str, str]:
     token = session.get("access_token") or ""
+    region_id = str(session.get("region_id") or "2")
     return {
       **self.headers,
       "accesstoken": token,
+      "accessToken": token,
+      "Authorization": f"Bearer {token}",
+      "Cookie": f"CPL-coros-token={token}; CPL-coros-region={region_id}",
     }
 
   async def list_activities(self, session: dict, cursor: str | None) -> tuple[list[dict], str | None, dict]:
@@ -191,6 +202,31 @@ class CorosProvider:
     if isinstance(body, dict):
       result = str(body.get("result") or "")
       if result and result != "0000":
+        if result == "1019" and session.get("username") and session.get("password"):
+          refreshed = await self.login(str(session["username"]), str(session["password"]))
+          session.update(refreshed)
+          async with httpx.AsyncClient(timeout=20) as client:
+            try:
+              retry_res = await client.get(url, params=params, headers=self._auth_headers(session))
+            except httpx.HTTPError:
+              raise ProviderError("COROS activities request failed.", "network_error", retryable=True)
+          if retry_res.status_code >= 400:
+            raise ProviderError("COROS activities request failed.", "provider_error")
+          body = retry_res.json()
+          result = str(body.get("result") or "") if isinstance(body, dict) else ""
+          if result == "0000":
+            d = body.get("data") if isinstance(body, dict) else None
+            count = d.get("count") if isinstance(d, dict) else None
+            data_list = d.get("dataList") if isinstance(d, dict) else None
+            data_list_len = len(data_list) if isinstance(data_list, list) else None
+            print(
+              f"COROS DEBUG retry_ok result={result} count={count} dataList_len={data_list_len}",
+            )
+          else:
+            msg = body.get("message") if isinstance(body, dict) else "COROS API error"
+            code = "auth_required" if result in ("1019", "1004", "401") else "provider_error"
+            raise ProviderError(f"COROS error {result}: {msg}", code)
+
         msg = body.get("message") or "COROS API error"
         code = "auth_required" if result in ("1019", "1004", "401") else "provider_error"
         raise ProviderError(f"COROS error {result}: {msg}", code)
