@@ -18,6 +18,7 @@ const TYPE_ICON: Record<string, string> = {
 export function ActivitySetSidebar() {
   const activitySet = useStore((s) => s.activitySet)
   const toggleActivity = useStore((s) => s.toggleActivity)
+  const removeActivity = useStore((s) => s.removeActivity)
   const setActiveIds = useStore((s) => s.setActiveIds)
   const { handleFiles } = useFileUpload()
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -136,6 +137,18 @@ export function ActivitySetSidebar() {
                       : ''}
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  removeActivity(rec.id)
+                }}
+                className="shrink-0 text-on-surface-variant/70 hover:text-error transition-colors"
+                title="Remove activity"
+                aria-label={`Remove ${rec.fileName}`}
+              >
+                <span className="material-symbols-outlined text-[14px] leading-none">close</span>
+              </button>
             </li>
           )
         })}

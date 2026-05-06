@@ -14,6 +14,8 @@ export function TypographyPanel() {
   const setFontVisible = useStore((s) => s.setFontVisible)
   const fontSizeScale = useStore((s) => s.fontSizeScale)
   const setFontSizeScale = useStore((s) => s.setFontSizeScale)
+  const showActivityMeta = useStore((s) => s.showActivityMeta)
+  const setShowActivityMeta = useStore((s) => s.setShowActivityMeta)
   const trailColor = useStore((s) => s.trailStyle.color)
   const trailColorMode = useStore((s) => s.trailColorMode)
   const uploadMode = useStore((s) => s.uploadMode)
@@ -135,6 +137,25 @@ export function TypographyPanel() {
           </div>
         )}
         </div>
+
+        {uploadMode === 'multi' && (
+          <div className="flex items-center justify-between gap-2 pt-0.0">
+            <span className="text-[11px] font-headline text-on-surface">Sub Title</span>
+            <button
+              onClick={() => setShowActivityMeta(!showActivityMeta)}
+              className={`flex items-center gap-1 text-[9px] font-headline font-bold px-1.5 py-0.5 rounded border transition-all ${
+                showActivityMeta
+                  ? 'bg-primary/10 border-primary/30 text-primary'
+                  : 'bg-surface-container-highest border-white/10 text-on-surface-variant'
+              }`}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: 12 }}>
+                {showActivityMeta ? 'visibility' : 'visibility_off'}
+              </span>
+              {showActivityMeta ? 'Visible' : 'Hidden'}
+            </button>
+          </div>
+        )}
     </section>
   )
 }

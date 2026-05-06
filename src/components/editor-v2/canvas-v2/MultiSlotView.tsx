@@ -8,7 +8,6 @@ interface MultiSlotViewProps {
   assignment: MultiWidgetType | null
   isSelected: boolean
   onSelect: (e: React.MouseEvent) => void
-  onAssignRequest?: () => void
   embedded?: boolean
 }
 
@@ -22,7 +21,6 @@ export function MultiSlotView({
   assignment,
   isSelected,
   onSelect,
-  onAssignRequest,
   embedded = false,
 }: MultiSlotViewProps) {
   const activitySet = useStore((s) => s.activitySet)
@@ -68,27 +66,7 @@ export function MultiSlotView({
     ? { position: 'relative', width: '100%', height: '100%', ...sharedStyle }
     : { position: 'absolute', left: px.x, top: px.y, width: px.w, height: px.h, ...sharedStyle }
 
-  if (!assignment) {
-    return (
-      <div
-        style={{
-          ...style,
-          color: preset.typography.onSurfaceColor,
-          opacity: 0.5,
-          border: `1px dashed ${preset.typography.onSurfaceColor}`,
-          borderRadius: 8,
-          fontSize: Math.max(12, fontPx * 0.35),
-          fontFamily: preset.typography.bodyFamily,
-        }}
-        onClick={(e) => {
-          onSelect(e)
-          onAssignRequest?.()
-        }}
-      >
-        + Add metric
-      </div>
-    )
-  }
+  if (!assignment) return null
 
   const rendered = getMultiWidgetValue(assignment, activitySet.aggregates)
   if (!rendered) return null

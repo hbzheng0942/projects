@@ -7,7 +7,7 @@ interface Props {
 }
 
 export function SignInModal({ open, onClose }: Props) {
-  const { signInWithMagicLink, signInWithGoogle } = useAuth()
+  const { signInWithMagicLink, signInWithGoogle, signInWithApple } = useAuth()
   const [email, setEmail] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
@@ -38,6 +38,20 @@ export function SignInModal({ open, onClose }: Props) {
     } catch (err) {
       setSubmitting(false)
       setMessage({ kind: 'err', text: err instanceof Error ? err.message : 'Google sign-in failed.' })
+      return
+    }
+  }
+
+  async function handleApple() {
+    setSubmitting(true)
+    setMessage(null)
+    try {
+      await signInWithApple()
+      setSubmitting(false)
+      return
+    } catch (err) {
+      setSubmitting(false)
+      setMessage({ kind: 'err', text: err instanceof Error ? err.message : 'Apple sign-in failed.' })
       return
     }
   }
@@ -73,6 +87,15 @@ export function SignInModal({ open, onClose }: Props) {
         >
           <span className="material-symbols-outlined text-[18px]">login</span>
           Continue with Google
+        </button>
+
+        <button
+          onClick={handleApple}
+          disabled={submitting}
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-black text-white font-headline text-sm font-bold border border-white/20 hover:brightness-110 transition-all disabled:opacity-50"
+        >
+          <span className="material-symbols-outlined text-[18px]">phone_iphone</span>
+          Continue with Apple
         </button>
 
         <div className="flex items-center gap-2 my-4">

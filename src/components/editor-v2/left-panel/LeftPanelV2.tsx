@@ -29,11 +29,19 @@ export function LeftPanelV2() {
   const presetModified = useMemo(() => {
     const preset = STYLE_PRESETS[stylePresetId]
     if (!preset) return false
-    const bgChanged =
-      background.type !== preset.background.type ||
-      background.solidColor !== preset.background.solidColor ||
-      background.gradientColors[0] !== preset.background.gradientColors[0] ||
-      background.gradientColors[1] !== preset.background.gradientColors[1]
+    const bgChanged = editorMode === 'photo'
+      ? (
+          background.adjustments.brightness !== preset.background.adjustments.brightness ||
+          background.adjustments.contrast !== preset.background.adjustments.contrast ||
+          background.adjustments.blur !== preset.background.adjustments.blur ||
+          (background.vignette ?? 0) !== (preset.background.vignette ?? 0)
+        )
+      : (
+          background.type !== preset.background.type ||
+          background.solidColor !== preset.background.solidColor ||
+          background.gradientColors[0] !== preset.background.gradientColors[0] ||
+          background.gradientColors[1] !== preset.background.gradientColors[1]
+        )
     return (
       mapStyle !== preset.mapStyle ||
       trailStyle.color !== preset.trail.color ||
@@ -43,7 +51,7 @@ export function LeftPanelV2() {
       (preset.layoutHint ? templateId !== preset.layoutHint : false) ||
       bgChanged
     )
-  }, [background, fontColor, mapStyle, stylePresetId, trailStyle, templateId])
+  }, [background, editorMode, fontColor, mapStyle, stylePresetId, trailStyle, templateId])
 
   const presetIds = STYLE_PRESET_ORDER.filter((id) => {
     const p = STYLE_PRESETS[id as StylePresetId]

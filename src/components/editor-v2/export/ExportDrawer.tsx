@@ -99,13 +99,13 @@ export function ExportDrawer() {
             <label className="text-[10px] font-headline font-bold uppercase tracking-widest text-on-surface-variant">
               Format
             </label>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {(['png', 'jpg', 'webp'] as Format[]).map((f) => {
                 const button = (
                   <button
                     key={f}
                     onClick={() => setFormat(f)}
-                    className={`w-full flex-1 py-2.5 rounded-md text-xs font-headline font-bold uppercase transition-all ${
+                    className={`w-full py-2.5 rounded-md text-xs font-headline font-bold uppercase transition-all ${
                       format === f
                         ? 'border border-primary/50 bg-primary/10 text-primary'
                         : 'border border-white/5 bg-surface-container text-on-surface-variant hover:border-white/20'

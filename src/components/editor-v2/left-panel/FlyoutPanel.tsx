@@ -3,6 +3,7 @@ import { useStore } from '../../../store'
 import { STYLE_PRESETS, STYLE_PRESET_ORDER } from '../../../templates/presets'
 import { TEMPLATES, TEMPLATE_ORDER } from '../../../templates/templates'
 import {
+  coerceMultiTemplateForEditorMode,
   MULTI_TEMPLATES,
   MULTI_TEMPLATE_ORDER,
   isMultiTemplateAvailableInMode,
@@ -154,7 +155,9 @@ export function FlyoutPanel() {
                 {presetIds.map((id) => {
                   const preset = STYLE_PRESETS[id]
                   const isSelected = stylePresetId === id
-                  const layoutHint = uploadMode === 'multi' ? preset.multiLayoutHint : preset.layoutHint
+                  const layoutHint = uploadMode === 'multi'
+                    ? (preset.multiLayoutHint ? coerceMultiTemplateForEditorMode(preset.multiLayoutHint, editorMode) : undefined)
+                    : preset.layoutHint
                   const card = (
                     <button
                       key={id}

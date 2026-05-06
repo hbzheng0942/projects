@@ -75,7 +75,16 @@ export function MultiTrailSvgWidget({
   const coreOpacity = colorMode === 'heatmap' ? 0.18 : 1
 
   const containerStyle: React.CSSProperties = embedded
-    ? { position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 12, pointerEvents: 'none' }
+    ? {
+        position: 'absolute',
+        left: px.x,
+        top: px.y,
+        width: px.w,
+        height: px.h,
+        overflow: 'hidden',
+        borderRadius: 12,
+        pointerEvents: 'none',
+      }
     : { position: 'absolute', left: px.x, top: px.y, width: px.w, height: px.h, overflow: 'hidden', borderRadius: 12 }
 
   return (

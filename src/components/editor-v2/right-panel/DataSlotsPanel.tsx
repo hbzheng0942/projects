@@ -9,6 +9,20 @@ import {
   type MultiWidgetType,
 } from '../../../lib/multiWidgetValue'
 import type { WidgetType } from '../../../types/canvas'
+import type { MultiLayoutTemplate } from '../../../types/activitySet'
+
+const DYNAMIC_VISIBLE_SLOT_IDS: Partial<Record<MultiLayoutTemplate, string[]>> = {
+  atlas_wall: ['hero', 'sec-1', 'sec-2'],
+  cinematic_band: ['hero', 'sec-1', 'sec-2', 'tert-1', 'tert-2', 'tert-3'],
+  contour_columns: ['hero', 'sec-1', 'sec-2', 'tert-1', 'tert-2', 'tert-3'],
+  signal_cards: ['hero', 'sec-1', 'sec-2', 'sec-3'],
+  elevation_story: ['hero', 'sec-1', 'sec-2'],
+  route_radar: ['hero', 'sec-1', 'sec-2', 'sec-3', 'tert-1'],
+  twin_panorama: ['hero', 'sec-1', 'sec-2'],
+  chrono_columns: ['hero', 'sec-1', 'sec-2'],
+  summit_board: ['hero', 'sec-1', 'sec-2'],
+  ledger_focus: ['hero', 'sec-1', 'sec-2', 'sec-3'],
+}
 
 interface DataSlotsPanelProps {
   multi?: boolean
@@ -27,7 +41,10 @@ export function DataSlotsPanel({ multi = false }: DataSlotsPanelProps = {}) {
 
   const slots = useMemo(() => {
     if (multi) {
-      return MULTI_TEMPLATES[multiTemplate].layouts[canvasPreset].slots.filter((s) => s.role !== 'map')
+      const allSlots = MULTI_TEMPLATES[multiTemplate].layouts[canvasPreset].slots.filter((s) => s.role !== 'map')
+      const visibleIds = DYNAMIC_VISIBLE_SLOT_IDS[multiTemplate]
+      if (!visibleIds) return allSlots
+      return allSlots.filter((s) => visibleIds.includes(s.id))
     }
     return TEMPLATES[templateId].layouts[canvasPreset].slots.filter((s) => s.role !== 'map')
   }, [canvasPreset, multi, multiTemplate, templateId])

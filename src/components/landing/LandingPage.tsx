@@ -7,9 +7,14 @@ import { SportTypeSelector } from './SportTypeSelector'
 import { EditorModeDialog } from './EditorModeDialog'
 import { ModeToggle } from './ModeToggle'
 import { useStore } from '../../store'
+import { ThirdPartyImportDialog } from './ThirdPartyImportDialog'
 
 export function LandingPage() {
   const [showModeDialog, setShowModeDialog] = useState(false)
+  const [showImportDialog, setShowImportDialog] = useState(() => {
+    const params = new URLSearchParams(window.location.search)
+    return params.has('code') && params.has('state')
+  })
   const [isMultiFlow, setIsMultiFlow] = useState(false)
   const setActivity = useStore((s) => s.setActivity)
   const clearActivitySet = useStore((s) => s.clearActivitySet)
@@ -67,6 +72,7 @@ export function LandingPage() {
           <UploadZone
             onSuccess={handleSingleSuccess}
             onMultiSuccess={handleMultiSuccess}
+            onOpenThirdParty={() => setShowImportDialog(true)}
           />
         </div>
 
@@ -82,6 +88,18 @@ export function LandingPage() {
         open={showModeDialog}
         onClose={handleCancel}
         onChosen={handleModeChosen}
+      />
+      <ThirdPartyImportDialog
+        open={showImportDialog}
+        onClose={() => setShowImportDialog(false)}
+        onSingleSuccess={() => {
+          setShowImportDialog(false)
+          handleSingleSuccess()
+        }}
+        onMultiSuccess={() => {
+          setShowImportDialog(false)
+          handleMultiSuccess()
+        }}
       />
     </div>
   )

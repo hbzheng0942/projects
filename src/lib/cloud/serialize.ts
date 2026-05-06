@@ -57,6 +57,7 @@ export interface SerializedMultiDesign {
   mapOpacity: number
   trailColorMode: TrailColorMode
   editorMode: EditorMode
+  showActivityMeta?: boolean
 }
 
 export function serializeMultiDesign(s: TrailSnapStore): SerializedMultiDesign {
@@ -72,6 +73,7 @@ export function serializeMultiDesign(s: TrailSnapStore): SerializedMultiDesign {
     mapOpacity: s.mapOpacity,
     trailColorMode: s.trailColorMode,
     editorMode: s.editorMode,
+    showActivityMeta: s.showActivityMeta,
   }
 }
 

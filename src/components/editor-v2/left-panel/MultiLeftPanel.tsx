@@ -8,6 +8,7 @@ import type { StylePresetId } from '../../../templates/types'
 import {
   MULTI_TEMPLATES,
   MULTI_TEMPLATE_ORDER,
+  coerceMultiTemplateForEditorMode,
   isMultiTemplateAvailableInMode,
 } from '../../../templates/multiTemplates'
 import { ProGate } from '../../auth/ProGate'
@@ -42,22 +43,33 @@ export function MultiLeftPanel() {
   const presetModified = useMemo(() => {
     const preset = STYLE_PRESETS[stylePresetId]
     if (!preset) return false
-    const bgChanged =
-      background.type !== preset.background.type ||
-      background.solidColor !== preset.background.solidColor ||
-      background.gradientColors[0] !== preset.background.gradientColors[0] ||
-      background.gradientColors[1] !== preset.background.gradientColors[1]
+    const bgChanged = editorMode === 'photo'
+      ? (
+          background.adjustments.brightness !== preset.background.adjustments.brightness ||
+          background.adjustments.contrast !== preset.background.adjustments.contrast ||
+          background.adjustments.blur !== preset.background.adjustments.blur ||
+          (background.vignette ?? 0) !== (preset.background.vignette ?? 0)
+        )
+      : (
+          background.type !== preset.background.type ||
+          background.solidColor !== preset.background.solidColor ||
+          background.gradientColors[0] !== preset.background.gradientColors[0] ||
+          background.gradientColors[1] !== preset.background.gradientColors[1]
+        )
+    const presetLayout = preset.multiLayoutHint
+      ? coerceMultiTemplateForEditorMode(preset.multiLayoutHint, editorMode)
+      : layoutTemplate
     return (
       mapStyle !== preset.mapStyle ||
       trailStyle.color !== preset.trail.color ||
       trailStyle.thickness !== preset.trail.thickness ||
       trailStyle.glowIntensity !== preset.trail.glowIntensity ||
       (fontColor ?? null) !== (preset.fontColor ?? null) ||
-      (preset.multiLayoutHint ? layoutTemplate !== preset.multiLayoutHint : false) ||
+      layoutTemplate !== presetLayout ||
       (preset.multiTrailColorMode ? trailColorMode !== preset.multiTrailColorMode : false) ||
       bgChanged
     )
-  }, [background, fontColor, mapStyle, stylePresetId, trailStyle, layoutTemplate, trailColorMode])
+  }, [background, editorMode, fontColor, layoutTemplate, mapStyle, stylePresetId, trailColorMode, trailStyle])
 
   const presetIds = STYLE_PRESET_ORDER.filter((id) => {
     const p = STYLE_PRESETS[id as StylePresetId]

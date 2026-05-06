@@ -9,7 +9,6 @@ interface SlotViewProps {
   assignment: WidgetType | null
   isSelected: boolean
   onSelect: (e: React.MouseEvent) => void
-  onAssignRequest?: () => void
   /** When true (inside Rnd), fill parent instead of using absolute pixel coords. */
   embedded?: boolean
 }
@@ -20,15 +19,13 @@ interface SlotViewProps {
  * secondary / tertiary) with unit rendered at 18% of the value font size so
  * the KM/BPM/KCAL chips scale with the main number.
  *
- * Empty state ("+ Add metric") is a dashed placeholder; clicking it forwards
- * to `onAssignRequest` which the parent canvas turns into a picker popover.
+ * Empty assignment (`null`) is hidden.
  */
 export function SlotView({
   resolved,
   assignment,
   isSelected,
   onSelect,
-  onAssignRequest,
   embedded = false,
 }: SlotViewProps) {
   const activity = useStore((s) => s.activity)
@@ -75,27 +72,7 @@ export function SlotView({
     ? { position: 'relative', width: '100%', height: '100%', ...sharedStyle }
     : { position: 'absolute', left: px.x, top: px.y, width: px.w, height: px.h, ...sharedStyle }
 
-  if (!assignment) {
-    return (
-      <div
-        style={{
-          ...style,
-          color: preset.typography.onSurfaceColor,
-          opacity: 0.5,
-          border: `1px dashed ${preset.typography.onSurfaceColor}`,
-          borderRadius: 8,
-          fontSize: Math.max(12, fontPx * 0.35),
-          fontFamily: preset.typography.bodyFamily,
-        }}
-        onClick={(e) => {
-          onSelect(e)
-          onAssignRequest?.()
-        }}
-      >
-        + Add metric
-      </div>
-    )
-  }
+  if (!assignment) return null
 
   const { value, unit, defaultLabel } = getWidgetValue(assignment, activity.summary)
   const labelPx = Math.max(10, fontPx * 0.22)

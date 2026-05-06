@@ -54,6 +54,7 @@ export function DynamicMultiTemplateCanvas() {
   const canvasZoom = useStore((s) => s.canvasZoom)
   const slotOverrides = useStore((s) => s.slotOverrides)
   const setSlotOverride = useStore((s) => s.setSlotOverride)
+  const showActivityMeta = useStore((s) => s.showActivityMeta)
 
   const maxActivities = MULTI_TEMPLATES[layoutTemplate].maxActivities
   const baseLayout = useMemo(() => resolveMultiLayout(layoutTemplate, canvasSize), [layoutTemplate, canvasSize])
@@ -157,6 +158,7 @@ export function DynamicMultiTemplateCanvas() {
           finalW,
           finalH,
           slotId,
+          showActivityMeta,
         })
 
         if (advancedMode) {
@@ -672,6 +674,7 @@ function renderCellBody({
   finalW,
   finalH,
   slotId,
+  showActivityMeta,
 }: {
   mode: DynamicBlueprint['mode']
   editorMode: 'map' | 'photo'
@@ -681,15 +684,19 @@ function renderCellBody({
   finalW: number
   finalH: number
   slotId: string
+  showActivityMeta: boolean
 }) {
-  const mapBodyH = Math.max(40, finalH - Math.max(18, Math.round(finalH * 0.18)))
-  const labelBand = finalH - mapBodyH
   const isSilhouette = mode === 'trail-silhouettes'
   const isLedger = mode === 'ledger'
+  const isPhoto = editorMode === 'photo'
+  const showMeta = showActivityMeta && !isSilhouette
+  const mapBodyH = showMeta ? Math.max(40, finalH - Math.max(18, Math.round(finalH * 0.18))) : finalH
+  const labelBand = finalH - mapBodyH
   const isPanorama = mode === 'panorama'
-  const cardBg = isSilhouette ? 'transparent' : preset.typography.onSurfaceColor + '12'
-  const labelBg = isSilhouette ? 'transparent' : 'rgba(0,0,0,0.36)'
-  const radius = isSilhouette ? 0 : isPanorama ? 16 : 12
+  const transparentCard = isSilhouette || isPhoto
+  const cardBg = transparentCard ? 'transparent' : preset.typography.onSurfaceColor + '12'
+  const labelBg = transparentCard ? 'transparent' : 'rgba(0,0,0,0.36)'
+  const radius = transparentCard ? 0 : isPanorama ? 16 : 12
 
   return (
     <div
@@ -698,37 +705,36 @@ function renderCellBody({
     >
       {isLedger ? (
         <>
-          <div
-            className="absolute top-0 left-0 bottom-0"
-            style={{ width: Math.round(finalW * 0.36) }}
-          >
+          <div className="absolute inset-0">
             {editorMode === 'map' ? (
               <MultiMapWidget
                 slotId={slotId}
-                px={{ x: 0, y: 0, w: Math.round(finalW * 0.36), h: finalH }}
+                px={{ x: 0, y: 0, w: showMeta ? Math.round(finalW * 0.36) : finalW, h: finalH }}
                 activities={[cell.rec]}
                 activeIds={[cell.rec.id]}
               />
             ) : (
               <MultiTrailSvgWidget
-                px={{ x: 0, y: 0, w: Math.round(finalW * 0.36), h: finalH }}
+                px={{ x: 0, y: 0, w: showMeta ? Math.round(finalW * 0.36) : finalW, h: finalH }}
                 activities={[cell.rec]}
                 activeIds={[cell.rec.id]}
               />
             )}
           </div>
-          <div
-            className="absolute top-0 right-0 bottom-0 flex flex-col justify-center font-headline"
-            style={{
-              left: Math.round(finalW * 0.42),
-              color: labelColor,
-              fontSize: Math.max(9, Math.round(finalH * 0.22)),
-              letterSpacing: '0.04em',
-            }}
-          >
-            <div className="opacity-80">{formatDate(cell.rec.startTime)}</div>
-            <div className="font-bold">{formatDistance(cell.rec.data?.summary.distance ?? 0)} km</div>
-          </div>
+          {showMeta && (
+            <div
+              className="absolute top-0 right-0 bottom-0 flex flex-col justify-center font-headline"
+              style={{
+                left: Math.round(finalW * 0.42),
+                color: labelColor,
+                fontSize: Math.max(9, Math.round(finalH * 0.22)),
+                letterSpacing: '0.04em',
+              }}
+            >
+              <div className="opacity-80">{formatDate(cell.rec.startTime)}</div>
+              <div className="font-bold">{formatDistance(cell.rec.data?.summary.distance ?? 0)} km</div>
+            </div>
+          )}
         </>
       ) : (
         <>
@@ -749,21 +755,24 @@ function renderCellBody({
               />
             )}
           </div>
-          <div
-            className="absolute left-0 right-0 bottom-0 flex items-center justify-between px-2 font-headline"
-            style={{
-              height: labelBand,
-              fontSize: Math.max(8, Math.round(labelBand * 0.45)),
-              color: labelColor,
-              background: labelBg,
-              lineHeight: 1,
-            }}
-          >
-            <span className="truncate">{formatDate(cell.rec.startTime)}</span>
-            <span style={{ fontWeight: 700 }}>
-              {((cell.rec.data?.summary.distance ?? 0) / 1000).toFixed(1)}
-            </span>
-          </div>
+          {showMeta && (
+            <div
+              className="absolute left-0 right-0 bottom-0 flex items-center justify-between px-2 font-headline"
+              style={{
+                height: labelBand,
+                fontSize: Math.max(8, Math.round(labelBand * 0.45)),
+                color: labelColor,
+                background: labelBg,
+                lineHeight: 1,
+                textShadow: isPhoto ? '0 1px 3px rgba(0,0,0,0.55)' : undefined,
+              }}
+            >
+              <span className="truncate">{formatDate(cell.rec.startTime)}</span>
+              <span style={{ fontWeight: 700 }}>
+                {((cell.rec.data?.summary.distance ?? 0) / 1000).toFixed(1)}
+              </span>
+            </div>
+          )}
         </>
       )}
     </div>

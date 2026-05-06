@@ -36,6 +36,7 @@ export function AuthGateModal() {
   const {
     user,
     signInWithGoogle,
+    signInWithApple,
     signInWithEmail,
     signUpWithEmail,
     signInWithMagicLink,
@@ -103,6 +104,19 @@ export function AuthGateModal() {
       await signInWithGoogle()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Google sign in failed.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function handleApple() {
+    setSubmitting(true)
+    setError(null)
+    setSuccess(null)
+    try {
+      await signInWithApple()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Apple sign in failed.')
     } finally {
       setSubmitting(false)
     }
@@ -226,6 +240,15 @@ export function AuthGateModal() {
         >
           <span className="material-symbols-outlined text-[18px]">login</span>
           Continue with Google
+        </button>
+
+        <button
+          onClick={handleApple}
+          disabled={submitting}
+          className="mb-3 flex w-full items-center justify-center gap-2 rounded-lg border border-white/20 bg-black px-4 py-2.5 text-sm font-headline font-bold text-white hover:brightness-110 disabled:opacity-50"
+        >
+          <span className="material-symbols-outlined text-[18px]">phone_iphone</span>
+          Continue with Apple
         </button>
 
         <div className="my-4 flex items-center gap-2">

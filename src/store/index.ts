@@ -152,6 +152,8 @@ export interface TrailSnapStore {
   // Font visibility
   fontVisible: boolean
   setFontVisible: (on: boolean) => void
+  showActivityMeta: boolean
+  setShowActivityMeta: (on: boolean) => void
 
   // Hidden slot ids (deleted in advanced mode)
   hiddenSlotIds: string[]
@@ -202,6 +204,7 @@ export interface TrailSnapStore {
   setActivitySetPreserveDesign: (records: ActivityRecord[]) => void
   addActivitiesToSet: (records: ActivityRecord[]) => void
   toggleActivity: (id: string) => void
+  removeActivity: (id: string) => void
   setActiveIds: (ids: string[]) => void
   clearActivitySet: () => void
 
@@ -251,10 +254,15 @@ function seedMultiAssignments(
   t: MultiLayoutTemplate,
 ): Record<string, MultiWidgetType | null> {
   const tmpl = MULTI_TEMPLATES[t]
-  const slots = tmpl.layouts['1:1'].slots.filter((s) => s.role !== 'map')
+  const slotIds = new Set<string>()
+  for (const layout of Object.values(tmpl.layouts)) {
+    for (const slot of layout.slots) {
+      if (slot.role !== 'map') slotIds.add(slot.id)
+    }
+  }
   const defaults = tmpl.defaults as Record<string, MultiWidgetType>
   const out: Record<string, MultiWidgetType | null> = {}
-  for (const s of slots) out[s.id] = defaults[s.id] ?? null
+  for (const id of slotIds) out[id] = defaults[id] ?? null
   return out
 }
 
@@ -468,9 +476,9 @@ export const useStore = create<TrailSnapStore>((set) => ({
       const nextLayoutTemplate = s.uploadMode === 'multi'
         ? coerceMultiTemplateForEditorMode(hintedLayoutTemplate, s.editorMode)
         : s.layoutTemplate
-      const nextSlotAssignments = nextTemplateId !== s.templateId ? seedAssignments(nextTemplateId) : s.slotAssignments
+      const nextSlotAssignments = s.uploadMode === 'single' ? seedAssignments(nextTemplateId) : s.slotAssignments
       const nextMultiSlotAssignments =
-        nextLayoutTemplate !== s.layoutTemplate ? seedMultiAssignments(nextLayoutTemplate) : s.multiSlotAssignments
+        s.uploadMode === 'multi' ? seedMultiAssignments(nextLayoutTemplate) : s.multiSlotAssignments
       const nextTrailColorMode = s.uploadMode === 'multi'
         ? (p.multiTrailColorMode ?? 'uniform')
         : s.trailColorMode
@@ -482,7 +490,7 @@ export const useStore = create<TrailSnapStore>((set) => ({
         fontColor: p.fontColor ?? null,
         templateId: nextTemplateId,
         slotAssignments: nextSlotAssignments,
-        detachedAssignments: nextTemplateId !== s.templateId ? [] : s.detachedAssignments,
+        detachedAssignments: s.uploadMode === 'single' ? [] : s.detachedAssignments,
         layoutTemplate: nextLayoutTemplate,
         multiSlotAssignments: nextMultiSlotAssignments,
         trailColorMode: nextTrailColorMode,
@@ -497,7 +505,7 @@ export const useStore = create<TrailSnapStore>((set) => ({
           fontColor: p.fontColor ?? null,
           templateId: nextTemplateId,
           slotAssignments: nextSlotAssignments,
-          detachedAssignments: nextTemplateId !== s.templateId ? [] : s.detachedAssignments,
+          detachedAssignments: s.uploadMode === 'single' ? [] : s.detachedAssignments,
           slotOverrides: {},
           hiddenSlotIds: [],
           selectedSlotIds: [],
@@ -547,6 +555,8 @@ export const useStore = create<TrailSnapStore>((set) => ({
   // Font visibility
   fontVisible: true,
   setFontVisible: (on) => set({ fontVisible: on }),
+  showActivityMeta: true,
+  setShowActivityMeta: (on) => set({ showActivityMeta: on }),
 
   // Hidden slots
   hiddenSlotIds: [],
@@ -705,6 +715,22 @@ export const useStore = create<TrailSnapStore>((set) => ({
       const aggregates = computeAggregates(s.activitySet.activities, activeIds)
       return { activitySet: { ...s.activitySet, activeIds, aggregates } }
     }),
+  removeActivity: (id) =>
+    set((s) => {
+      if (!s.activitySet) return {}
+      const activities = s.activitySet.activities.filter((a) => a.id !== id)
+      if (activities.length === 0) {
+        return {
+          activitySet: null,
+          splitPanelAuto: false,
+          parseProgress: null,
+          multiMapInstances: {},
+        }
+      }
+      const activeIds = s.activitySet.activeIds.filter((x) => x !== id)
+      const aggregates = computeAggregates(activities, activeIds)
+      return { activitySet: { ...s.activitySet, activities, activeIds, aggregates } }
+    }),
   setActiveIds: (ids) =>
     set((s) => {
       if (!s.activitySet) return {}
@@ -727,6 +753,9 @@ export const useStore = create<TrailSnapStore>((set) => ({
         layoutTemplate: nextLayoutTemplate,
         multiSlotAssignments: seedMultiAssignments(nextLayoutTemplate),
         slotOverrides: {},
+        hiddenSlotIds: [],
+        selectedSlotIds: [],
+        splitPanelAuto: nextLayoutTemplate === 'unified_canvas' ? s.splitPanelAuto : false,
       }
     }),
 

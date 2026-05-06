@@ -95,6 +95,7 @@ export function MultiEditorPage() {
           mapOpacity: d.mapOpacity,
           trailColorMode: d.trailColorMode,
           editorMode: d.editorMode,
+          showActivityMeta: d.showActivityMeta ?? true,
           currentCardId: card.id,
         })
         setHydrating(false)

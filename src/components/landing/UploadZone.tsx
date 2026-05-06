@@ -5,9 +5,10 @@ import { useStore } from '../../store'
 interface UploadZoneProps {
   onSuccess?: () => void
   onMultiSuccess?: () => void
+  onOpenThirdParty?: () => void
 }
 
-export function UploadZone({ onSuccess, onMultiSuccess }: UploadZoneProps = {}) {
+export function UploadZone({ onSuccess, onMultiSuccess, onOpenThirdParty }: UploadZoneProps = {}) {
   const { handleDrop, handleDragOver, handleClick } = useFileUpload({ onSuccess, onMultiSuccess })
   const [isDragging, setIsDragging] = useState(false)
   const isLoading = useStore((s) => s.isLoading)
@@ -81,6 +82,29 @@ export function UploadZone({ onSuccess, onMultiSuccess }: UploadZoneProps = {}) 
           {parseError}
         </div>
       )}
+
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onOpenThirdParty?.()
+          }}
+          className="px-4 py-2.5 rounded-lg bg-surface-container-low border border-outline-variant hover:border-primary/50 text-on-surface font-headline text-sm transition-colors"
+        >
+          Import from Platform
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            handleClick()
+          }}
+          className="px-4 py-2.5 rounded-lg bg-primary text-on-primary font-headline text-sm font-bold hover:brightness-110 transition-all"
+        >
+          Browse Local Files
+        </button>
+      </div>
     </div>
   )
 }
