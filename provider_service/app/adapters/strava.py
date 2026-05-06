@@ -29,6 +29,8 @@ class DownloadFile:
 
 
 async def exchange_code(code: str) -> dict:
+  if not settings.strava_client_id or not settings.strava_client_secret:
+    raise StravaError("Missing Strava OAuth config.", "missing_config")
   payload = {
     "client_id": settings.strava_client_id,
     "client_secret": settings.strava_client_secret,
@@ -49,6 +51,8 @@ async def exchange_code(code: str) -> dict:
 
 
 async def refresh_token(session: dict) -> dict:
+  if not settings.strava_client_id or not settings.strava_client_secret:
+    raise StravaError("Missing Strava OAuth config.", "missing_config")
   payload = {
     "client_id": settings.strava_client_id,
     "client_secret": settings.strava_client_secret,

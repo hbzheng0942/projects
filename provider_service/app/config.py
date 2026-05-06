@@ -4,14 +4,19 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
   model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-  supabase_url: str
-  supabase_service_role_key: str
-  supabase_anon_key: str
-  provider_accounts_encryption_key: str
+  supabase_url: str | None = None
+  supabase_service_role_key: str | None = None
+  supabase_anon_key: str | None = None
+  provider_accounts_encryption_key: str | None = None
 
-  strava_client_id: str
-  strava_client_secret: str
-  strava_redirect_uri: str
+  strava_client_id: str | None = None
+  strava_client_secret: str | None = None
+  strava_redirect_uri: str | None = None
+
+  # Local bridge mode: bypass Supabase validation/storage and keep provider sessions locally.
+  local_bridge_mode: bool = False
+  local_bridge_user_id: str = "local-bridge-user"
+  local_provider_sessions_file: str = ".local_provider_accounts.json"
 
   # Generic endpoints for reversible providers.
   igpsport_login_url: str | None = None

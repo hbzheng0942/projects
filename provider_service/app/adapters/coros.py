@@ -80,7 +80,7 @@ class CorosProvider:
     if res.status_code >= 400:
       raise ProviderError("COROS login failed.", "auth_failed")
     body = res.json()
-    data = body.get("data") or body
+    print(f"COROS DEBUG body_keys={list(body.keys()) if isinstance(body, dict) else type(body).__name__} data_type={type(data).__name__} data_keys={list(data.keys()) if isinstance(data, dict) else 'N/A'} data_sample={str(data)[:500]}")
     access_token = data.get("accessToken") or data.get("token")
     user_id = data.get("userId")
     if not access_token:

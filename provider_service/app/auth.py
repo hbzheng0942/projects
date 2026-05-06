@@ -7,6 +7,9 @@ from .config import settings
 
 
 async def require_user_id(authorization: str = Header(default="")) -> str:
+  if settings.local_bridge_mode:
+    return settings.local_bridge_user_id
+
   if not authorization.startswith("Bearer "):
     raise HTTPException(
       status_code=status.HTTP_401_UNAUTHORIZED,
@@ -18,6 +21,12 @@ async def require_user_id(authorization: str = Header(default="")) -> str:
     raise HTTPException(
       status_code=status.HTTP_401_UNAUTHORIZED,
       detail={"code": "not_authenticated", "message": "Empty bearer token.", "retryable": False},
+    )
+
+  if not settings.supabase_url or not settings.supabase_anon_key:
+    raise HTTPException(
+      status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+      detail={"code": "missing_config", "message": "Supabase auth config missing.", "retryable": False},
     )
 
   url = f"{settings.supabase_url}/auth/v1/user"
@@ -45,4 +54,3 @@ async def require_user_id(authorization: str = Header(default="")) -> str:
       detail={"code": "not_authenticated", "message": "User id missing in token.", "retryable": False},
     )
   return user_id
-

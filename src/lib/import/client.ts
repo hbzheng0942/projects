@@ -2,6 +2,8 @@ import { supabase } from '../supabase'
 import type { ProviderId, ProviderListResponse } from './types'
 
 const API_BASE = (import.meta.env.VITE_PROVIDER_API_BASE_URL as string | undefined)?.replace(/\/$/, '')
+const GARMIN_LOCAL_API_BASE = (import.meta.env.VITE_GARMIN_LOCAL_API_BASE_URL as string | undefined)?.replace(/\/$/, '')
+const GARMIN_LOCAL_FIRST = String(import.meta.env.VITE_GARMIN_LOCAL_FIRST || '').toLowerCase() === 'true'
 
 interface ApiErrorPayload {
   code?: string
@@ -28,9 +30,11 @@ async function getAuthToken(): Promise<string> {
 }
 
 async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  if (!API_BASE) {
-    throw new ProviderApiError('Provider API base URL missing. Set VITE_PROVIDER_API_BASE_URL.', 'missing_config')
-  }
+  if (!API_BASE) throw new ProviderApiError('Provider API base URL missing. Set VITE_PROVIDER_API_BASE_URL.', 'missing_config')
+  return apiFetchWithBase(API_BASE, path, init)
+}
+
+async function apiFetchWithBase(baseUrl: string, path: string, init: RequestInit = {}): Promise<Response> {
   const token = await getAuthToken()
   const headers = new Headers(init.headers)
   headers.set('Authorization', `Bearer ${token}`)
@@ -38,9 +42,9 @@ async function apiFetch(path: string, init: RequestInit = {}): Promise<Response>
 
   let res: Response
   try {
-    res = await fetch(`${API_BASE}${path}`, { ...init, headers })
+    res = await fetch(`${baseUrl}${path}`, { ...init, headers })
   } catch {
-    throw new ProviderApiError('Provider API unreachable.', 'network_error', true)
+    throw new ProviderApiError(`Provider API unreachable (${baseUrl}).`, 'network_error', true)
   }
 
   if (!res.ok) {
@@ -58,6 +62,34 @@ async function apiFetch(path: string, init: RequestInit = {}): Promise<Response>
   }
 
   return res
+}
+
+function isGarminProvider(provider: ProviderId): boolean {
+  return provider === 'garmin_cn' || provider === 'garmin_global'
+}
+
+async function apiFetchForProvider(provider: ProviderId, path: string, init: RequestInit = {}): Promise<Response> {
+  const useLocal = isGarminProvider(provider) && Boolean(GARMIN_LOCAL_API_BASE)
+  if (!useLocal) return apiFetch(path, init)
+
+  const localFirst = GARMIN_LOCAL_FIRST
+  const first = localFirst ? GARMIN_LOCAL_API_BASE : API_BASE
+  const second = localFirst ? API_BASE : GARMIN_LOCAL_API_BASE
+  if (!first) throw new ProviderApiError('Provider API base URL missing.', 'missing_config')
+
+  try {
+    return await apiFetchWithBase(first, path, init)
+  } catch (err) {
+    const known = err instanceof ProviderApiError ? err : new ProviderApiError('Unexpected provider error.')
+    // Cloud 429 -> always try local bridge fallback once.
+    // Local network failure -> try cloud fallback once.
+    const shouldFallback =
+      (first === API_BASE && known.code === 'rate_limited') ||
+      (first === GARMIN_LOCAL_API_BASE && known.code === 'network_error')
+    if (!shouldFallback) throw known
+    if (!second) throw known
+    return await apiFetchWithBase(second, path, init)
+  }
 }
 
 function parseFileName(contentDisposition: string | null, fallback: string): string {
@@ -159,7 +191,7 @@ export async function loginProvider(
   provider: ProviderId,
   payload: { username: string; password: string },
 ): Promise<void> {
-  await apiFetch(`/providers/${provider}/auth/login`, {
+  await apiFetchForProvider(provider, `/providers/${provider}/auth/login`, {
     method: 'POST',
     body: JSON.stringify(payload),
   })
@@ -171,7 +203,7 @@ export async function listProviderActivities(
 ): Promise<ProviderListResponse> {
   const query = new URLSearchParams()
   if (cursor) query.set('cursor', cursor)
-  const res = await apiFetch(`/providers/${provider}/activities${query.size ? `?${query.toString()}` : ''}`)
+  const res = await apiFetchForProvider(provider, `/providers/${provider}/activities${query.size ? `?${query.toString()}` : ''}`)
   const data = (await res.json()) as ProviderListResponse
   return {
     items: data.items ?? [],
@@ -183,7 +215,7 @@ export async function downloadProviderActivityFile(
   provider: ProviderId,
   activityId: string,
 ): Promise<File> {
-  const res = await apiFetch(`/providers/${provider}/activities/${encodeURIComponent(activityId)}/file`)
+  const res = await apiFetchForProvider(provider, `/providers/${provider}/activities/${encodeURIComponent(activityId)}/file`)
   const blob = await res.blob()
   const filename = await normalizeImportedFilename(blob, res.headers.get('content-disposition'), `${provider}-${activityId}`)
   return new File([blob], filename, { type: blob.type || 'application/octet-stream' })

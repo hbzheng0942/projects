@@ -88,6 +88,46 @@ function ProviderLogo({ providerId }: { providerId: ProviderId }) {
       </svg>
     )
   }
+  if (providerId === 'garmin_cn' || providerId === 'garmin_global') {
+    return (
+      <svg className={common} viewBox="0 0 28 28" aria-hidden="true">
+        <defs>
+          <clipPath id={`garmin-clip-${providerId}`}>
+            <rect x="0" y="0" width="28" height="28" rx="6" />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#garmin-clip-${providerId})`}>
+          <rect x="0" y="0" width="28" height="12" fill="#2EA8D8" />
+          <rect x="0" y="12" width="28" height="16" fill="#4F535A" />
+          <text
+            x="2"
+            y="8.8"
+            fontSize="4.8"
+            fontWeight="700"
+            fontFamily="Arial, sans-serif"
+            letterSpacing="0.2"
+            fill="#1F2A33"
+          >
+            GARMIN
+          </text>
+          <path
+            d="M21.8 18.3a7 7 0 1 0 0 4.4"
+            fill="none"
+            stroke="#14AEE8"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M12.8 19.6h6.2"
+            fill="none"
+            stroke="#14AEE8"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+        </g>
+      </svg>
+    )
+  }
   return (
     <svg className={common} viewBox="0 0 28 28" aria-hidden="true">
       <rect width="28" height="28" rx="6" fill="#0F111A" />
@@ -400,9 +440,12 @@ export function ThirdPartyImportDialog({
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div key={selectedProvider ?? 'provider-auth'} className="space-y-3">
                   <input
                     type="text"
+                    id={`provider-username-${selectedProvider ?? 'unknown'}`}
+                    name={`provider_username_${selectedProvider ?? 'unknown'}`}
+                    autoComplete={`section-${selectedProvider ?? 'provider'} username`}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="请输入账号"
@@ -410,6 +453,9 @@ export function ThirdPartyImportDialog({
                   />
                   <input
                     type="password"
+                    id={`provider-password-${selectedProvider ?? 'unknown'}`}
+                    name={`provider_password_${selectedProvider ?? 'unknown'}`}
+                    autoComplete={`section-${selectedProvider ?? 'provider'} current-password`}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="请输入密码"

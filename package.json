@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:garmin-bridge": "cd provider_service && LOCAL_BRIDGE_MODE=true ./.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8787",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
