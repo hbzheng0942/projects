@@ -9,6 +9,7 @@ import gpxpy.gpx
 import httpx
 
 from ..config import settings
+from .common import normalize_download_file
 
 STRAVA_API = "https://www.strava.com/api/v3"
 
@@ -99,17 +100,21 @@ async def list_activities(session: dict, cursor: str | None) -> tuple[list[dict]
   if res.status_code != 200:
     raise StravaError(f"Failed to list Strava activities ({res.status_code}).", "strava_list_failed")
   rows = res.json()
-  items = [
-    {
-      "id": str(r["id"]),
-      "title": r.get("name") or f"Strava Activity {r['id']}",
-      "startTime": r.get("start_date") or datetime.now(timezone.utc).isoformat(),
-      "distanceM": float(r.get("distance") or 0),
-      "durationS": float(r.get("moving_time") or 0),
-      "type": str(r.get("sport_type") or r.get("type") or "other"),
-    }
-    for r in rows
-  ]
+  items = []
+  for r in rows:
+    distance_m = float(r.get("distance") or 0)
+    if distance_m <= 0:
+      continue
+    items.append(
+      {
+        "id": str(r["id"]),
+        "title": r.get("name") or f"Strava Activity {r['id']}",
+        "startTime": r.get("start_date") or datetime.now(timezone.utc).isoformat(),
+        "distanceM": distance_m,
+        "durationS": float(r.get("moving_time") or 0),
+        "type": str(r.get("sport_type") or r.get("type") or "other"),
+      }
+    )
   next_cursor = str(page + 1) if len(rows) >= 30 else None
   return items, next_cursor, session
 
@@ -159,11 +164,18 @@ async def download_activity_file(session: dict, activity_id: str) -> tuple[Downl
     )
 
   if res_original.status_code == 200 and res_original.content:
+    filename, mime_type, content = normalize_download_file(
+      default_basename=f"strava-{activity_id}",
+      file_url=f"https://www.strava.com/activities/{activity_id}/export_original",
+      filename_hint=f"strava-{activity_id}.fit",
+      content_type=res_original.headers.get("content-type"),
+      content=res_original.content,
+    )
     return (
       DownloadFile(
-        filename=f"strava-{activity_id}.fit",
-        mime_type="application/octet-stream",
-        content=res_original.content,
+        filename=filename,
+        mime_type=mime_type,
+        content=content,
       ),
       session,
     )
@@ -185,12 +197,18 @@ async def download_activity_file(session: dict, activity_id: str) -> tuple[Downl
     title = detail.json().get("name") or f"strava-{activity_id}"
 
   gpx_bytes = _stream_to_gpx(title, streams.json())
+  filename, mime_type, content = normalize_download_file(
+    default_basename=f"strava-{activity_id}",
+    file_url=None,
+    filename_hint=f"{title}.gpx".replace("/", "-"),
+    content_type="application/gpx+xml",
+    content=gpx_bytes,
+  )
   return (
     DownloadFile(
-      filename=f"{title}.gpx".replace("/", "-"),
-      mime_type="application/gpx+xml",
-      content=gpx_bytes,
+      filename=filename,
+      mime_type=mime_type,
+      content=content,
     ),
     session,
   )
-

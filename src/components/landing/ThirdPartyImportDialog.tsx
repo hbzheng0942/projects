@@ -17,12 +17,12 @@ type Step = 'source' | 'auth' | 'activities'
 
 const STRAVA_STATE_KEY = 'trailsnap.import.strava.oauth_state'
 
-const PROVIDERS: Array<{ id: ProviderId; label: string; icon: string; auth: 'oauth' | 'password' }> = [
-  { id: 'strava', label: 'Strava', icon: 'directions_bike', auth: 'oauth' },
-  { id: 'garmin_cn', label: 'Garmin Connect 中国', icon: 'route', auth: 'password' },
-  { id: 'garmin_global', label: 'Garmin Connect 国际', icon: 'route', auth: 'password' },
-  { id: 'igpsport', label: 'iGPSPORT', icon: 'monitor_heart', auth: 'password' },
-  { id: 'coros', label: 'COROS 高驰', icon: 'sports_score', auth: 'password' },
+const PROVIDERS: Array<{ id: ProviderId; label: string; auth: 'oauth' | 'password' }> = [
+  { id: 'strava', label: 'Strava', auth: 'oauth' },
+  { id: 'garmin_cn', label: 'Garmin Connect 中国', auth: 'password' },
+  { id: 'garmin_global', label: 'Garmin Connect 国际', auth: 'password' },
+  { id: 'igpsport', label: 'iGPSPORT', auth: 'password' },
+  { id: 'coros', label: 'COROS 高驰', auth: 'password' },
 ]
 
 const STATUS_LABELS: Record<ProviderStatus, string> = {
@@ -55,6 +55,46 @@ function fmtDuration(seconds: number) {
 
 function randomState() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+}
+
+function ProviderLogo({ providerId }: { providerId: ProviderId }) {
+  const common = 'w-7 h-7 rounded-md shrink-0'
+  if (providerId === 'strava') {
+    return (
+      <svg className={common} viewBox="0 0 28 28" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#FC4C02" />
+        <polygon points="12,6 16,14 8,14" fill="#FFFFFF" />
+        <polygon points="17,11 21,19 13,19" fill="#FFFFFF" />
+      </svg>
+    )
+  }
+  if (providerId === 'igpsport') {
+    return (
+      <svg className={common} viewBox="0 0 28 28" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#E8452E" />
+        <circle cx="14" cy="14" r="7.2" fill="#FFFFFF" />
+        <circle cx="14" cy="14" r="3.2" fill="#E8452E" />
+      </svg>
+    )
+  }
+  if (providerId === 'coros') {
+    return (
+      <svg className={common} viewBox="0 0 28 28" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#0F111A" />
+        <path
+          d="M14 7l4.9 2.8v5.4L14 18l-4.9-2.8V9.8L14 7zm0 2.4L11.2 11v3l2.8 1.6 2.8-1.6v-3L14 9.4z"
+          fill="#E6002D"
+        />
+      </svg>
+    )
+  }
+  return (
+    <svg className={common} viewBox="0 0 28 28" aria-hidden="true">
+      <rect width="28" height="28" rx="6" fill="#0F111A" />
+      <path d="M7 18.5V9.5h10.2l2.3 3.2V18.5h-2.6V14H9.6v4.5H7zm2.6-7h6.2l-1-1.4H9.6v1.4z" fill="#00AEEF" />
+      <polygon points="21.8,8.1 24.6,8.1 21.8,10.9" fill="#00AEEF" />
+    </svg>
+  )
 }
 
 export function ThirdPartyImportDialog({
@@ -307,7 +347,7 @@ export function ThirdPartyImportDialog({
                   className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-surface-container border border-white/8 hover:border-primary/50 transition-colors text-left"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="material-symbols-outlined text-primary">{provider.icon}</span>
+                    <ProviderLogo providerId={provider.id} />
                     <span className="font-headline text-on-surface">{provider.label}</span>
                   </div>
                   <span className="text-[11px] text-on-surface-variant">{STATUS_LABELS[statusByProvider[provider.id]]}</span>

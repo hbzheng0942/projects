@@ -6,7 +6,7 @@ from typing import Any
 import httpx
 
 from ..config import settings
-from .common import DownloadFile, ProviderError, parse_headers
+from .common import DownloadFile, ProviderError, normalize_download_file, parse_headers
 
 
 def _to_iso(value: Any) -> str:
@@ -92,12 +92,15 @@ class IGPSportProvider:
       ride_id = str(row.get("rideId") or row.get("id") or "")
       if not ride_id:
         continue
+      distance_m = float(row.get("rideDistance") or row.get("distance") or 0)
+      if distance_m <= 0:
+        continue
       items.append(
         {
           "id": ride_id,
           "title": str(row.get("title") or row.get("activityName") or f"iGPSPORT {ride_id}"),
           "startTime": _to_iso(row.get("startTime") or row.get("start_time")),
-          "distanceM": float(row.get("rideDistance") or row.get("distance") or 0),
+          "distanceM": distance_m,
           "durationS": float(row.get("totalMovingTime") or row.get("duration") or 0),
           "type": str(row.get("type") or row.get("sportType") or "ride"),
         }
@@ -150,12 +153,19 @@ class IGPSportProvider:
     if file_res.status_code >= 400:
       raise ProviderError("iGPSPORT file download failed.", "provider_error")
 
+    filename, mime_type, content = normalize_download_file(
+      default_basename=f"igpsport-{activity_id}",
+      file_url=file_url,
+      filename_hint=None,
+      content_type=file_res.headers.get("content-type"),
+      content=file_res.content,
+    )
+
     return (
       DownloadFile(
-        filename=f"igpsport-{activity_id}.fit",
-        mime_type=file_res.headers.get("content-type", "application/octet-stream"),
-        content=file_res.content,
+        filename=filename,
+        mime_type=mime_type,
+        content=content,
       ),
       session,
     )
-

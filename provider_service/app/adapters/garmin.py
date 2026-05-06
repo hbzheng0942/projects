@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Any
 import time
 
-from .common import DownloadFile, ProviderError
+from .common import DownloadFile, ProviderError, normalize_download_file
 
 try:
     from garminconnect import Garmin  # type: ignore
@@ -109,12 +109,15 @@ class GarminProvider:
             start_time = row.get("startTimeGMT") or row.get("startTimeLocal")
             if not start_time:
                 start_time = datetime.now(timezone.utc).isoformat()
+            distance_m = float(row.get("distance") or 0)
+            if distance_m <= 0:
+                continue
             items.append(
                 {
                     "id": str(activity_id),
                     "title": row.get("activityName") or row.get("activityType", {}).get("typeKey") or f"Garmin {activity_id}",
                     "startTime": start_time,
-                    "distanceM": float(row.get("distance") or 0),
+                    "distanceM": distance_m,
                     "durationS": float(row.get("duration") or 0),
                     "type": str(row.get("activityType", {}).get("typeKey") or "other"),
                 }
@@ -138,21 +141,35 @@ class GarminProvider:
                 content = client.download_activity(activity_id, dl_fmt="gpx")  # type: ignore[call-arg]
                 if isinstance(content, str):
                     content = content.encode("utf-8")
+                filename, mime_type, normalized_content = normalize_download_file(
+                    default_basename=f"garmin-{activity_id}",
+                    file_url=None,
+                    filename_hint=f"garmin-{activity_id}.gpx",
+                    content_type="application/gpx+xml",
+                    content=content,
+                )
                 return (
                     DownloadFile(
-                        filename=f"garmin-{activity_id}.gpx",
-                        mime_type="application/gpx+xml",
-                        content=content,
+                        filename=filename,
+                        mime_type=mime_type,
+                        content=normalized_content,
                     ),
                     session,
                 )
             except Exception as err:
                 raise ProviderError(f"Garmin download failed: {err}", "provider_error")
+        filename, mime_type, normalized_content = normalize_download_file(
+            default_basename=f"garmin-{activity_id}",
+            file_url=None,
+            filename_hint=f"garmin-{activity_id}.fit",
+            content_type="application/octet-stream",
+            content=content,
+        )
         return (
             DownloadFile(
-                filename=f"garmin-{activity_id}.fit",
-                mime_type="application/octet-stream",
-                content=content,
+                filename=filename,
+                mime_type=mime_type,
+                content=normalized_content,
             ),
             session,
         )

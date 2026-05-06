@@ -8,7 +8,7 @@ from urllib.parse import urlparse, parse_qs
 import httpx
 
 from ..config import settings
-from .common import DownloadFile, ProviderError, parse_headers
+from .common import DownloadFile, ProviderError, normalize_download_file, parse_headers
 
 
 def _to_iso(value: Any) -> str:
@@ -97,12 +97,15 @@ class CorosProvider:
       if not label_id:
         continue
       sport_type = int(row.get("sportType") or row.get("type") or 200)
+      distance_m = float(row.get("distance") or 0)
+      if distance_m <= 0:
+        continue
       items.append(
         {
           "id": label_id,
           "title": str(row.get("name") or row.get("title") or f"COROS {label_id}"),
           "startTime": _to_iso(row.get("date") or row.get("startTime")),
-          "distanceM": float(row.get("distance") or 0),
+          "distanceM": distance_m,
           "durationS": float(row.get("totalTime") or row.get("workoutTime") or 0),
           "type": str(sport_type),
         }
@@ -158,12 +161,19 @@ class CorosProvider:
     if file_res.status_code >= 400:
       raise ProviderError("COROS file download failed.", "provider_error")
 
+    filename, mime_type, content = normalize_download_file(
+      default_basename=f"coros-{activity_id}",
+      file_url=file_url,
+      filename_hint=None,
+      content_type=file_res.headers.get("content-type"),
+      content=file_res.content,
+    )
+
     return (
       DownloadFile(
-        filename=f"coros-{activity_id}.fit",
-        mime_type=file_res.headers.get("content-type", "application/octet-stream"),
-        content=file_res.content,
+        filename=filename,
+        mime_type=mime_type,
+        content=content,
       ),
       session,
     )
-
