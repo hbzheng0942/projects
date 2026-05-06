@@ -225,10 +225,10 @@ class CorosProvider:
             msg = body.get("message") if isinstance(body, dict) else "COROS API error"
             code = "auth_required" if result in ("1019", "1004", "401") else "provider_error"
             raise ProviderError(f"COROS error {result}: {msg}", code)
-
-        msg = body.get("message") or "COROS API error"
-        code = "auth_required" if result in ("1019", "1004", "401") else "provider_error"
-        raise ProviderError(f"COROS error {result}: {msg}", code)
+        else:
+          msg = body.get("message") or "COROS API error"
+          code = "auth_required" if result in ("1019", "1004", "401") else "provider_error"
+          raise ProviderError(f"COROS error {result}: {msg}", code)
 
       d = body.get("data")
       count = d.get("count") if isinstance(d, dict) else None
