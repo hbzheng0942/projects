@@ -175,13 +175,19 @@ class CorosProvider:
     token = session.get("access_token") or ""
     return {
       **self.headers,
-      "accesstoken": token,
+      "accessToken": token,
     }
+
+  def _auth_params(self, session: dict, base_params: dict) -> dict:
+    token = session.get("access_token") or ""
+    user_id = session.get("user_id") or ""
+    return {**base_params, "accessToken": token, "userId": user_id}
 
   async def list_activities(self, session: dict, cursor: str | None) -> tuple[list[dict], str | None, dict]:
     url = self._require(self.activities_url, "activities_url")
     page = int(cursor or "1")
-    params = {"size": 20, "pageNumber": page, "modeList": ""}
+    params = self._auth_params(session, {"size": 20, "pageNumber": page, "modeList": ""})
+    print(f"COROS list_activities userId={session.get('user_id')} token_prefix={str(session.get('access_token', ''))[:12]}")
     async with httpx.AsyncClient(timeout=20) as client:
       try:
         res = await client.get(url, params=params, headers=self._auth_headers(session))
@@ -203,9 +209,10 @@ class CorosProvider:
         if result == "1019" and session.get("username") and session.get("password"):
           refreshed = await self.login(str(session["username"]), str(session["password"]))
           session.update(refreshed)
+          retry_params = self._auth_params(session, {"size": 20, "pageNumber": page, "modeList": ""})
           async with httpx.AsyncClient(timeout=20) as client:
             try:
-              retry_res = await client.get(url, params=params, headers=self._auth_headers(session))
+              retry_res = await client.get(url, params=retry_params, headers=self._auth_headers(session))
             except httpx.HTTPError:
               raise ProviderError("COROS activities request failed.", "network_error", retryable=True)
           if retry_res.status_code >= 400:
@@ -297,7 +304,7 @@ class CorosProvider:
       query = {"labelId": [activity_id], "sportType": [str(sport_type)], "fileType": [str(file_type)]}
 
     base_url = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
-    params = {k: v[0] for k, v in query.items()}
+    params = self._auth_params(session, {k: v[0] for k, v in query.items()})
 
     async with httpx.AsyncClient(timeout=30) as client:
       try:
