@@ -120,8 +120,7 @@ class CorosProvider:
         data = []
 
     if isinstance(data, dict):
-      rows_raw = data.get("list") or data.get("items") or data.get("rows") or data.get("records") or []
-    elif isinstance(data, list):
+      rows_raw = data.get("dataList") or data.get("list") or data.get("items") or data.get("rows") or data.get("records") or []
       rows_raw = data
     else:
       rows_raw = []
