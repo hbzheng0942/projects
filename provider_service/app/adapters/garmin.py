@@ -273,6 +273,9 @@ class GarminProvider:
                 activity_id = row.get("activityId")
                 if not activity_id:
                     continue
+                distance = float(row.get("distance") or 0)
+                if distance <= 0:
+                    continue
                 start_time = row.get("startTimeGMT") or row.get("startTimeLocal") or datetime.now(timezone.utc).isoformat()
                 items.append(
                     {
