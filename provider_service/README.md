@@ -41,6 +41,7 @@ Provider-specific optional envs:
 - `COROS_ACTIVITIES_URL` or `COROS_CN_ACTIVITIES_URL`
 - `COROS_FILE_URL_TEMPLATE` or `COROS_CN_FILE_URL_TEMPLATE` (supports `{labelId}`, `{sportType}`, `{fileType}`)
 - `COROS_HEADERS_JSON` or `COROS_CN_HEADERS_JSON`
+- `DISABLE_GARMIN_CLOUD` (`true` 时云端部署直接拒绝 Garmin 请求，避免打到 Render 共享出口)
 
 Supported provider keys:
 

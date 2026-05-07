@@ -8,9 +8,10 @@ from .adapters.common import ProviderError
 from .adapters.registry import get_adapter
 from .adapters.strava import StravaError, download_activity_file, exchange_code, list_activities, refresh_token
 from .auth import require_user_id
+from .config import settings
 from .garmin_rate_limiter import acquire_slot, is_garmin_provider, note_rate_limited, note_success, warm_cache
 from .provider_accounts import load_provider_session, save_provider_session
-from .schemas import ActivitiesResponse, PasswordLoginRequest, ProviderActivitySummary, StravaExchangeRequest
+from .schemas import ActivitiesResponse, GarminTokenLoginRequest, PasswordLoginRequest, ProviderActivitySummary, StravaExchangeRequest
 
 app = FastAPI(title="TrailSnap Provider Aggregator", version="0.1.0")
 
@@ -55,6 +56,12 @@ def _get_session_or_401(user_id: str, provider: str) -> dict:
 
 
 async def _before_provider_call(user_id: str, provider: str) -> None:
+  if is_garmin_provider(provider) and (not settings.local_bridge_mode) and settings.disable_garmin_cloud:
+    raise ProviderError(
+      "Garmin cloud access disabled on this deployment. Use local bridge / isolated worker.",
+      "garmin_cloud_disabled",
+      retryable=False,
+    )
   if is_garmin_provider(provider):
     await acquire_slot(user_id, provider)
 
@@ -126,6 +133,31 @@ async def provider_auth_login(
   except Exception as err:
     await _after_provider_error(user_id, provider, err)
     _raise_provider_error(err)
+
+
+@app.post("/providers/{provider}/auth/token")
+async def provider_auth_token(
+  provider: str,
+  body: GarminTokenLoginRequest,
+  user_id: str = Depends(require_user_id),
+):
+  if not is_garmin_provider(provider):
+    raise HTTPException(
+      status_code=400,
+      detail={"code": "invalid_provider", "message": "Token auth is only supported for Garmin providers.", "retryable": False},
+    )
+  save_provider_session(
+    user_id,
+    provider,
+    {
+      "is_cn": provider == "garmin_cn",
+      "access_token": body.accessToken,
+      "refresh_token": body.refreshToken or "",
+      "token_source": "manual_bearer",
+    },
+    status="ready",
+  )
+  return {"ok": True}
 
 
 @app.get("/providers/{provider}/activities", response_model=ActivitiesResponse)

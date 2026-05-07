@@ -4,6 +4,7 @@ import type { ProviderId, ProviderListResponse } from './types'
 const API_BASE = (import.meta.env.VITE_PROVIDER_API_BASE_URL as string | undefined)?.replace(/\/$/, '')
 const GARMIN_LOCAL_API_BASE = (import.meta.env.VITE_GARMIN_LOCAL_API_BASE_URL as string | undefined)?.replace(/\/$/, '')
 const GARMIN_LOCAL_FIRST = String(import.meta.env.VITE_GARMIN_LOCAL_FIRST || '').toLowerCase() === 'true'
+const GARMIN_LOCAL_STRICT = String(import.meta.env.VITE_GARMIN_LOCAL_STRICT || '').toLowerCase() === 'true'
 
 interface ApiErrorPayload {
   code?: string
@@ -71,6 +72,26 @@ function isGarminProvider(provider: ProviderId): boolean {
 async function apiFetchForProvider(provider: ProviderId, path: string, init: RequestInit = {}): Promise<Response> {
   const useLocal = isGarminProvider(provider) && Boolean(GARMIN_LOCAL_API_BASE)
   if (!useLocal) return apiFetch(path, init)
+
+  if (GARMIN_LOCAL_STRICT) {
+    const localBase = GARMIN_LOCAL_API_BASE
+    if (!localBase) {
+      throw new ProviderApiError('Garmin local bridge URL missing. Set VITE_GARMIN_LOCAL_API_BASE_URL.', 'missing_config')
+    }
+    try {
+      return await apiFetchWithBase(localBase, path, init)
+    } catch (err) {
+      const known = err instanceof ProviderApiError ? err : new ProviderApiError('Unexpected provider error.')
+      if (known.code === 'network_error') {
+        throw new ProviderApiError(
+          `Garmin local bridge unreachable (${localBase}). Strict local mode blocked cloud fallback.`,
+          'local_bridge_unreachable',
+          true,
+        )
+      }
+      throw known
+    }
+  }
 
   const localFirst = GARMIN_LOCAL_FIRST
   const first = localFirst ? GARMIN_LOCAL_API_BASE : API_BASE

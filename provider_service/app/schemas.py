@@ -16,6 +16,10 @@ class PasswordLoginRequest(BaseModel):
   username: str = Field(min_length=1)
   password: str = Field(min_length=1)
 
+class GarminTokenLoginRequest(BaseModel):
+  accessToken: str = Field(min_length=1)
+  refreshToken: str | None = None
+
 
 class StravaExchangeRequest(BaseModel):
   code: str = Field(min_length=1)
@@ -39,4 +43,3 @@ class ProviderSession(BaseModel):
   provider: str
   region: str | None = None
   payload: dict
-

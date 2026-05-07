@@ -43,6 +43,9 @@ class Settings(BaseSettings):
   # L1 cache TTL for rate-limiter state fetched from Supabase.
   # Keep short so a cooldown set on one instance propagates quickly to others.
   garmin_cache_ttl_seconds: float = 5.0
+  # Safety switch: when enabled, cloud deployments reject Garmin endpoints.
+  # Use with local bridge or isolated worker to avoid shared-egress blocking.
+  disable_garmin_cloud: bool = False
 
 
 settings = Settings()

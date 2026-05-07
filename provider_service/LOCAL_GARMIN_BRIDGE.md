@@ -10,11 +10,13 @@
 VITE_PROVIDER_API_BASE_URL=https://<your-render-provider-api>
 VITE_GARMIN_LOCAL_API_BASE_URL=http://127.0.0.1:8787
 VITE_GARMIN_LOCAL_FIRST=true
+VITE_GARMIN_LOCAL_STRICT=true
 ```
 
 说明：
 - `VITE_PROVIDER_API_BASE_URL` 继续给 Strava/iGPSPORT/COROS 等云端走。
-- Garmin 优先走本地 `127.0.0.1:8787`；本地不可达时自动回退云端。
+- `VITE_GARMIN_LOCAL_STRICT=true` 时，Garmin 只走本地桥，不会回退 Render（彻底切断被拉黑出口）。
+- 若关闭 strict（`false`），才会按 `VITE_GARMIN_LOCAL_FIRST` 决定主备回退策略。
 
 ## 2) 启动本地 Bridge
 
@@ -28,6 +30,24 @@ npm run dev:garmin-bridge
 cd provider_service
 LOCAL_BRIDGE_MODE=true uvicorn app.main:app --host 127.0.0.1 --port 8787
 ```
+
+## 2.5) 直接注入 access token（绕过账号密码登录）
+
+如果你已经拿到可用 Bearer token，可直接写入本地会话：
+
+```bash
+curl -X POST 'http://127.0.0.1:8787/providers/garmin_global/auth/token' \
+  -H 'Authorization: Bearer <your-supabase-user-jwt>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "accessToken":"<garmin-access-token>",
+    "refreshToken":"<optional-garmin-refresh-token>"
+  }'
+```
+
+说明：
+- 本地桥 `LOCAL_BRIDGE_MODE=true` 下，`Authorization` 可填任意非空 Bearer（不会校验 Supabase）。
+- 注入后，活动列表/文件下载优先走 Bearer token，不再触发 Garmin SSO 登录。
 
 ## 3) 行为
 
