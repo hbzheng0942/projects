@@ -7,3 +7,4 @@ dist/
 supabase/migrations/004_provider_accounts.sql
 __pycache__/
 supabase/migrations/
+.venv/
