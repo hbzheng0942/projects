@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import mapboxgl, { mapboxTokenConfigured } from '../../lib/mapbox'
+import mapboxgl from '../../lib/mapbox'
 import bbox from '@turf/bbox'
 import { useFileUpload } from '../../hooks/useFileUpload'
 import { MAP_STYLES } from '../../lib/constants'
 import { useStore } from '../../store'
 import type { ActivityData } from '../../types/activity'
 import type { StylePresetId } from '../../templates/types'
+import type { MapStyleId } from '../../types/canvas'
 
 const PRESET_CONFIGS: {
   id: StylePresetId
   name: string
-  mapStyle: 'dark' | 'decimal' | 'monochrome'
+  mapStyle: MapStyleId
   trailColor: string
   thickness: number
   glowIntensity: number
@@ -20,12 +21,42 @@ const PRESET_CONFIGS: {
   {
     id: 'midnight',
     name: 'MIDNIGHT',
-    mapStyle: 'dark',
+    mapStyle: 'noir',
     trailColor: '#00FF88',
     thickness: 3,
     glowIntensity: 3.5,
     bg: '#0a0a0f',
     accentColor: '#00FF88',
+  },
+  {
+    id: 'sunrise',
+    name: 'SUNRISE',
+    mapStyle: 'outdoors',
+    trailColor: '#F59E0B',
+    thickness: 3,
+    glowIntensity: 2,
+    bg: '#16120a',
+    accentColor: '#F59E0B',
+  },
+  {
+    id: 'moonlight',
+    name: 'MOONLIGHT',
+    mapStyle: 'moonlight',
+    trailColor: '#8BE9FD',
+    thickness: 3,
+    glowIntensity: 2.5,
+    bg: '#0B1020',
+    accentColor: '#8BE9FD',
+  },
+  {
+    id: 'neon',
+    name: 'NEON',
+    mapStyle: 'dark',
+    trailColor: '#E8FF65',
+    thickness: 3,
+    glowIntensity: 3,
+    bg: '#0A0A10',
+    accentColor: '#E8FF65',
   },
   {
     id: 'decimal',
@@ -59,7 +90,7 @@ function MiniMap({ activity, config, instanceId }: MiniMapProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const [loaded, setLoaded] = useState(false)
-  const canRenderMap = mapboxTokenConfigured
+  const canRenderMap = true
 
   useEffect(() => {
     if (!canRenderMap) {
@@ -88,6 +119,15 @@ function MiniMap({ activity, config, instanceId }: MiniMapProps) {
     }
 
     map.on('style.load', () => {
+      for (const layer of map.getStyle().layers ?? []) {
+        if (layer.type !== 'symbol') continue
+        try {
+          map.setLayoutProperty(layer.id, 'visibility', 'none')
+        } catch {
+          // ignored: non-toggleable symbol layers
+        }
+      }
+
       if (map.getSource('trail-' + instanceId)) return
 
       map.addSource('trail-' + instanceId, { type: 'geojson', data: activity.geojson })
@@ -196,6 +236,7 @@ interface PresetCardsProps {
 export function PresetCards({ onSuccess }: PresetCardsProps = {}) {
   const { handleFile } = useFileUpload()
   const setStylePreset = useStore((s) => s.setStylePreset)
+  const setMapLabels = useStore((s) => s.setMapLabels)
   const [activity, setActivity] = useState<ActivityData | null>(null)
   const [loadingActivity, setLoadingActivity] = useState(true)
 
@@ -210,6 +251,7 @@ export function PresetCards({ onSuccess }: PresetCardsProps = {}) {
       // setActivity in the store resets stylePresetId to 'midnight';
       // override it now so the editor opens with the chosen preset.
       setStylePreset(presetId)
+      setMapLabels(false)
       onSuccess?.()
     }
     input.click()
@@ -259,6 +301,9 @@ export function PresetCards({ onSuccess }: PresetCardsProps = {}) {
         </div>
         <div className="flex gap-2">
           <div className="h-1 w-8 bg-primary" />
+          <div className="h-1 w-4 bg-surface-container-highest" />
+          <div className="h-1 w-4 bg-surface-container-highest" />
+          <div className="h-1 w-4 bg-surface-container-highest" />
           <div className="h-1 w-4 bg-surface-container-highest" />
           <div className="h-1 w-4 bg-surface-container-highest" />
         </div>

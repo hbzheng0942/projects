@@ -51,11 +51,14 @@ export function AuthGateModal() {
 
   const [siEmail, setSiEmail] = useState('')
   const [siPassword, setSiPassword] = useState('')
+  const [showSignInPassword, setShowSignInPassword] = useState(false)
 
   const [suName, setSuName] = useState('')
   const [suEmail, setSuEmail] = useState('')
   const [suPassword, setSuPassword] = useState('')
   const [suConfirmPassword, setSuConfirmPassword] = useState('')
+  const [showSignUpPassword, setShowSignUpPassword] = useState(false)
+  const [showSignUpConfirmPassword, setShowSignUpConfirmPassword] = useState(false)
   const [suInviteCode, setSuInviteCode] = useState('')
   const [verifyEmail, setVerifyEmail] = useState('')
   const [verifyCode, setVerifyCode] = useState('')
@@ -94,6 +97,9 @@ export function AuthGateModal() {
     setError(null)
     setSuccess(null)
     setVerifyCode('')
+    setShowSignInPassword(false)
+    setShowSignUpPassword(false)
+    setShowSignUpConfirmPassword(false)
   }
 
   async function handleGoogle() {
@@ -267,14 +273,26 @@ export function AuthGateModal() {
               className="w-full rounded-lg border border-white/10 bg-surface-container-highest px-3 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
               required
             />
-            <input
-              type="password"
-              value={siPassword}
-              onChange={(e) => setSiPassword(e.target.value)}
-              placeholder="Password"
-              className="w-full rounded-lg border border-white/10 bg-surface-container-highest px-3 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
-              required
-            />
+            <div className="relative">
+              <input
+                type={showSignInPassword ? 'text' : 'password'}
+                value={siPassword}
+                onChange={(e) => setSiPassword(e.target.value)}
+                placeholder="Password"
+                className="w-full rounded-lg border border-white/10 bg-surface-container-highest px-3 py-2.5 pr-10 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowSignInPassword((v) => !v)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-on-surface-variant hover:text-on-surface"
+                aria-label={showSignInPassword ? 'Hide password' : 'Show password'}
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  {showSignInPassword ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
+            </div>
             <button
               type="submit"
               disabled={submitting || !canSignIn}
@@ -310,25 +328,49 @@ export function AuthGateModal() {
               className="w-full rounded-lg border border-white/10 bg-surface-container-highest px-3 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
               required
             />
-            <input
-              type="password"
-              value={suPassword}
-              onChange={(e) => setSuPassword(e.target.value)}
-              placeholder="Password"
-              className="w-full rounded-lg border border-white/10 bg-surface-container-highest px-3 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
-              required
-            />
+            <div className="relative">
+              <input
+                type={showSignUpPassword ? 'text' : 'password'}
+                value={suPassword}
+                onChange={(e) => setSuPassword(e.target.value)}
+                placeholder="Password"
+                className="w-full rounded-lg border border-white/10 bg-surface-container-highest px-3 py-2.5 pr-10 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowSignUpPassword((v) => !v)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-on-surface-variant hover:text-on-surface"
+                aria-label={showSignUpPassword ? 'Hide password' : 'Show password'}
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  {showSignUpPassword ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
+            </div>
             <p className={`-mt-1 text-[10px] ${isPasswordLongEnough ? 'text-on-surface-variant' : 'text-red-400'}`}>
               Password must be at least {MIN_PASSWORD_LENGTH} characters.
             </p>
-            <input
-              type="password"
-              value={suConfirmPassword}
-              onChange={(e) => setSuConfirmPassword(e.target.value)}
-              placeholder="Confirm password"
-              className="w-full rounded-lg border border-white/10 bg-surface-container-highest px-3 py-2.5 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
-              required
-            />
+            <div className="relative">
+              <input
+                type={showSignUpConfirmPassword ? 'text' : 'password'}
+                value={suConfirmPassword}
+                onChange={(e) => setSuConfirmPassword(e.target.value)}
+                placeholder="Confirm password"
+                className="w-full rounded-lg border border-white/10 bg-surface-container-highest px-3 py-2.5 pr-10 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowSignUpConfirmPassword((v) => !v)}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-on-surface-variant hover:text-on-surface"
+                aria-label={showSignUpConfirmPassword ? 'Hide password' : 'Show password'}
+              >
+                <span className="material-symbols-outlined text-[18px]">
+                  {showSignUpConfirmPassword ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
+            </div>
             <div className="space-y-1.5">
               <input
                 type="text"

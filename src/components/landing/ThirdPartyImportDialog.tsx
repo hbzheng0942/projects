@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useFileUpload } from '../../hooks/useFileUpload'
 import { useStore } from '../../store'
+import { useAuth } from '../../lib/auth/AuthProvider'
 import {
   ProviderApiError,
   createStravaAuthorizeUrl,
@@ -156,7 +157,9 @@ export function ThirdPartyImportDialog({
   onSingleSuccess,
   onMultiSuccess,
 }: ThirdPartyImportDialogProps) {
+  const { user } = useAuth()
   const uploadMode = useStore((s) => s.uploadMode)
+  const setAuthGateOpen = useStore((s) => s.setAuthGateOpen)
   const { handleFile, handleFiles } = useFileUpload({ onSuccess: onSingleSuccess, onMultiSuccess })
 
   const [step, setStep] = useState<Step>('source')
@@ -177,6 +180,8 @@ export function ThirdPartyImportDialog({
   const [nextCursor, setNextCursor] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [errorCode, setErrorCode] = useState<string | null>(null)
+  const [showPassword, setShowPassword] = useState(false)
 
   const providerMeta = useMemo(
     () => PROVIDERS.find((p) => p.id === selectedProvider) ?? null,
@@ -196,6 +201,7 @@ export function ThirdPartyImportDialog({
     if (!open) return
     setStep('source')
     setError(null)
+    setErrorCode(null)
     setActivities([])
     setSelectedIds([])
     setNextCursor(null)
@@ -208,12 +214,15 @@ export function ThirdPartyImportDialog({
     setPassword(saved.password)
     setRememberCredential(Boolean(saved.username || saved.password))
     setAcceptedNotice(false)
+    setShowPassword(false)
     setError(null)
+    setErrorCode(null)
   }, [selectedProvider])
 
   const handleProviderError = useCallback((provider: ProviderId, err: unknown) => {
     const known = err instanceof ProviderApiError ? err : new ProviderApiError('Unexpected provider error.')
     setError(known.message)
+    setErrorCode(known.code)
     setStatusByProvider((s) => ({
       ...s,
       [provider]: known.code === 'rate_limited' ? 'rate_limited' : 'unavailable',
@@ -223,6 +232,7 @@ export function ThirdPartyImportDialog({
   const loadActivities = useCallback(async (provider: ProviderId, cursor?: string | null) => {
     setLoading(true)
     setError(null)
+    setErrorCode(null)
     try {
       const data = await listProviderActivities(provider, cursor)
       setActivities((prev) => (cursor ? [...prev, ...data.items] : data.items))
@@ -293,6 +303,7 @@ export function ThirdPartyImportDialog({
 
     setLoading(true)
     setError(null)
+    setErrorCode(null)
     try {
       await loginProvider(selectedProvider, { username: username.trim(), password })
       if (rememberCredential) {
@@ -313,6 +324,7 @@ export function ThirdPartyImportDialog({
     if (!selectedProvider) return
     setLoading(true)
     setError(null)
+    setErrorCode(null)
     try {
       await refreshStravaToken()
       setStatusByProvider((s) => ({ ...s, [selectedProvider]: 'ready' }))
@@ -354,6 +366,7 @@ export function ThirdPartyImportDialog({
 
     setLoading(true)
     setError(null)
+    setErrorCode(null)
     const files: File[] = []
     const failed: Array<{ id: string; reason: string }> = []
 
@@ -412,6 +425,12 @@ export function ThirdPartyImportDialog({
                   key={provider.id}
                   type="button"
                   onClick={() => {
+                    if (!user) {
+                      setError('Please sign in first.')
+                      setErrorCode('not_authenticated')
+                      setAuthGateOpen(true)
+                      return
+                    }
                     setSelectedProvider(provider.id)
                     setStep('auth')
                   }}
@@ -464,16 +483,28 @@ export function ThirdPartyImportDialog({
                     placeholder="请输入账号"
                     className="w-full px-3 py-3 rounded-lg bg-surface-container-highest border border-white/10 text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary"
                   />
-                  <input
-                    type="password"
-                    id={`provider-password-${selectedProvider ?? 'unknown'}`}
-                    name={`provider_password_${selectedProvider ?? 'unknown'}`}
-                    autoComplete={`section-${autofillSectionToken} current-password`}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="请输入密码"
-                    className="w-full px-3 py-3 rounded-lg bg-surface-container-highest border border-white/10 text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary"
-                  />
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      id={`provider-password-${selectedProvider ?? 'unknown'}`}
+                      name={`provider_password_${selectedProvider ?? 'unknown'}`}
+                      autoComplete={`section-${autofillSectionToken} current-password`}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="请输入密码"
+                      className="w-full px-3 py-3 pr-10 rounded-lg bg-surface-container-highest border border-white/10 text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-on-surface-variant hover:text-on-surface"
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      <span className="material-symbols-outlined text-[18px]">
+                        {showPassword ? 'visibility_off' : 'visibility'}
+                      </span>
+                    </button>
+                  </div>
 
                   <label className="flex items-center gap-2 text-xs text-on-surface-variant">
                     <input
@@ -586,8 +617,18 @@ export function ThirdPartyImportDialog({
           )}
 
           {error && (
-            <div className="mt-4 p-3 rounded-md bg-error-container/20 border border-error/30 text-error text-sm font-headline">
-              {error}
+            <div className="mt-4 p-3 rounded-md bg-error-container/20 border border-error/30 text-error text-sm font-headline space-y-2">
+              <p>{error}</p>
+              {errorCode === 'not_authenticated' && (
+                <button
+                  type="button"
+                  onClick={() => setAuthGateOpen(true)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-error/40 text-error hover:bg-error/10"
+                >
+                  <span className="material-symbols-outlined text-[16px]">login</span>
+                  Sign in
+                </button>
+              )}
             </div>
           )}
         </div>

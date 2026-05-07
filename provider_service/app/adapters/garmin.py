@@ -82,6 +82,8 @@ class GarminProvider:
         self._sso_base = CN_SSO_BASE if is_cn else "https://sso.garmin.com"
         self._api_base = CN_API_BASE if is_cn else API_BASE
         self._di_url = CN_DI_URL if is_cn else DI_TOKEN_URL
+        # CN SSO 需要配套 .cn 的 service URL
+        self._service_url = "https://mobile.integration.garmin.cn/gcm/android" if is_cn else MOBILE_SSO_SERVICE_URL
 
     # ── 登录 ──
 
@@ -94,7 +96,7 @@ class GarminProvider:
                 f"{self._sso_base}/mobile/sso/en_US/sign-in",
                 params={
                     "clientId": MOBILE_SSO_CLIENT_ID,
-                    "service": MOBILE_SSO_SERVICE_URL,
+                    "service": self._service_url,
                 },
                 headers={
                     "User-Agent": MOBILE_UA,
@@ -116,7 +118,7 @@ class GarminProvider:
                 params={
                     "clientId": MOBILE_SSO_CLIENT_ID,
                     "locale": "en-US",
-                    "service": MOBILE_SSO_SERVICE_URL,
+                    "service": self._service_url,
                 },
                 headers={
                     "User-Agent": MOBILE_UA,
@@ -159,6 +161,7 @@ class GarminProvider:
             raise ProviderError(f"Garmin login failed: {err}", "auth_failed")
 
     def _exchange_ticket(self, service_ticket: str) -> dict:
+        last_err = ""
         for client_id in DI_CLIENT_IDS:
             try:
                 r = cffi_requests.post(
@@ -172,11 +175,12 @@ class GarminProvider:
                         "client_id": client_id,
                         "service_ticket": service_ticket,
                         "grant_type": DI_GRANT_TYPE,
-                        "service_url": MOBILE_SSO_SERVICE_URL,
+                        "service_url": self._service_url,
                     },
                     timeout=30,
                 )
                 if not r.ok:
+                    last_err = f"{client_id}: {r.status_code} {r.text[:200]}"
                     continue
                 data = r.json()
                 return {
@@ -185,9 +189,10 @@ class GarminProvider:
                     "client_id": client_id,
                     "is_cn": self.is_cn,
                 }
-            except Exception:
+            except Exception as e:
+                last_err = f"{client_id}: {e}"
                 continue
-        raise ProviderError("Garmin DI token exchange failed", "auth_failed")
+        raise ProviderError(f"Garmin DI token exchange failed: {last_err}", "auth_failed")
 
     # ── Token 刷新 ──
 

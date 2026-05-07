@@ -35,6 +35,8 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
+const PROFILE_SELECT =
+  'id, display_name, avatar_url, tier, subscription_status, subscription_end_at, subscription_plan, invite_trial_code, invite_trial_used_at'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
@@ -50,35 +52,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function fetchProfile(user: User | null) {
-    if (!user) {
-      setProfile(null)
-      return
-    }
-    await syncMembershipState()
+  async function loadProfileByUserId(uid: string): Promise<Profile | null> {
     const { data, error } = await supabase
       .from('profiles')
-      .select(
-        'id, display_name, avatar_url, tier, subscription_status, subscription_end_at, subscription_plan, invite_trial_code, invite_trial_used_at',
-      )
-      .eq('id', user.id)
+      .select(PROFILE_SELECT)
+      .eq('id', uid)
       .single()
     if (error) {
       console.warn('[trailsnap] failed to fetch profile:', error.message)
-      setProfile(null)
-      return
+      return null
     }
-    setProfile(data as Profile)
+    return data as Profile
   }
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
-      if (!data.session?.user) {
-        setLoading(false)
-        return
-      }
-      fetchProfile(data.session.user).finally(() => setLoading(false))
+      setLoading(false)
     })
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s)
@@ -95,21 +85,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return
       }
       try {
+        // Fast path: read current profile first so UI tier updates immediately.
+        const current = await loadProfileByUserId(userId)
+        if (!cancelled) setProfile(current)
+
+        // Slow path: refresh membership state in background, then reconcile profile.
         await syncMembershipState()
-        const { data, error } = await supabase
-          .from('profiles')
-          .select(
-            'id, display_name, avatar_url, tier, subscription_status, subscription_end_at, subscription_plan, invite_trial_code, invite_trial_used_at',
-          )
-          .eq('id', userId)
-          .single()
+        const refreshed = await loadProfileByUserId(userId)
         if (cancelled) return
-        if (error) {
-          console.warn('[trailsnap] failed to fetch profile:', error.message)
-          setProfile(null)
-          return
-        }
-        setProfile(data as Profile)
+        if (refreshed) setProfile(refreshed)
       } catch {
         if (!cancelled) setProfile(null)
       }
@@ -216,7 +200,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.log('[trailsnap] signOut end')
     },
     refreshProfile: async () => {
-      await fetchProfile(session?.user ?? null)
+      const user = session?.user ?? null
+      if (!user) {
+        setProfile(null)
+        return
+      }
+      const current = await loadProfileByUserId(user.id)
+      setProfile(current)
+      await syncMembershipState()
+      const refreshed = await loadProfileByUserId(user.id)
+      setProfile(refreshed)
     },
   }
 
