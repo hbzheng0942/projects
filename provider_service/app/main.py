@@ -91,6 +91,17 @@ async def provider_auth_login(
             status_code=404,
             detail={"code": "provider_not_found", "message": str(err), "retryable": False},
         )
+    
+    # ── 新增：先尝试刷新已有 token，避免不必要的 SSO 登录触发限流 ──
+    existing = load_provider_session(user_id, provider)
+    if existing and existing.get("access_token"):
+        try:
+            refreshed = adapter._refresh_token(dict(existing))
+            save_provider_session(user_id, provider, refreshed, status="ready")
+            return {"ok": True}
+        except Exception:
+            pass  # refresh 失败，继续走完整登录
+    
     try:
         session = await adapter.login(body.username, body.password)
         save_provider_session(user_id, provider, session, status="ready")

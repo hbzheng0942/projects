@@ -182,6 +182,7 @@ export function ThirdPartyImportDialog({
     () => PROVIDERS.find((p) => p.id === selectedProvider) ?? null,
     [selectedProvider],
   )
+  const autofillSectionToken = (selectedProvider ?? 'provider').replace(/[^a-z0-9]/gi, '')
   const activityIds = useMemo(() => activities.map((a) => a.id), [activities])
   const isAllSelected = useMemo(
     () =>
@@ -386,9 +387,6 @@ export function ThirdPartyImportDialog({
   return (
     <div
       className="fixed inset-0 z-[90] bg-black/70 backdrop-blur-sm flex items-center justify-center px-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
-      }}
     >
       <div
         className="w-full max-w-[560px] rounded-2xl border border-white/10 bg-surface-container-low shadow-2xl"
@@ -460,7 +458,7 @@ export function ThirdPartyImportDialog({
                     type="text"
                     id={`provider-username-${selectedProvider ?? 'unknown'}`}
                     name={`provider_username_${selectedProvider ?? 'unknown'}`}
-                    autoComplete={`section-${selectedProvider ?? 'provider'} username`}
+                    autoComplete={`section-${autofillSectionToken} username`}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="请输入账号"
@@ -470,7 +468,7 @@ export function ThirdPartyImportDialog({
                     type="password"
                     id={`provider-password-${selectedProvider ?? 'unknown'}`}
                     name={`provider_password_${selectedProvider ?? 'unknown'}`}
-                    autoComplete={`section-${selectedProvider ?? 'provider'} current-password`}
+                    autoComplete={`section-${autofillSectionToken} current-password`}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="请输入密码"
