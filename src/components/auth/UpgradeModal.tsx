@@ -45,9 +45,9 @@ const FEATURE_COPY: Record<string, { title: string; body: string }> = {
 }
 
 const PLAN_OPTIONS: Array<{ cycle: BillingCycle; label: string; price: string; hint: string }> = [
-  { cycle: 'monthly', label: 'Monthly', price: 'RMB 5', hint: 'Flexible billing' },
-  { cycle: 'annual', label: 'Annual', price: 'RMB 29', hint: 'Best for frequent creators' },
-  { cycle: 'lifetime', label: 'Lifetime', price: 'RMB 99', hint: 'One-time unlock' },
+  { cycle: 'monthly', label: 'Monthly', price: 'RMB 3', hint: 'Flexible billing' },
+  { cycle: 'annual', label: 'Annual', price: 'RMB 19', hint: 'Best for frequent creators' },
+  { cycle: 'lifetime', label: 'Lifetime', price: 'RMB 49', hint: 'One-time unlock' },
 ]
 
 const INVITE_EXPIRY_LABEL = '2026-05-24 23:59'

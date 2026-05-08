@@ -187,6 +187,16 @@ export function ThirdPartyImportDialog({
     () => PROVIDERS.find((p) => p.id === selectedProvider) ?? null,
     [selectedProvider],
   )
+  const isGarminProvider = selectedProvider === 'garmin_cn' || selectedProvider === 'garmin_global'
+  const showGarminLimitNotice = Boolean(
+    isGarminProvider &&
+      error &&
+      (
+        errorCode === 'rate_limited' ||
+        errorCode === 'network_error' ||
+        /(?:\b429\b|limit|rate|proxy|抓包)/i.test(error)
+      ),
+  )
   const autofillSectionToken = (selectedProvider ?? 'provider').replace(/[^a-z0-9]/gi, '')
   const activityIds = useMemo(() => activities.map((a) => a.id), [activities])
   const isAllSelected = useMemo(
@@ -629,6 +639,35 @@ export function ThirdPartyImportDialog({
                   Sign in
                 </button>
               )}
+            </div>
+          )}
+
+          {showGarminLimitNotice && (
+            <div className="mt-4 p-3 rounded-md border border-amber-400/45 bg-amber-500/10 text-amber-200 text-sm space-y-2">
+              <p className="font-headline">
+                Garmin 代理登录当前可能触发平台限流（Limit）。建议临时改用本地文件上传，或先通过 Strava 授权导入。
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-3 py-1.5 rounded-md border border-amber-300/45 hover:bg-amber-300/10"
+                >
+                  改用本地上传
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedProvider('strava')
+                    setStep('auth')
+                    setError(null)
+                    setErrorCode(null)
+                  }}
+                  className="px-3 py-1.5 rounded-md border border-amber-300/45 hover:bg-amber-300/10"
+                >
+                  改用 Strava 授权
+                </button>
+              </div>
             </div>
           )}
         </div>

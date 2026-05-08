@@ -123,6 +123,30 @@ export const MAP_STYLES: Record<MapStyleId, { url: string; label: string }> = {
     url: '/styles/moonlight.json',
     label: 'Moonlight',
   },
+  'sepia-antique': {
+    url: '/styles/sepia-antique.json',
+    label: 'Sepia Antique',
+  },
+  'parchment-fade': {
+    url: '/styles/parchment-fade.json',
+    label: 'Parchment Fade',
+  },
+  'voltage-red': {
+    url: '/styles/voltage-red.json',
+    label: 'Voltage Red',
+  },
+  'noir-signal': {
+    url: '/styles/noir-signal.json',
+    label: 'Noir Signal',
+  },
+  'cyanotype-grid': {
+    url: '/styles/atelier/cyanotype-grid.json',
+    label: 'Cyanotype Grid',
+  },
+  'harbor-gold': {
+    url: '/styles/atelier/harbor-gold.json',
+    label: 'Harbor Gold',
+  },
   decimal: {
     url: '/styles/decimal.json',
     label: 'Decimal',

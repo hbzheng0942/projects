@@ -68,6 +68,9 @@ export function FlyoutPanel() {
             'midnight-aureole',
             'sandstormink',
             'odyssey',
+            'voltage-red',
+            'noir-signal',
+            'harbor-gold',
           ].includes(id)
         }
         if (mapFilter === 'Light') {
@@ -92,11 +95,24 @@ export function FlyoutPanel() {
             'icy-violet',
             'decimal',
             'lavender-print',
+            'sepia-antique',
+            'parchment-fade',
+            'cyanotype-grid',
           ].includes(id)
         }
         if (mapFilter === 'Topo') return ['outdoors', 'blueprint', 'odyssey', 'soviet-cartography'].includes(id)
         if (mapFilter === 'Print') {
-          return ['blueprint', 'whiteprint', 'blackprint', 'decimal', 'lavender-print', 'soviet-cartography'].includes(id)
+          return [
+            'blueprint',
+            'whiteprint',
+            'blackprint',
+            'decimal',
+            'lavender-print',
+            'soviet-cartography',
+            'sepia-antique',
+            'parchment-fade',
+            'cyanotype-grid',
+          ].includes(id)
         }
         return [
           'copper-oxide',
@@ -110,6 +126,10 @@ export function FlyoutPanel() {
           'aureole',
           'midnight-aureole',
           'sandstormink',
+          'voltage-red',
+          'noir-signal',
+          'harbor-gold',
+          'cyanotype-grid',
         ].includes(id)
       }),
     [mapFilter],

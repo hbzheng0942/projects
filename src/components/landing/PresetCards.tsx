@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import mapboxgl from '../../lib/mapbox'
-import bbox from '@turf/bbox'
 import { useFileUpload } from '../../hooks/useFileUpload'
 import { MAP_STYLES } from '../../lib/constants'
 import { useStore } from '../../store'
 import type { ActivityData } from '../../types/activity'
 import type { StylePresetId } from '../../templates/types'
 import type { MapStyleId } from '../../types/canvas'
+import { refitTrail } from '../editor-v2/canvas-v2/trailLayers'
+import { STYLE_PRESETS } from '../../templates/presets'
+
+// Internal map renders at this fixed size (matches a 1:1 canvas) then scales down via CSS.
+const MAP_INTERNAL_SIZE = 600
+
+const PRESET_IDS: StylePresetId[] = ['midnight', 'sunrise', 'moonlight', 'neon-grid', 'decimal', 'paper']
 
 const PRESET_CONFIGS: {
   id: StylePresetId
@@ -17,68 +23,23 @@ const PRESET_CONFIGS: {
   glowIntensity: number
   bg: string
   accentColor: string
-}[] = [
-  {
-    id: 'midnight',
-    name: 'MIDNIGHT',
-    mapStyle: 'noir',
-    trailColor: '#00FF88',
-    thickness: 3,
-    glowIntensity: 3.5,
-    bg: '#0a0a0f',
-    accentColor: '#00FF88',
-  },
-  {
-    id: 'sunrise',
-    name: 'SUNRISE',
-    mapStyle: 'outdoors',
-    trailColor: '#F59E0B',
-    thickness: 3,
-    glowIntensity: 2,
-    bg: '#16120a',
-    accentColor: '#F59E0B',
-  },
-  {
-    id: 'moonlight',
-    name: 'MOONLIGHT',
-    mapStyle: 'moonlight',
-    trailColor: '#8BE9FD',
-    thickness: 3,
-    glowIntensity: 2.5,
-    bg: '#0B1020',
-    accentColor: '#8BE9FD',
-  },
-  {
-    id: 'neon',
-    name: 'NEON',
-    mapStyle: 'dark',
-    trailColor: '#E8FF65',
-    thickness: 3,
-    glowIntensity: 3,
-    bg: '#0A0A10',
-    accentColor: '#E8FF65',
-  },
-  {
-    id: 'decimal',
-    name: 'DECIMAL',
-    mapStyle: 'decimal',
-    trailColor: '#FFFFFF',
-    thickness: 3,
-    glowIntensity: 2,
-    bg: '#101014',
-    accentColor: '#FFFFFF',
-  },
-  {
-    id: 'paper',
-    name: 'PAPER MAP',
-    mapStyle: 'monochrome',
-    trailColor: '#111111',
-    thickness: 3,
-    glowIntensity: 0,
-    bg: '#F5F3EE',
-    accentColor: '#111111',
-  },
-]
+}[] = PRESET_IDS.map((id) => {
+  const p = STYLE_PRESETS[id]
+  const bg =
+    p.background.type === 'solid'
+      ? p.background.solidColor
+      : p.background.gradientColors?.[0] ?? p.background.solidColor
+  return {
+    id,
+    name: p.name.toUpperCase(),
+    mapStyle: p.mapStyle,
+    trailColor: p.trail.color,
+    thickness: p.trail.thickness,
+    glowIntensity: p.trail.glowIntensity,
+    bg,
+    accentColor: p.typography.primaryColor,
+  }
+})
 
 interface MiniMapProps {
   activity: ActivityData
@@ -87,33 +48,45 @@ interface MiniMapProps {
 }
 
 function MiniMap({ activity, config, instanceId }: MiniMapProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const mapInnerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const [loaded, setLoaded] = useState(false)
-  const canRenderMap = true
+  const [scale, setScale] = useState(1)
+
+  // Measure the card container and compute the CSS scale to shrink MAP_INTERNAL_SIZE down to it.
+  useEffect(() => {
+    const el = wrapperRef.current
+    if (!el) return
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0].contentRect.width
+      if (w > 0) setScale(w / MAP_INTERNAL_SIZE)
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   useEffect(() => {
-    if (!canRenderMap) {
-      setLoaded(true)
-      return
-    }
-    if (!containerRef.current) return
-    containerRef.current.innerHTML = ''
+    const inner = mapInnerRef.current
+    if (!inner) return
+    inner.innerHTML = ''
 
     let map: mapboxgl.Map
     try {
       map = new mapboxgl.Map({
-        container: containerRef.current,
+        container: inner,
         style: MAP_STYLES[config.mapStyle].url,
         center: activity.geojson.geometry.coordinates[0] as [number, number],
         zoom: 10,
         preserveDrawingBuffer: true,
         attributionControl: false,
         interactive: false,
-      })
+        antialias: true,
+        fadeDuration: 0,
+        pixelRatio: Math.max(2, Math.min(3, window.devicePixelRatio || 1)),
+      } as any)
     } catch (err) {
       console.warn('[PresetCards] map preview disabled:', err)
-      if (containerRef.current) containerRef.current.innerHTML = ''
       setLoaded(true)
       return
     }
@@ -121,15 +94,10 @@ function MiniMap({ activity, config, instanceId }: MiniMapProps) {
     map.on('style.load', () => {
       for (const layer of map.getStyle().layers ?? []) {
         if (layer.type !== 'symbol') continue
-        try {
-          map.setLayoutProperty(layer.id, 'visibility', 'none')
-        } catch {
-          // ignored: non-toggleable symbol layers
-        }
+        try { map.setLayoutProperty(layer.id, 'visibility', 'none') } catch { /* ignored */ }
       }
 
       if (map.getSource('trail-' + instanceId)) return
-
       map.addSource('trail-' + instanceId, { type: 'geojson', data: activity.geojson })
 
       if (config.glowIntensity > 0) {
@@ -139,13 +107,12 @@ function MiniMap({ activity, config, instanceId }: MiniMapProps) {
           source: 'trail-' + instanceId,
           paint: {
             'line-color': config.trailColor,
-            'line-width': config.thickness * 6,
+            'line-width': config.thickness * 4,
             'line-opacity': 0.04 * config.glowIntensity,
             'line-blur': config.thickness * 3,
           },
           layout: { 'line-cap': 'round', 'line-join': 'round' },
         })
-
         map.addLayer({
           id: 'trail-glow-' + instanceId,
           type: 'line',
@@ -172,48 +139,34 @@ function MiniMap({ activity, config, instanceId }: MiniMapProps) {
         layout: { 'line-cap': 'round', 'line-join': 'round' },
       })
 
-      const bounds = bbox(activity.geojson)
-      const w = containerRef.current?.offsetWidth ?? 300
-      const h = containerRef.current?.offsetHeight ?? 300
-      const pad = Math.max(16, Math.min(w, h) * 0.1)
-      map.fitBounds(
-        [[bounds[0], bounds[1]], [bounds[2], bounds[3]]],
-        { padding: pad, duration: 0 },
-      )
-
-      setLoaded(true)
+      map.resize()
+      map.once('idle', () => {
+        refitTrail(map, activity, MAP_INTERNAL_SIZE, MAP_INTERNAL_SIZE)
+        setLoaded(true)
+      })
     })
 
     mapRef.current = map
-
-    return () => {
-      map.remove()
-      mapRef.current = null
-    }
+    return () => { map.remove(); mapRef.current = null }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activity, canRenderMap, config.mapStyle, config.glowIntensity, config.thickness, config.trailColor, instanceId])
+  }, [activity, config.mapStyle, config.glowIntensity, config.thickness, config.trailColor, instanceId])
 
   return (
-    <div className="relative w-full h-full">
-      {canRenderMap ? (
-        <div
-          ref={containerRef}
-          className="w-full h-full"
-          style={{ opacity: loaded ? 1 : 0, transition: 'opacity 0.6s ease' }}
-        />
-      ) : (
-        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <polyline
-            points="8,76 20,72 32,67 46,58 60,52 74,38 86,24 92,14"
-            fill="none"
-            stroke={config.trailColor}
-            strokeWidth={Math.max(1.8, config.thickness * 0.85)}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity={0.9}
-          />
-        </svg>
-      )}
+    // Outer wrapper fills the card slot and clips the scaled-down map.
+    <div ref={wrapperRef} className="relative w-full h-full overflow-hidden">
+      {/* Fixed-size inner div rendered at MAP_INTERNAL_SIZE, scaled down to card size. */}
+      <div
+        style={{
+          width: MAP_INTERNAL_SIZE,
+          height: MAP_INTERNAL_SIZE,
+          transform: `scale(${scale})`,
+          transformOrigin: 'top left',
+          opacity: loaded ? 1 : 0,
+          transition: 'opacity 0.6s ease',
+        }}
+      >
+        <div ref={mapInnerRef} style={{ width: '100%', height: '100%' }} />
+      </div>
       {!loaded && (
         <div
           className="absolute inset-0 flex items-center justify-center"
@@ -260,7 +213,7 @@ export function PresetCards({ onSuccess }: PresetCardsProps = {}) {
   useEffect(() => {
     async function fetchSample() {
       try {
-        const resp = await fetch('/sample-data/sample.fit')
+        const resp = await fetch('/sample-data/sample.fit', { cache: 'no-store' })
         const buf = await resp.arrayBuffer()
         const blob = new Blob([buf], { type: 'application/octet-stream' })
         const file = new File([blob], 'sample.fit', { type: 'application/octet-stream' })
@@ -273,7 +226,7 @@ export function PresetCards({ onSuccess }: PresetCardsProps = {}) {
         console.error('Failed to load sample FIT:', err)
         // Fallback to GPX
         try {
-          const resp = await fetch('/sample-data/sample-ride.gpx')
+          const resp = await fetch('/sample-data/sample-ride.gpx', { cache: 'no-store' })
           const text = await resp.text()
           const blob = new Blob([text], { type: 'application/gpx+xml' })
           const file = new File([blob], 'sample-ride.gpx', { type: 'application/gpx+xml' })

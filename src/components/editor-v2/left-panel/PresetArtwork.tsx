@@ -1,5 +1,10 @@
-import type { StylePreset } from '../../../templates/types'
+import { TEMPLATES } from '../../../templates/templates'
+import type { StylePreset, TemplateId } from '../../../templates/types'
 import type { UploadMode } from '../../../types/activitySet'
+
+function isTemplateId(value: string | undefined): value is TemplateId {
+  return !!value && value in TEMPLATES
+}
 
 export function PresetArtwork({
   preset,
@@ -20,81 +25,45 @@ export function PresetArtwork({
     fill: 'none',
   }
 
+  const singleSlots = uploadMode === 'single' && isTemplateId(hint) ? TEMPLATES[hint].layouts['3:4'].slots : null
+  const mapSlot = singleSlots?.find((slot) => slot.role === 'map')
+
   return (
     <svg className={className} viewBox="0 0 100 100" preserveAspectRatio="none">
-      {uploadMode === 'single' && hint === 'cinematic-band' && (
+      {singleSlots && (
         <>
-          <rect x="8" y="10" width="40" height="10" rx="2" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)" />
-          <rect x="8" y="34" width="84" height="28" rx="2" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)" />
-          <path d="M8 78 L22 72 L36 67 L50 58 L66 48 L80 37 L92 22" {...line} />
-          <rect x="8" y="84" width="20" height="4" rx="2" fill="rgba(255,255,255,0.18)" />
-          <rect x="40" y="84" width="20" height="4" rx="2" fill="rgba(255,255,255,0.18)" />
-          <rect x="72" y="84" width="20" height="4" rx="2" fill="rgba(255,255,255,0.18)" />
-        </>
-      )}
-      {uploadMode === 'single' && hint === 'horizon-strip' && (
-        <>
-          <rect x="8" y="18" width="84" height="12" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
-          <rect x="8" y="40" width="84" height="18" rx="2" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)" />
-          <path d="M10 72 L28 70 L44 64 L60 55 L76 42 L92 28" {...line} />
-          <rect x="8" y="82" width="28" height="5" rx="2" fill="rgba(255,255,255,0.18)" />
-        </>
-      )}
-      {uploadMode === 'single' && hint === 'terrain-ledger' && (
-        <>
-          <rect x="8" y="12" width="84" height="10" rx="2" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)" />
-          {Array.from({ length: 4 }).map((_, i) => (
-            <rect key={i} x="8" y={30 + i * 12} width="84" height="7" rx="2" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.13)" />
-          ))}
-          <path d="M12 80 L24 74 L36 69 L50 60 L66 49 L80 38" {...line} />
-        </>
-      )}
-      {uploadMode === 'single' && hint === 'minimal' && (
-        <>
-          <path d="M16 74 L34 66 L52 54 L68 38 L84 22" {...line} />
-          <rect x="12" y="14" width="20" height="5" rx="2" fill="rgba(255,255,255,0.18)" />
-          <rect x="68" y="82" width="20" height="4" rx="2" fill="rgba(255,255,255,0.12)" />
-        </>
-      )}
-      {uploadMode === 'single' && hint === 'diagonal-hero' && (
-        <>
-          <polygon points="8,78 8,22 54,22 92,60 92,78" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)" />
-          <path d="M12 72 L28 64 L40 54 L56 44 L72 34 L88 24" {...line} />
-          <rect x="10" y="10" width="22" height="5" rx="2" fill="rgba(255,255,255,0.18)" />
-        </>
-      )}
-      {uploadMode === 'single' && hint === 'postcard' && (
-        <>
-          <rect x="10" y="18" width="58" height="36" rx="2" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.13)" />
-          <rect x="72" y="24" width="18" height="10" rx="2" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)" />
-          <path d="M14 70 L28 66 L42 58 L56 47 L70 39 L86 30" {...line} />
-          <rect x="10" y="82" width="26" height="4" rx="2" fill="rgba(255,255,255,0.16)" />
-        </>
-      )}
-      {uploadMode === 'single' && hint === 'route-chip' && (
-        <>
-          <rect x="8" y="18" width="34" height="22" rx="2" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.13)" />
-          <rect x="50" y="22" width="38" height="10" rx="2" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)" />
-          <path d="M10 74 L24 71 L36 66 L50 58 L66 48 L82 34" {...line} />
-          <rect x="50" y="38" width="28" height="7" rx="2" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.13)" />
-        </>
-      )}
-      {uploadMode === 'single' && hint === 'atlas-grid' && (
-        <>
-          <rect x="8" y="10" width="84" height="9" rx="2" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)" />
-          {Array.from({ length: 6 }).map((_, i) => {
-            const col = i % 3
-            const row = Math.floor(i / 3)
-            return <rect key={i} x={8 + col * 28} y={28 + row * 20} width="20" height="14" rx="2" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.13)" />
+          {singleSlots.map((slot, idx) => {
+            const x = slot.rect.x * 100
+            const y = slot.rect.y * 100
+            const w = slot.rect.w * 100
+            const h = slot.rect.h * 100
+            const fill =
+              slot.role === 'map'
+                ? 'rgba(255,255,255,0.10)'
+                : slot.role === 'hero'
+                  ? 'rgba(255,255,255,0.16)'
+                  : slot.role === 'secondary'
+                    ? 'rgba(255,255,255,0.10)'
+                    : 'rgba(255,255,255,0.08)'
+            return (
+              <rect
+                key={`${slot.id}-${idx}`}
+                x={x}
+                y={y}
+                width={w}
+                height={h}
+                rx="2"
+                fill={fill}
+                stroke="rgba(255,255,255,0.18)"
+              />
+            )
           })}
-        </>
-      )}
-      {uploadMode === 'single' && hint === 'pulse-columns' && (
-        <>
-          <rect x="10" y="18" width="18" height="48" rx="2" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.13)" />
-          <rect x="41" y="18" width="18" height="48" rx="2" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.13)" />
-          <rect x="72" y="18" width="18" height="48" rx="2" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.13)" />
-          <path d="M10 78 L24 72 L38 62 L52 54 L68 46 L90 28" {...line} />
+          {mapSlot && (
+            <path
+              d={`M ${mapSlot.rect.x * 100 + mapSlot.rect.w * 100 * 0.08} ${mapSlot.rect.y * 100 + mapSlot.rect.h * 100 * 0.82} L ${mapSlot.rect.x * 100 + mapSlot.rect.w * 100 * 0.24} ${mapSlot.rect.y * 100 + mapSlot.rect.h * 100 * 0.74} L ${mapSlot.rect.x * 100 + mapSlot.rect.w * 100 * 0.40} ${mapSlot.rect.y * 100 + mapSlot.rect.h * 100 * 0.66} L ${mapSlot.rect.x * 100 + mapSlot.rect.w * 100 * 0.56} ${mapSlot.rect.y * 100 + mapSlot.rect.h * 100 * 0.52} L ${mapSlot.rect.x * 100 + mapSlot.rect.w * 100 * 0.72} ${mapSlot.rect.y * 100 + mapSlot.rect.h * 100 * 0.36} L ${mapSlot.rect.x * 100 + mapSlot.rect.w * 100 * 0.90} ${mapSlot.rect.y * 100 + mapSlot.rect.h * 100 * 0.20}`}
+              {...line}
+            />
+          )}
         </>
       )}
 
@@ -182,7 +151,7 @@ export function PresetArtwork({
           <rect x="66" y="52" width="26" height="12" rx="2" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.15)" />
         </>
       )}
-      {!hint && <polyline points="8,78 20,70 34,66 48,60 62,54 74,42 84,28 92,16" {...line} />}
+      {!singleSlots && !hint && <polyline points="8,78 20,70 34,66 48,60 62,54 74,42 84,28 92,16" {...line} />}
     </svg>
   )
 }

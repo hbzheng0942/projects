@@ -59,6 +59,12 @@ export const PRO_ONLY_MAP_STYLES: MapStyleId[] = [
   'soviet-cartography',
   'tea-house',
   'moonlight',
+  'sepia-antique',
+  'parchment-fade',
+  'voltage-red',
+  'noir-signal',
+  'cyanotype-grid',
+  'harbor-gold',
   'decimal',
   'odyssey',
 ]

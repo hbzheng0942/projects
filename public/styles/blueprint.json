@@ -1,13 +1,8 @@
 {
   "version": 8,
   "name": "Blackprint MapLibre (OpenMapTiles)",
-  "metadata": {
-    "maputnik:renderer": "mlgljs"
-  },
-  "center": [
-    121.4737,
-    31.2304
-  ],
+  "metadata": {"maputnik:renderer": "mlgljs"},
+  "center": [121.4737, 31.2304],
   "zoom": 9.8,
   "bearing": 0,
   "pitch": 0,
@@ -23,28 +18,21 @@
     {
       "id": "background",
       "type": "background",
-      "paint": {
-        "background-color": " #405cb1"
-      }
+      "paint": {"background-color": " #405cb1"}
     },
     {
       "id": "water",
       "type": "fill",
       "source": "openmaptiles",
       "source-layer": "water",
-      "paint": {
-        "fill-color": "rgba(255, 255, 255, 1)"
-      }
+      "paint": {"fill-color": " #405cb1"}
     },
     {
       "id": "water_gap_width",
       "type": "line",
       "source": "openmaptiles",
       "source-layer": "water",
-      "paint": {
-        "line-color": "rgba(255, 255, 255, 1)",
-        "line-width": 0.3
-      }
+      "paint": {"line-color": "rgba(255, 255, 255, 1)", "line-width": 0.3}
     },
     {
       "id": "aeroway",
@@ -54,13 +42,8 @@
       "paint": {
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           10,
           0.3,
           18,
@@ -77,25 +60,13 @@
       "source-layer": "transportation",
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "in",
-          "class",
-          "path"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["in", "class", "path"]
       ],
       "paint": {
         "line-color": "#e4eaf6",
         "line-gap-width": 0,
-        "line-dasharray": [
-          1,
-          0.6
-        ],
+        "line-dasharray": [1, 0.6],
         "line-width": 0.5
       }
     },
@@ -107,49 +78,19 @@
       "minzoom": 0,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "in",
-          "class",
-          "minor"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["in", "class", "minor"]
       ],
       "layout": {
-        "line-cap": [
-          "step",
-          [
-            "zoom"
-          ],
-          "butt",
-          14,
-          "round"
-        ],
-        "line-join": [
-          "step",
-          [
-            "zoom"
-          ],
-          "miter",
-          14,
-          "round"
-        ],
+        "line-cap": ["step", ["zoom"], "butt", 14, "round"],
+        "line-join": ["step", ["zoom"], "miter", 14, "round"],
         "visibility": "visible"
       },
       "paint": {
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           10,
           0.1,
           13,
@@ -158,12 +99,8 @@
         "line-color": "hsl(220, 50%, 93%)",
         "line-opacity": [
           "interpolate",
-          [
-            "linear"
-          ],
-          [
-            "zoom"
-          ],
+          ["linear"],
+          ["zoom"],
           0,
           1,
           13.9,
@@ -181,50 +118,20 @@
       "minzoom": 0,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "in",
-          "class",
-          "minor"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["in", "class", "minor"]
       ],
       "layout": {
-        "line-cap": [
-          "step",
-          [
-            "zoom"
-          ],
-          "butt",
-          14,
-          "round"
-        ],
-        "line-join": [
-          "step",
-          [
-            "zoom"
-          ],
-          "miter",
-          14,
-          "round"
-        ],
+        "line-cap": ["step", ["zoom"], "butt", 14, "round"],
+        "line-join": ["step", ["zoom"], "miter", 14, "round"],
         "visibility": "visible"
       },
       "paint": {
         "line-color": "rgba(255, 255, 255, 1)",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           12,
           0.5,
           20,
@@ -232,13 +139,8 @@
         ],
         "line-gap-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           12,
           0.5,
           14,
@@ -248,13 +150,8 @@
         ],
         "line-opacity": [
           "interpolate",
-          [
-            "exponential",
-            1
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1],
+          ["zoom"],
           13.9,
           0,
           14,
@@ -270,44 +167,18 @@
       "minzoom": 0,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "in",
-          "class",
-          "minor"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["in", "class", "minor"]
       ],
-      "layout": {
-        "line-cap": "round",
-        "line-join": "round"
-      },
+      "layout": {"line-cap": "round", "line-join": "round"},
       "paint": {
         "line-color": " #405cb1",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           14,
-          [
-            "match",
-            [
-              "get",
-              "class"
-            ],
-            "track",
-            1,
-            0.5
-          ],
+          ["match", ["get", "class"], "track", 1, 0.5],
           18,
           12
         ],
@@ -322,20 +193,8 @@
       "minzoom": 0,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "in",
-          "class",
-          "street",
-          "street_limited",
-          "service",
-          " track"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["in", "class", "street", "street_limited", "service", " track"]
       ],
       "layout": {
         "line-cap": "butt",
@@ -346,13 +205,8 @@
         "line-color": "rgba(255, 255, 255, 1)",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           12,
           0.5,
           20,
@@ -360,13 +214,8 @@
         ],
         "line-gap-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           12,
           0.5,
           14,
@@ -376,13 +225,8 @@
         ],
         "line-opacity": [
           "interpolate",
-          [
-            "exponential",
-            1
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1],
+          ["zoom"],
           13.9,
           0,
           14,
@@ -398,35 +242,16 @@
       "minzoom": 0,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "in",
-          "class",
-          "street",
-          "street_limited",
-          "service"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["in", "class", "street", "street_limited", "service"]
       ],
-      "layout": {
-        "line-cap": "round",
-        "line-join": "round"
-      },
+      "layout": {"line-cap": "round", "line-join": "round"},
       "paint": {
         "line-color": " #405cb1",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           12,
           0.5,
           14,
@@ -445,12 +270,7 @@
       "minzoom": 8,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
+        ["!in", "brunnel", "bridge", "tunnel"],
         [
           "in",
           "class",
@@ -461,21 +281,13 @@
           "tertiary_link"
         ]
       ],
-      "layout": {
-        "line-cap": "butt",
-        "line-join": "round"
-      },
+      "layout": {"line-cap": "butt", "line-join": "round"},
       "paint": {
         "line-color": "rgba(255, 255, 255, 1)",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           4,
           0.3,
           8,
@@ -487,13 +299,8 @@
         ],
         "line-gap-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           12,
           0.5,
           14,
@@ -503,13 +310,8 @@
         ],
         "line-opacity": [
           "interpolate",
-          [
-            "exponential",
-            1
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1],
+          ["zoom"],
           5,
           0.05,
           6,
@@ -527,12 +329,7 @@
       "minzoom": 8,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
+        ["!in", "brunnel", "bridge", "tunnel"],
         [
           "in",
           "class",
@@ -543,21 +340,13 @@
           "tertiary_link"
         ]
       ],
-      "layout": {
-        "line-cap": "round",
-        "line-join": "round"
-      },
+      "layout": {"line-cap": "round", "line-join": "round"},
       "paint": {
         "line-color": " #405cb1",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           12,
           0.5,
           14,
@@ -576,18 +365,8 @@
       "minzoom": 0,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "in",
-          "class",
-          "secondary",
-          "tertiary"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["in", "class", "secondary", "tertiary"]
       ],
       "layout": {
         "line-cap": "butt",
@@ -597,13 +376,8 @@
       "paint": {
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           10,
           0.75,
           18,
@@ -612,13 +386,8 @@
         "line-color": "hsl(220, 50%, 93%)",
         "line-gap-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           5,
           0.1,
           18,
@@ -626,13 +395,8 @@
         ],
         "line-opacity": [
           "interpolate",
-          [
-            "exponential",
-            1
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1],
+          ["zoom"],
           9,
           0.05,
           10.9,
@@ -650,18 +414,8 @@
       "minzoom": 0,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "in",
-          "class",
-          "secondary",
-          "tertiary"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["in", "class", "secondary", "tertiary"]
       ],
       "layout": {
         "line-cap": "round",
@@ -672,13 +426,8 @@
         "line-color": "#405cb1",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           5,
           0.1,
           18,
@@ -686,13 +435,8 @@
         ],
         "line-opacity": [
           "interpolate",
-          [
-            "exponential",
-            1
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1],
+          ["zoom"],
           9,
           0.05,
           10.9,
@@ -710,17 +454,8 @@
       "minzoom": 1,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "==",
-          "class",
-          "primary"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["==", "class", "primary"]
       ],
       "layout": {
         "line-cap": "butt",
@@ -731,13 +466,8 @@
         "line-color": "rgba(255, 255, 255, 1)",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           8,
           1,
           18,
@@ -745,13 +475,8 @@
         ],
         "line-gap-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           5,
           0.75,
           18,
@@ -759,13 +484,8 @@
         ],
         "line-opacity": [
           "interpolate",
-          [
-            "exponential",
-            1
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1],
+          ["zoom"],
           5,
           0,
           6,
@@ -785,18 +505,8 @@
       "minzoom": 3,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "in",
-          "class",
-          "motorway",
-          "trunk"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["in", "class", "motorway", "trunk"]
       ],
       "layout": {
         "line-cap": "butt",
@@ -807,13 +517,8 @@
         "line-color": "rgba(255, 255, 255, 1)",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           8,
           1,
           18,
@@ -821,13 +526,8 @@
         ],
         "line-gap-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           5,
           0.75,
           18,
@@ -835,13 +535,8 @@
         ],
         "line-opacity": [
           "interpolate",
-          [
-            "exponential",
-            1
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1],
+          ["zoom"],
           5,
           0,
           6,
@@ -861,11 +556,7 @@
       "minzoom": 3,
       "filter": [
         "all",
-        [
-          "in",
-          "brunnel",
-          "bridge"
-        ],
+        ["in", "brunnel", "bridge"],
         [
           "in",
           "class",
@@ -887,39 +578,16 @@
       ],
       "layout": {
         "line-cap": "butt",
-        "line-join": [
-          "step",
-          [
-            "zoom"
-          ],
-          "miter",
-          14,
-          "round"
-        ],
-        "line-sort-key": [
-          "coalesce",
-          [
-            "to-number",
-            [
-              "get",
-              "layer"
-            ]
-          ],
-          0
-        ],
+        "line-join": ["step", ["zoom"], "miter", 14, "round"],
+        "line-sort-key": ["coalesce", ["to-number", ["get", "layer"]], 0],
         "visibility": "visible"
       },
       "paint": {
         "line-color": "rgba(255, 255, 255, 1)",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           8,
           1,
           18,
@@ -927,13 +595,8 @@
         ],
         "line-gap-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           5,
           0.75,
           18,
@@ -941,13 +604,8 @@
         ],
         "line-opacity": [
           "interpolate",
-          [
-            "exponential",
-            1
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1],
+          ["zoom"],
           5,
           0,
           6,
@@ -967,11 +625,7 @@
       "minzoom": 8,
       "filter": [
         "all",
-        [
-          "==",
-          "brunnel",
-          "tunnel"
-        ],
+        ["==", "brunnel", "tunnel"],
         [
           "in",
           "class",
@@ -1000,13 +654,8 @@
         "line-color": "rgba(255, 255, 255, 1)",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           8,
           1,
           18,
@@ -1014,13 +663,8 @@
         ],
         "line-gap-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           5,
           0.75,
           18,
@@ -1028,13 +672,8 @@
         ],
         "line-opacity": [
           "interpolate",
-          [
-            "exponential",
-            1
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1],
+          ["zoom"],
           5,
           0,
           6,
@@ -1054,33 +693,16 @@
       "minzoom": 4,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "==",
-          "class",
-          "primary"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["==", "class", "primary"]
       ],
-      "layout": {
-        "line-cap": "round",
-        "line-join": "round"
-      },
+      "layout": {"line-cap": "round", "line-join": "round"},
       "paint": {
         "line-color": " #405cb1",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           5,
           0.75,
           18,
@@ -1097,34 +719,16 @@
       "minzoom": 2,
       "filter": [
         "all",
-        [
-          "!in",
-          "brunnel",
-          "bridge",
-          "tunnel"
-        ],
-        [
-          "in",
-          "class",
-          "motorway",
-          "trunk"
-        ]
+        ["!in", "brunnel", "bridge", "tunnel"],
+        ["in", "class", "motorway", "trunk"]
       ],
-      "layout": {
-        "line-cap": "round",
-        "line-join": "round"
-      },
+      "layout": {"line-cap": "round", "line-join": "round"},
       "paint": {
         "line-color": " #405cb1",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           2,
           0.3,
           7,
@@ -1143,11 +747,7 @@
       "minzoom": 0,
       "filter": [
         "all",
-        [
-          "in",
-          "brunnel",
-          "bridge"
-        ],
+        ["in", "brunnel", "bridge"],
         [
           "in",
           "class",
@@ -1176,13 +776,8 @@
         "line-color": " #405cb1",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           5,
           0.75,
           18,
@@ -1199,11 +794,7 @@
       "minzoom": 8,
       "filter": [
         "all",
-        [
-          "==",
-          "brunnel",
-          "tunnel"
-        ],
+        ["==", "brunnel", "tunnel"],
         [
           "in",
           "class",
@@ -1223,21 +814,13 @@
           "track"
         ]
       ],
-      "layout": {
-        "line-cap": "round",
-        "line-join": "round"
-      },
+      "layout": {"line-cap": "round", "line-join": "round"},
       "paint": {
         "line-color": " #405cb1",
         "line-width": [
           "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.5],
+          ["zoom"],
           5,
           0.75,
           18,
@@ -1255,53 +838,18 @@
       "maxzoom": 17,
       "filter": [
         "all",
-        [
-          "in",
-          "class",
-          "motorway",
-          "trunk",
-          "primary",
-          "secondary",
-          "tertiary"
-        ]
+        ["in", "class", "motorway", "trunk", "primary", "secondary", "tertiary"]
       ],
       "layout": {
-        "text-size": {
-          "base": 1,
-          "stops": [
-            [
-              14,
-              9
-            ],
-            [
-              18,
-              13
-            ]
-          ]
-        },
+        "text-size": {"base": 1, "stops": [[14, 9], [18, 13]]},
         "text-max-angle": 30,
-        "text-font": [
-          "Noto Sans Regular"
-        ],
+        "text-font": ["Noto Sans Regular"],
         "symbol-placement": "line",
         "text-padding": 1,
-        "text-offset": [
-          0,
-          0
-        ],
+        "text-offset": [0, 0],
         "text-rotation-alignment": "map",
         "text-pitch-alignment": "viewport",
-        "text-field": [
-          "coalesce",
-          [
-            "get",
-            "name_en"
-          ],
-          [
-            "get",
-            "name"
-          ]
-        ],
+        "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]],
         "text-letter-spacing": 0.01,
         "visibility": "visible",
         "text-transform": "uppercase"
@@ -1318,51 +866,16 @@
       "source": "openmaptiles",
       "source-layer": "place",
       "minzoom": 2,
-      "filter": [
-        "all",
-        [
-          "in",
-          "class",
-          "town"
-        ],
-        [
-          "<=",
-          "rank",
-          16
-        ]
-      ],
+      "filter": ["all", ["in", "class", "town"], ["<=", "rank", 16]],
       "layout": {
         "text-field": [
           "coalesce",
-          [
-            "get",
-            "name_en"
-          ],
-          [
-            "get",
-            "name:en"
-          ],
-          [
-            "get",
-            "name"
-          ]
+          ["get", "name_en"],
+          ["get", "name:en"],
+          ["get", "name"]
         ],
-        "text-font": [
-          "Noto Sans Italic"
-        ],
-        "text-size": [
-          "interpolate",
-          [
-            "linear"
-          ],
-          [
-            "zoom"
-          ],
-          3,
-          1,
-          10,
-          10
-        ],
+        "text-font": ["Noto Sans Italic"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 3, 1, 10, 10],
         "text-max-width": 10,
         "visibility": "visible"
       },
@@ -1371,13 +884,8 @@
         "text-halo-color": " #405cb1",
         "text-halo-width": [
           "interpolate",
-          [
-            "exponential",
-            1.2
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1.2],
+          ["zoom"],
           5,
           0.5,
           14,
@@ -1392,51 +900,16 @@
       "source": "openmaptiles",
       "source-layer": "place",
       "minzoom": 0,
-      "filter": [
-        "all",
-        [
-          "in",
-          "class",
-          "city"
-        ],
-        [
-          ">=",
-          "rank",
-          8
-        ]
-      ],
+      "filter": ["all", ["in", "class", "city"], [">=", "rank", 8]],
       "layout": {
         "text-field": [
           "coalesce",
-          [
-            "get",
-            "name_en"
-          ],
-          [
-            "get",
-            "name:en"
-          ],
-          [
-            "get",
-            "name"
-          ]
+          ["get", "name_en"],
+          ["get", "name:en"],
+          ["get", "name"]
         ],
-        "text-font": [
-          "Noto Sans Italic"
-        ],
-        "text-size": [
-          "interpolate",
-          [
-            "linear"
-          ],
-          [
-            "zoom"
-          ],
-          3,
-          1,
-          10,
-          10
-        ],
+        "text-font": ["Noto Sans Italic"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 3, 1, 10, 10],
         "text-max-width": 8,
         "visibility": "visible",
         "text-transform": "none",
@@ -1449,13 +922,8 @@
         "text-halo-color": " #405cb1",
         "text-halo-width": [
           "interpolate",
-          [
-            "exponential",
-            1
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1],
+          ["zoom"],
           5,
           6,
           14,
@@ -1470,51 +938,16 @@
       "source": "openmaptiles",
       "source-layer": "place",
       "minzoom": 0,
-      "filter": [
-        "all",
-        [
-          "in",
-          "class",
-          "city"
-        ],
-        [
-          "<",
-          "rank",
-          8
-        ]
-      ],
+      "filter": ["all", ["in", "class", "city"], ["<", "rank", 8]],
       "layout": {
         "text-field": [
           "coalesce",
-          [
-            "get",
-            "name_en"
-          ],
-          [
-            "get",
-            "name:en"
-          ],
-          [
-            "get",
-            "name"
-          ]
+          ["get", "name_en"],
+          ["get", "name:en"],
+          ["get", "name"]
         ],
-        "text-font": [
-          "Noto Sans Bold"
-        ],
-        "text-size": [
-          "interpolate",
-          [
-            "linear"
-          ],
-          [
-            "zoom"
-          ],
-          2,
-          8,
-          10,
-          14
-        ],
+        "text-font": ["Noto Sans Bold"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 2, 8, 10, 14],
         "text-transform": "uppercase",
         "text-letter-spacing": 0.03,
         "text-max-width": 8,
@@ -1527,13 +960,8 @@
         "text-halo-color": " #405cb1",
         "text-halo-width": [
           "interpolate",
-          [
-            "exponential",
-            1
-          ],
-          [
-            "zoom"
-          ],
+          ["exponential", 1],
+          ["zoom"],
           5,
           6,
           14,
