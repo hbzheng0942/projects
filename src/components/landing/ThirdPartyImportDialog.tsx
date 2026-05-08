@@ -17,6 +17,8 @@ import type { ProviderActivitySummary, ProviderId, ProviderStatus } from '../../
 type Step = 'source' | 'auth' | 'activities'
 
 const STRAVA_STATE_KEY = 'trailsnap.import.strava.oauth_state'
+const STRAVA_TEMP_UNAVAILABLE = true
+const STRAVA_TEMP_HINT = '正在加急申请 Strava API 额度中，先说声 sorry 🥹💚'
 
 const PROVIDERS: Array<{ id: ProviderId; label: string; auth: 'oauth' | 'password' }> = [
   { id: 'strava', label: 'Strava', auth: 'oauth' },
@@ -165,7 +167,7 @@ export function ThirdPartyImportDialog({
   const [step, setStep] = useState<Step>('source')
   const [selectedProvider, setSelectedProvider] = useState<ProviderId | null>(null)
   const [statusByProvider, setStatusByProvider] = useState<Record<ProviderId, ProviderStatus>>({
-    strava: 'auth_required',
+    strava: STRAVA_TEMP_UNAVAILABLE ? 'unavailable' : 'auth_required',
     garmin_cn: 'auth_required',
     garmin_global: 'auth_required',
     igpsport: 'auth_required',
@@ -431,27 +433,46 @@ export function ThirdPartyImportDialog({
           {step === 'source' && (
             <div className="space-y-2">
               {PROVIDERS.map((provider) => (
-                <button
-                  key={provider.id}
-                  type="button"
-                  onClick={() => {
-                    if (!user) {
-                      setError('Please sign in first.')
-                      setErrorCode('not_authenticated')
-                      setAuthGateOpen(true)
-                      return
-                    }
-                    setSelectedProvider(provider.id)
-                    setStep('auth')
-                  }}
-                  className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-surface-container border border-white/8 hover:border-primary/50 transition-colors text-left"
-                >
-                  <div className="flex items-center gap-3">
-                    <ProviderLogo providerId={provider.id} />
-                    <span className="font-headline text-on-surface">{provider.label}</span>
-                  </div>
-                  <span className="text-[11px] text-on-surface-variant">{STATUS_LABELS[statusByProvider[provider.id]]}</span>
-                </button>
+                <div key={provider.id} className="space-y-1">
+                  <button
+                    type="button"
+                    disabled={STRAVA_TEMP_UNAVAILABLE && provider.id === 'strava'}
+                    onClick={() => {
+                      if (STRAVA_TEMP_UNAVAILABLE && provider.id === 'strava') return
+                      if (!user) {
+                        setError('Please sign in first.')
+                        setErrorCode('not_authenticated')
+                        setAuthGateOpen(true)
+                        return
+                      }
+                      setSelectedProvider(provider.id)
+                      setStep('auth')
+                    }}
+                    className={`w-full flex items-center justify-between px-4 py-3 rounded-lg bg-surface-container border transition-colors text-left ${
+                      STRAVA_TEMP_UNAVAILABLE && provider.id === 'strava'
+                        ? 'border-white/8 opacity-55 grayscale cursor-not-allowed'
+                        : 'border-white/8 hover:border-primary/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <ProviderLogo providerId={provider.id} />
+                      <span className="font-headline text-on-surface">{provider.label}</span>
+                      {STRAVA_TEMP_UNAVAILABLE && provider.id === 'strava' && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-headline border border-white/20 text-on-surface-variant">
+                          暂时不可用
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-on-surface-variant">
+                      {STRAVA_TEMP_UNAVAILABLE && provider.id === 'strava'
+                        ? '暂时不可用'
+                        : STATUS_LABELS[statusByProvider[provider.id]]}
+                    </span>
+                  </button>
+                  {STRAVA_TEMP_UNAVAILABLE && provider.id === 'strava' && (
+                    <p className="pl-14 text-[11px] text-emerald-300 font-headline">{STRAVA_TEMP_HINT}</p>
+                  )}
+                </div>
               ))}
             </div>
           )}
@@ -645,7 +666,7 @@ export function ThirdPartyImportDialog({
           {showGarminLimitNotice && (
             <div className="mt-4 p-3 rounded-md border border-amber-400/45 bg-amber-500/10 text-amber-200 text-sm space-y-2">
               <p className="font-headline">
-                Garmin 代理登录当前可能触发平台限流（Limit）。建议临时改用本地文件上传，或先通过 Strava 授权导入。
+                Garmin 代理登录当前可能触发平台限流（Limit）。建议临时改用本地文件上传。
               </p>
               <div className="flex items-center gap-2">
                 <button
@@ -654,18 +675,6 @@ export function ThirdPartyImportDialog({
                   className="px-3 py-1.5 rounded-md border border-amber-300/45 hover:bg-amber-300/10"
                 >
                   改用本地上传
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedProvider('strava')
-                    setStep('auth')
-                    setError(null)
-                    setErrorCode(null)
-                  }}
-                  className="px-3 py-1.5 rounded-md border border-amber-300/45 hover:bg-amber-300/10"
-                >
-                  改用 Strava 授权
                 </button>
               </div>
             </div>

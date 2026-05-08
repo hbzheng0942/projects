@@ -12,9 +12,9 @@ const htmlPath = path.join(repoRoot, 'scripts', 'map-thumb-capture.html')
 
 const CHROME_BIN = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const ATTEMPTS = [
-  { width: 1467, height: 1173, timeoutMs: 30000, minContentWaitMs: 14000 },
-  { width: 1200, height: 960, timeoutMs: 38000, minContentWaitMs: 18000 },
-  { width: 1000, height: 800, timeoutMs: 48000, minContentWaitMs: 22000 },
+  { width: 1467, height: 1173, timeoutMs: 45000, minContentWaitMs: 20000 },
+  { width: 1200, height: 960, timeoutMs: 50000, minContentWaitMs: 24000 },
+  { width: 1000, height: 800, timeoutMs: 55000, minContentWaitMs: 28000 },
 ]
 const LON = 121.4737
 const LAT = 31.2304
@@ -52,6 +52,12 @@ const STYLE_SPECS = [
   ['neon', '/styles/neon.json'],
   ['cyber-lime', '/styles/cyber_lime.json'],
   ['moonlight', '/styles/moonlight.json'],
+  ['sepia-antique', '/styles/sepia-antique.json'],
+  ['parchment-fade', '/styles/parchment-fade.json'],
+  ['voltage-red', '/styles/voltage-red.json'],
+  ['noir-signal', '/styles/noir-signal.json'],
+  ['cyanotype-grid', '/styles/cyanotype-grid.json'],
+  ['harbor-gold', '/styles/harbor-gold.json'],
   ['decimal', '/styles/decimal.json'],
   ['odyssey', '/styles/odyssey.json'],
   ['satellite', 'mapbox://styles/mapbox/satellite-streets-v12'],
@@ -184,6 +190,7 @@ async function run() {
 
         const result = await runChrome([
           '--headless=new',
+          '--disable-web-security',  
           '--use-gl=angle',
           '--use-angle=swiftshader',
           '--enable-webgl',
@@ -191,7 +198,6 @@ async function run() {
           '--hide-scrollbars',
           '--mute-audio',
           '--window-size=' + `${attempt.width},${attempt.height}`,
-          `--virtual-time-budget=${attempt.timeoutMs + 2000}`,
           `--timeout=${attempt.timeoutMs + 2000}`,
           '--dump-dom',
           url.toString(),
