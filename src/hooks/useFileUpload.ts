@@ -11,11 +11,17 @@ interface UseFileUploadOptions {
   onSuccess?: () => void
   /** Called after a multi-file batch is parsed (at least one succeeded). */
   onMultiSuccess?: () => void
+  /** Upload source used to decide default style behavior after parse. */
+  source?: 'local_upload' | 'preset_card' | 'platform_import'
 }
 
 const ACCEPT = '.gpx,.fit,.tcx,.kml,.xml'
 
-export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOptions = {}) {
+export function useFileUpload({
+  onSuccess,
+  onMultiSuccess,
+  source = 'local_upload',
+}: UseFileUploadOptions = {}) {
   const setActivity = useStore((s) => s.setActivity)
   const setActivityFile = useStore((s) => s.setActivityFile)
   const setLoading = useStore((s) => s.setLoading)
@@ -27,6 +33,8 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
   const sportType = useStore((s) => s.sportType)
   const sportTypeExplicit = useStore((s) => s.sportTypeExplicit)
   const activitySet = useStore((s) => s.activitySet)
+  const editorMode = useStore((s) => s.editorMode)
+  const setStylePreset = useStore((s) => s.setStylePreset)
   const { permissions } = usePermissions()
   const fallbackSportType = sportTypeExplicit ? sportType : undefined
 
@@ -38,6 +46,9 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
       try {
         const data = await parseFile(file, { fallbackSportType })
         setActivity(data)
+        if (source !== 'preset_card' && editorMode === 'map') {
+          setStylePreset('midnight')
+        }
         // Keep the raw File around so a later Export can persist it to cloud
         // storage without re-asking the user to upload.
         try {
@@ -52,7 +63,7 @@ export function useFileUpload({ onSuccess, onMultiSuccess }: UseFileUploadOption
         setLoading(false)
       }
     },
-    [fallbackSportType, onSuccess, setActivity, setActivityFile, setLoading, setParseError],
+    [editorMode, fallbackSportType, onSuccess, setActivity, setActivityFile, setLoading, setParseError, setStylePreset, source],
   )
 
   // Multi-file: parallel parse, errored files retained in the set.

@@ -33,11 +33,14 @@ export type StylePresetId =
   | 'midnight'
   | 'sunrise'
   | 'forest'
+  | 'lavender'
   | 'moonlight'
   | 'neon'
   | 'paper'
   | 'decimal'
+  | 'antique'
   | 'blueprint-grid'
+  | 'bumblebee'
   | 'white-minimal'
   | 'oxide-night'
   | 'coral-editorial'
@@ -112,7 +115,7 @@ export interface StylePreset {
   /** Optional multi-activity trail coloring recommendation. */
   multiTrailColorMode?: TrailColorMode
   /** Optional filter hints for the presets flyout. */
-  moods?: Array<'dark' | 'light' | 'bold'>
+  moods?: Array<'dark' | 'neon' | 'light' | 'vintage' | 'pop' | 'sketch'>
   /** If set, preset only appears in the specified editor mode. Absent = both modes. */
   editorMode?: EditorMode
 }

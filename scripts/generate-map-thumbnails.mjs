@@ -190,6 +190,7 @@ async function run() {
 
         const result = await runChrome([
           '--headless=new',
+          '--disable-web-security', 
           '--disable-web-security',  
           '--use-gl=angle',
           '--use-angle=swiftshader',
@@ -198,6 +199,7 @@ async function run() {
           '--hide-scrollbars',
           '--mute-audio',
           '--window-size=' + `${attempt.width},${attempt.height}`,
+          `--virtual-time-budget=${attempt.timeoutMs + 5000}`, 
           `--timeout=${attempt.timeoutMs + 2000}`,
           '--dump-dom',
           url.toString(),

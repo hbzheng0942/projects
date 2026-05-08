@@ -14,8 +14,8 @@ import { ProGate } from '../../auth/ProGate'
 import { MAP_STYLE_ORDER, MapStyleThumb, SHORT_MAP_STYLE_NAMES } from './MapStyleSection'
 import { PresetArtwork } from './PresetArtwork'
 
-const PRESET_FILTERS = ['All', 'Dark', 'Light', 'Photo', 'Bold'] as const
-const MAP_FILTERS = ['All', 'Dark', 'Light', 'Topo', 'Print', 'Custom'] as const
+const PRESET_FILTERS = ['All', 'Dark', 'Light', 'Neon', 'Vintage', 'Pop'] as const
+const MAP_FILTERS = ['All', 'Dark', 'Light', 'Neon', 'Vintage', 'Sketch', 'Pop'] as const
 
 export function FlyoutPanel() {
   const flyoutPanel = useStore((s) => s.flyoutPanel)
@@ -44,9 +44,10 @@ export function FlyoutPanel() {
         const preset = STYLE_PRESETS[id]
         if (preset.editorMode && preset.editorMode !== editorMode) return false
         if (presetFilter === 'All') return true
-        if (presetFilter === 'Photo') return preset.editorMode === 'photo'
         if (presetFilter === 'Light') return preset.moods?.includes('light') ?? false
-        if (presetFilter === 'Bold') return preset.moods?.includes('bold') ?? false
+        if (presetFilter === 'Neon') return preset.moods?.includes('neon') ?? false
+        if (presetFilter === 'Vintage') return preset.moods?.includes('vintage') ?? false
+        if (presetFilter === 'Pop') return preset.moods?.includes('pop') ?? false
         return preset.moods?.includes('dark') ?? false
       }),
     [editorMode, presetFilter],
@@ -62,15 +63,12 @@ export function FlyoutPanel() {
             'dark',
             'blackprint',
             'copper-oxide',
-            'neon',
-            'cyber-lime',
             'moonlight',
             'midnight-aureole',
             'sandstormink',
             'odyssey',
-            'voltage-red',
-            'noir-signal',
-            'harbor-gold',
+            'harbor-gold-line',
+            'harbor-gold-case',
           ].includes(id)
         }
         if (mapFilter === 'Light') {
@@ -95,41 +93,73 @@ export function FlyoutPanel() {
             'icy-violet',
             'decimal',
             'lavender-print',
-            'sepia-antique',
-            'parchment-fade',
-            'cyanotype-grid',
+            'sepia-antique-line',
+            'sepia-antique-case',
+            'parchment-fade-line',
+            'parchment-fade-case',
+            'cyanotype-grid-line',
+            'cyanotype-grid-case',
           ].includes(id)
         }
-        if (mapFilter === 'Topo') return ['outdoors', 'blueprint', 'odyssey', 'soviet-cartography'].includes(id)
-        if (mapFilter === 'Print') {
+        if (mapFilter === 'Neon') {
+          return [
+            'neon',
+            'cyber-lime',
+            'aureole',
+            'candy',
+            'bubblegum',
+            'coral',
+            'voltage-red-line',
+            'voltage-red-case',
+            'crimson-ivory-line',
+            'crimson-ivory-case',
+            'noir-signal-line',
+            'noir-signal-case',
+          ].includes(id)
+        }
+        if (mapFilter === 'Vintage') {
+          return [
+            'dusty',
+            'golden',
+            'ivory',
+            'sand',
+            'sand-sage',
+            'tea-house',
+            'soviet-cartography',
+            'sepia-antique-line',
+            'sepia-antique-case',
+            'parchment-fade-line',
+            'parchment-fade-case',
+          ].includes(id)
+        }
+        if (mapFilter === 'Sketch') {
           return [
             'blueprint',
             'whiteprint',
             'blackprint',
             'decimal',
             'lavender-print',
-            'soviet-cartography',
-            'sepia-antique',
-            'parchment-fade',
-            'cyanotype-grid',
+            'monochrome',
+            'moonlight',
+            'cyanotype-grid-line',
+            'cyanotype-grid-case',
           ].includes(id)
         }
         return [
-          'copper-oxide',
-          'coral',
-          'cyber-lime',
-          'icy-violet',
-          'neon',
-          'candy',
           'bubblegum',
+          'candy',
+          'coral',
+          'icy-violet',
           'lavender',
           'aureole',
-          'midnight-aureole',
-          'sandstormink',
-          'voltage-red',
-          'noir-signal',
-          'harbor-gold',
-          'cyanotype-grid',
+          'neon',
+          'cyber-lime',
+          'voltage-red-line',
+          'voltage-red-case',
+          'crimson-ivory-line',
+          'crimson-ivory-case',
+          'noir-signal-line',
+          'noir-signal-case',
         ].includes(id)
       }),
     [mapFilter],

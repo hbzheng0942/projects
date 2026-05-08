@@ -31,6 +31,13 @@ export const FREE_MAP_STYLES: MapStyleId[] = [
   'outdoors',
   'blueprint',
   'whiteprint',
+  'neon',
+  'moonlight',
+  'sepia-antique',
+  'cyber-lime',
+  'noir-signal',
+  'decimal',
+  'lavender',
 ]
 
 export const PRO_ONLY_MAP_STYLES: MapStyleId[] = [
@@ -41,16 +48,13 @@ export const PRO_ONLY_MAP_STYLES: MapStyleId[] = [
   'candy',
   'copper-oxide',
   'coral',
-  'cyber-lime',
   'dusty',
   'golden',
   'icy-violet',
   'ivory',
   'lavender-print',
-  'lavender',
   'midnight-aureole',
   'mint',
-  'neon',
   'peach-blossom',
   'pistachio',
   'sand',
@@ -58,45 +62,44 @@ export const PRO_ONLY_MAP_STYLES: MapStyleId[] = [
   'sandstormink',
   'soviet-cartography',
   'tea-house',
-  'moonlight',
-  'sepia-antique',
   'parchment-fade',
   'voltage-red',
-  'noir-signal',
   'cyanotype-grid',
   'harbor-gold',
-  'decimal',
   'odyssey',
 ]
 export const ALL_MAP_STYLES: MapStyleId[] = [...FREE_MAP_STYLES, ...PRO_ONLY_MAP_STYLES]
 
 export const FREE_PRESETS: StylePresetId[] = [
   'midnight',
+  'neon-grid',
+  'decimal',
+  'paper',
+  'lavender',
+  'blueprint-grid',
+  'antique',
+  'bumblebee',
+  'cyber-lime-flash',
   'sunrise',
   'forest',
   'moonlight',
-  'neon',
-  'noir-luxe',
-  'topo-ember',
-  'paper',
-]
-
-export const PRO_ONLY_PRESETS: StylePresetId[] = [
-  'decimal',
-  'blueprint-grid',
-  'white-minimal',
-  'oxide-night',
-  'coral-editorial',
-  'violet-pulse',
-  'blackprint-mono',
-  'cyber-lime-flash',
-  'neon-grid',
-  'pistachio-air',
-  'tea-house-film',
-  'odyssey-signal',
   'photo-neon',
   'photo-warm',
   'photo-clean',
+]
+
+export const PRO_ONLY_PRESETS: StylePresetId[] = [
+  'white-minimal',
+  'oxide-night',
+  'coral-editorial',
+  'topo-ember',
+  'noir-luxe',
+  'violet-pulse',
+  'blackprint-mono',
+  'cyber-lime-flash',
+  'pistachio-air',
+  'tea-house-film',
+  'odyssey-signal',
 ]
 export const ALL_PRESETS: StylePresetId[] = [...FREE_PRESETS, ...PRO_ONLY_PRESETS]
 

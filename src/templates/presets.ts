@@ -10,9 +10,9 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
   midnight: {
     id: 'midnight',
     name: 'Midnight',
-    description: 'Neon on black — urban night ride',
+    description: 'Neon green on black — urban night ride',
     mapStyle: 'noir',
-    trail: { color: '#00FF88', thickness: 3, glowIntensity: 3 },
+    trail: { color: '#00FF88', thickness: 3, glowIntensity: 8 },
     background: {
       type: 'solid',
       solidColor: '#0E0E13',
@@ -28,10 +28,38 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#00FF88',
       onSurfaceColor: '#F5F5F7',
     },
-    layoutHint: 'cinematic-band',
-    multiLayoutHint: 'unified_canvas',
+    layoutHint: 'hero-stat',
+    multiLayoutHint: 'map_dominant',
     multiTrailColorMode: 'heatmap',
-    moods: ['dark', 'bold'],
+    moods: ['dark'],
+  },
+
+  moonlight: {
+    id: 'moonlight',
+    name: 'Moonlight',
+    description: 'Pure black and white, very high contrast',
+    mapStyle: 'moonlight',
+    trail: { color: '#2937ff', thickness: 4, glowIntensity: 5 },
+    background: {
+      type: 'solid',
+      solidColor: '#0A0A0A',
+      gradientColors: ['#0A0A0A', '#000000'],
+      gradientAngle: 135,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 0, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Space Grotesk", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#FFFFFF',
+      onSurfaceColor: '#CCCCCC',
+    },
+    fontColor: '#FFFFFF',
+    layoutHint: 'magazine',
+    multiLayoutHint: 'map_dominant',
+    multiTrailColorMode: 'uniform',
+    moods: ['dark'],
   },
 
   sunrise: {
@@ -58,7 +86,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     layoutHint: 'horizon-strip',
     multiLayoutHint: 'split_magazine',
     multiTrailColorMode: 'sunset',
-    moods: ['dark', 'bold'],
+    moods: ['light'],
   },
 
   forest: {
@@ -88,34 +116,6 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     moods: ['dark'],
   },
 
-  moonlight: {
-    id: 'moonlight',
-    name: 'Moonlight',
-    description: 'Pure black and white, very high contrast',
-    mapStyle: 'moonlight',
-    trail: { color: '#000000', thickness: 4, glowIntensity: 3 },
-    background: {
-      type: 'solid',
-      solidColor: '#0A0A0A',
-      gradientColors: ['#0A0A0A', '#000000'],
-      gradientAngle: 135,
-      imageUrl: null,
-      opacity: 1,
-      adjustments: { brightness: 0, contrast: 0, blur: 0 },
-    },
-    typography: {
-      headlineFamily: '"Space Grotesk", sans-serif',
-      bodyFamily: '"Manrope", sans-serif',
-      primaryColor: '#FFFFFF',
-      onSurfaceColor: '#CCCCCC',
-    },
-    fontColor: '#FFFFFF',
-    layoutHint: 'minimal',
-    multiLayoutHint: 'map_dominant',
-    multiTrailColorMode: 'uniform',
-    moods: ['dark'],
-  },
-
   neon: {
     id: 'neon',
     name: 'Neon',
@@ -140,14 +140,14 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     layoutHint: 'diagonal-hero',
     multiLayoutHint: 'signal_cards',
     multiTrailColorMode: 'neon',
-    moods: ['dark', 'bold'],
+    moods: ['dark', 'neon'],
   },
 
   paper: {
     id: 'paper',
     name: 'Paper',
     description: 'Print-style light theme',
-    mapStyle: 'monochrome',
+    mapStyle: 'whiteprint',
     trail: { color: '#1A1A1A', thickness: 4, glowIntensity: 1 },
     background: {
       type: 'solid',
@@ -162,12 +162,12 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       headlineFamily: '"Manrope", sans-serif',
       bodyFamily: '"Manrope", sans-serif',
       primaryColor: '#1A1A1A',
-      onSurfaceColor: '#555555',
+      onSurfaceColor: '#000000',
     },
     layoutHint: 'magazine',
     multiLayoutHint: 'stats_hero',
     multiTrailColorMode: 'uniform',
-    moods: ['light'],
+    moods: ['light','sketch'],
   },
 
   decimal: {
@@ -191,10 +191,37 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#FFFFFF',
       onSurfaceColor: '#E5E5EA',
     },
-    layoutHint: 'route-chip',
+    layoutHint: 'atlas-grid',
     multiLayoutHint: 'chrono_columns',
     multiTrailColorMode: 'chronological',
     moods: ['dark'],
+  },
+
+  lavender: {
+    id: 'lavender',
+    name: 'Lavender',
+    description: 'Lavender in spring',
+    mapStyle: 'lavender',
+    trail: { color: '#7866ff', thickness: 3, glowIntensity: 1 },
+    background: {
+      type: 'solid',
+      solidColor: '#E6E6FA',
+      gradientColors: ['#E6E6FA', '#cfcffc'],
+      gradientAngle: 135,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 0, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Space Grotesk", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#FFFFFF',
+      onSurfaceColor: '#000000',
+    },
+    layoutHint: 'cinematic-band',
+    multiLayoutHint: 'chrono_columns',
+    multiTrailColorMode: 'chronological',
+    moods: ['light', 'sketch'],
   },
 
   'blueprint-grid': {
@@ -218,10 +245,37 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
       primaryColor: '#8fd8ff',
       onSurfaceColor: '#dceeff',
     },
+    layoutHint: 'map-dominant',
+    multiLayoutHint: 'atlas_wall',
+    multiTrailColorMode: 'chronological',
+    moods: ['dark', 'sketch'],
+  },
+
+  'bumblebee': {
+    id: 'bumblebee',
+    name: 'Bumblebee',
+    description: 'Bold yellow burns',
+    mapStyle: 'noir-signal',
+    trail: { color: '#000000', thickness: 3.5, glowIntensity: 3.5 },
+    background: {
+      type: 'solid',
+      solidColor: '#efd338',
+      gradientColors: ['#efd338', '#f7d412'],
+      gradientAngle: 140,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 6, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Space Grotesk", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#000000',
+      onSurfaceColor: '#000000',
+    },
     layoutHint: 'atlas-grid',
     multiLayoutHint: 'atlas_wall',
     multiTrailColorMode: 'chronological',
-    moods: ['dark', 'bold'],
+    moods: ['pop'],
   },
 
   'white-minimal': {
@@ -275,7 +329,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     layoutHint: 'cinematic-band',
     multiLayoutHint: 'map_dominant',
     multiTrailColorMode: 'sunset',
-    moods: ['dark', 'bold'],
+    moods: ['dark'],
   },
 
   'coral-editorial': {
@@ -329,7 +383,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     layoutHint: 'pulse-columns',
     multiLayoutHint: 'chrono_columns',
     multiTrailColorMode: 'chronological',
-    moods: ['light', 'bold'],
+    moods: ['light'],
   },
 
   'blackprint-mono': {
@@ -356,7 +410,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     layoutHint: 'terrain-ledger',
     multiLayoutHint: 'ledger_focus',
     multiTrailColorMode: 'uniform',
-    moods: ['dark', 'bold'],
+    moods: ['dark'],
   },
 
   'cyber-lime-flash': {
@@ -383,7 +437,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     layoutHint: 'pulse-columns',
     multiLayoutHint: 'signal_cards',
     multiTrailColorMode: 'neon',
-    moods: ['dark', 'bold'],
+    moods: ['dark', 'neon'],
   },
 
   'neon-grid': {
@@ -391,11 +445,11 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     name: 'Neon Grid',
     description: 'Luminous synthetic map style with arcade energy',
     mapStyle: 'neon',
-    trail: { color: '#FF4FDB', thickness: 3.5, glowIntensity: 4 },
+    trail: { color: '#00eaff', thickness: 3.5, glowIntensity: 4 },
     background: {
       type: 'gradient',
-      solidColor: '#0A0C16',
-      gradientColors: ['#11172A', '#06070D'],
+      solidColor: '#ff10f0',
+      gradientColors: ['#ff10f0', '#03504f'],
       gradientAngle: 145,
       imageUrl: null,
       opacity: 1,
@@ -404,13 +458,13 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     typography: {
       headlineFamily: '"Space Grotesk", sans-serif',
       bodyFamily: '"Manrope", sans-serif',
-      primaryColor: '#FF4FDB',
+      primaryColor: '#00eaff',
       onSurfaceColor: '#F7E7FF',
     },
     layoutHint: 'diagonal-hero',
     multiLayoutHint: 'chrono_columns',
     multiTrailColorMode: 'neon',
-    moods: ['dark', 'bold'],
+    moods: ['dark', 'neon'],
   },
 
   'pistachio-air': {
@@ -491,7 +545,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     layoutHint: 'route-chip',
     multiLayoutHint: 'timeline_ribbon',
     multiTrailColorMode: 'aurora',
-    moods: ['dark', 'bold'],
+    moods: ['dark'],
   },
 
   'noir-luxe': {
@@ -521,6 +575,33 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     moods: ['dark'],
   },
 
+  'antique': {
+    id: 'antique',
+    name: 'Antique',
+    description: 'Vintage parchment, worn by time',
+    mapStyle: 'sepia-antique',
+    trail: { color: '#4d3000', thickness: 4, glowIntensity: 4 },
+    background: {
+      type: 'gradient',
+      solidColor: '##e9d2a6',
+      gradientColors: ['#e9d2a6', '#e0c299'],
+      gradientAngle: 150,
+      imageUrl: null,
+      opacity: 1,
+      adjustments: { brightness: 0, contrast: 6, blur: 0 },
+    },
+    typography: {
+      headlineFamily: '"Space Grotesk", sans-serif',
+      bodyFamily: '"Manrope", sans-serif',
+      primaryColor: '#4d3000',
+      onSurfaceColor: '#4d3000',
+    },
+    layoutHint: 'map-dominant',
+    multiLayoutHint: 'map_dominant',
+    multiTrailColorMode: 'uniform',
+    moods: ['vintage'],
+  },
+
   'topo-ember': {
     id: 'topo-ember',
     name: 'Topo Ember',
@@ -545,7 +626,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     layoutHint: 'horizon-strip',
     multiLayoutHint: 'cinematic_band',
     multiTrailColorMode: 'sunset',
-    moods: ['dark', 'bold'],
+    moods: ['dark', 'neon'],
   },
 
   'photo-neon': {
@@ -573,7 +654,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     multiLayoutHint: 'route_radar',
     multiTrailColorMode: 'neon',
     editorMode: 'photo',
-    moods: ['dark', 'bold'],
+    moods: ['dark', 'neon'],
   },
 
   'photo-warm': {
@@ -601,7 +682,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     multiLayoutHint: 'twin_panorama',
     multiTrailColorMode: 'sunset',
     editorMode: 'photo',
-    moods: ['dark', 'bold'],
+    moods: ['dark', 'neon'],
   },
 
   'photo-clean': {
@@ -635,17 +716,21 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
 
 export const STYLE_PRESET_ORDER: StylePresetId[] = [
   'midnight',
-  'sunrise',
+  'decimal',
+  'neon-grid',
   'paper',
+  'lavender',
   'blueprint-grid',
+  'antique',
+  'bumblebee',
+  'cyber-lime-flash',
+  'sunrise',
   'moonlight',
   'neon',
   'forest',
-  'decimal',
   'white-minimal',
   'noir-luxe',
   'topo-ember',
-  'neon-grid',
   'blackprint-mono',
   'oxide-night',
   'odyssey-signal',
@@ -653,7 +738,6 @@ export const STYLE_PRESET_ORDER: StylePresetId[] = [
   'violet-pulse',
   'pistachio-air',
   'tea-house-film',
-  'cyber-lime-flash',
   'photo-neon',
   'photo-warm',
   'photo-clean',

@@ -199,8 +199,8 @@ const minimalLayouts: Record<CanvasPreset, TemplateLayout> = {
 const dataDenseLayouts: Record<CanvasPreset, TemplateLayout> = {
   '1:1': {
     slots: [
-      slot('map', 'map', 0, 0, 1, 0.55),
-      slot('hero', 'hero', 0, 0.60, 1, 0.12),
+      slot('map', 'map', 0, 0, 1, 0.57),
+      slot('hero', 'hero', 0, 0.6, 1, 0.12),
       slot('sec-1', 'secondary', 0, 0.74, 0.333, 0.12),
       slot('sec-2', 'secondary', 0.333, 0.74, 0.334, 0.12),
       slot('sec-3', 'secondary', 0.667, 0.74, 0.333, 0.12),
@@ -908,8 +908,8 @@ export const TEMPLATES: Record<TemplateId, Template> = {
       'sec-2': 'avgSpeed',
       'sec-3': 'speed',
       'tert-1': 'elevation',
-      'tert-2': 'heartRate',
-      'tert-3': 'calories',
+      'tert-2': 'calories',
+      'tert-3': 'heartRate',
     },
     watermarkPositions: {
       '1:1': { x: 0.5, y: 0.97 },

@@ -187,7 +187,7 @@ interface PresetCardsProps {
 }
 
 export function PresetCards({ onSuccess }: PresetCardsProps = {}) {
-  const { handleFile } = useFileUpload()
+  const { handleFile } = useFileUpload({ source: 'preset_card' })
   const setStylePreset = useStore((s) => s.setStylePreset)
   const setMapLabels = useStore((s) => s.setMapLabels)
   const [activity, setActivity] = useState<ActivityData | null>(null)

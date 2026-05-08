@@ -6,6 +6,7 @@ import { useAuth } from '../../lib/auth/AuthProvider'
 import { useSaveDraft } from '../../hooks/useSaveDraft'
 import type { EditorMode } from '../../types/canvas'
 import { usePermissions } from '../../hooks/usePermissions'
+import { useFileUpload } from '../../hooks/useFileUpload'
 
 interface TopNavProps {
   showStats?: boolean
@@ -42,6 +43,21 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
   const hasMulti = !!activitySet && activitySet.activities.length > 0
 
   const { isSaving, saveSuccess, saveDraft } = useSaveDraft()
+  const { handleFile } = useFileUpload({ source: 'local_upload' })
+
+  const handleReplaceSingleFile = () => {
+    if (isMulti) return
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.gpx,.fit,.tcx,.kml,.xml'
+    input.multiple = false
+    input.onchange = async (e) => {
+      const files = Array.from((e.target as HTMLInputElement).files ?? [])
+      if (files.length === 0) return
+      await handleFile(files[0])
+    }
+    input.click()
+  }
 
   useEffect(() => {
     function onDocumentClick(e: MouseEvent) {
@@ -85,6 +101,13 @@ export function TopNav({ showStats = false, onExport }: TopNavProps) {
           <>
             <div className="h-4 w-[1px] bg-white/10" />
             <div className="flex items-center gap-4">
+              <button
+                onClick={handleReplaceSingleFile}
+                className="p-0 rounded-md text-on-surface-variant hover:text-primary hover:bg-white/5 transition-colors"
+                title="Switch file"
+              >
+                <span className="material-symbols-outlined text-[18px]">file_open</span>
+              </button>
               <div className="flex flex-col">
                 <span className="text-sm font-medium font-headline text-on-surface leading-tight">
                   {activity.fileName}

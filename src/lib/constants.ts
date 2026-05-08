@@ -140,11 +140,11 @@ export const MAP_STYLES: Record<MapStyleId, { url: string; label: string }> = {
     label: 'Noir Signal',
   },
   'cyanotype-grid': {
-    url: '/styles/atelier/cyanotype-grid.json',
+    url: '/styles/cyanotype-grid.json',
     label: 'Cyanotype Grid',
   },
   'harbor-gold': {
-    url: '/styles/atelier/harbor-gold.json',
+    url: '/styles/harbor-gold.json',
     label: 'Harbor Gold',
   },
   decimal: {
