@@ -12,7 +12,7 @@ import { STYLE_PRESETS } from '../../templates/presets'
 // Internal map renders at this fixed size (matches a 1:1 canvas) then scales down via CSS.
 const MAP_INTERNAL_SIZE = 600
 
-const PRESET_IDS: StylePresetId[] = ['midnight', 'sunrise', 'moonlight', 'neon-grid', 'decimal', 'paper']
+const PRESET_IDS: StylePresetId[] = ['midnight', 'decimal', 'paper', 'neon-grid', 'blueprint-grid', 'bumblebee']
 
 const PRESET_CONFIGS: {
   id: StylePresetId
