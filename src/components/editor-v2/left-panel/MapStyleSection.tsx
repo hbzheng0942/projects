@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import mapboxgl, { mapboxTokenConfigured } from '../../../lib/mapbox'
+import mapboxgl from '../../../lib/maplibre'
 import { useStore } from '../../../store'
 import { MAP_STYLES } from '../../../lib/constants'
 import type { MapStyleId } from '../../../types/canvas'
@@ -21,6 +21,7 @@ export const MAP_STYLE_ORDER: MapStyleId[] = [
   'whiteprint',
   'blackprint',
   'dark',
+  'inverted',
   'cyber-lime',
   'odyssey',
   'midnight-aureole',
@@ -36,6 +37,7 @@ export const MAP_STYLE_ORDER: MapStyleId[] = [
   'voltage-red',
   'cyanotype-grid',
   'harbor-gold',
+  'superman',
   'lavender-print',
   'icy-violet',
   'arctic',
@@ -52,6 +54,7 @@ export const MAP_STYLE_ORDER: MapStyleId[] = [
 export const SHORT_MAP_STYLE_NAMES: Record<MapStyleId, string> = {
   noir: 'Noir',
   dark: 'Dark',
+  inverted: 'Inverted',
   arctic: 'Arctic',
   aureole: 'Aureole',
   bubblegum: 'Bubblegum',
@@ -87,6 +90,7 @@ export const SHORT_MAP_STYLE_NAMES: Record<MapStyleId, string> = {
   'noir-signal': 'Noir Signal',
   'cyanotype-grid': 'Cyanotype',
   'harbor-gold': 'Harbor Gold',
+  superman: 'Superman',
   decimal: 'Decimal',
   odyssey: 'Odyssey',
   satellite: 'Satellite',
@@ -100,6 +104,7 @@ const thumb = (name: string) => `/style-thumbs/${name}.png?v=${THUMB_VERSION}`
 const STYLE_THUMBNAILS: Record<MapStyleId, string> = {
   noir: thumb('noir'),
   dark: thumb('dark'),
+  inverted: thumb('inverted'),
   arctic: thumb('arctic'),
   aureole: thumb('aureole'),
   bubblegum: thumb('bubblegum'),
@@ -135,6 +140,7 @@ const STYLE_THUMBNAILS: Record<MapStyleId, string> = {
   'noir-signal': thumb('noir-signal'),
   'cyanotype-grid': thumb('cyanotype-grid'),
   'harbor-gold': thumb('harbor-gold'),
+  superman: thumb('superman'),
   decimal: thumb('decimal'),
   odyssey: thumb('odyssey'),
   satellite: thumb('satellite'),
@@ -300,8 +306,6 @@ function LiveMapStyleThumb({ styleId }: { styleId: MapStyleId }) {
 
   useEffect(() => {
     const styleUrl = MAP_STYLES[styleId].url
-    const needsToken = styleUrl.startsWith('mapbox://')
-    if (needsToken && !mapboxTokenConfigured) return
     if (!ref.current) return
     ref.current.innerHTML = ''
 
@@ -314,9 +318,7 @@ function LiveMapStyleThumb({ styleId }: { styleId: MapStyleId }) {
       pitch: 0,
       interactive: false,
       attributionControl: false,
-      preserveDrawingBuffer: false,
       fadeDuration: 0,
-      testMode: true,
     })
 
     const hideLabels = () => setMapLabelsVisible(map, false)
@@ -336,9 +338,6 @@ function LiveMapStyleThumb({ styleId }: { styleId: MapStyleId }) {
     }
   }, [styleId])
 
-  const styleUrl = MAP_STYLES[styleId].url
-  const needsToken = styleUrl.startsWith('mapbox://')
-  if (needsToken && !mapboxTokenConfigured) return <div className="w-full h-full bg-surface-container-highest" />
   return (
     <div className="relative w-full h-full overflow-hidden">
       <div ref={ref} className="absolute inset-0 scale-[2] origin-center transform-gpu" />

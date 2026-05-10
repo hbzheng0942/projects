@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 .mapboxgl-ctrl-logo,
-.mapboxgl-ctrl-attrib {
+.mapboxgl-ctrl-attrib,
+.maplibregl-ctrl-logo,
+.maplibregl-ctrl-attrib {
   display: none !important;
 }
 

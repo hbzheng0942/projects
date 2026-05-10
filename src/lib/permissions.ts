@@ -27,6 +27,7 @@ export interface TierPermissions {
 export const FREE_MAP_STYLES: MapStyleId[] = [
   'noir',
   'dark',
+  'inverted',
   'monochrome',
   'outdoors',
   'blueprint',
@@ -66,6 +67,7 @@ export const PRO_ONLY_MAP_STYLES: MapStyleId[] = [
   'voltage-red',
   'cyanotype-grid',
   'harbor-gold',
+  'superman',
   'odyssey',
 ]
 export const ALL_MAP_STYLES: MapStyleId[] = [...FREE_MAP_STYLES, ...PRO_ONLY_MAP_STYLES]

@@ -100,6 +100,13 @@ export interface StylePreset {
   mapStyle: MapStyleId
   trail: TrailStyle
   background: BackgroundConfig
+  /** Visual-only background for preset cards; the real canvas still uses `background`. */
+  thumbnailBackground: {
+    type: 'solid' | 'gradient'
+    solidColor: string
+    gradientColors: [string, string]
+    gradientAngle?: number
+  }
   typography: {
     headlineFamily: string
     bodyFamily: string
@@ -108,6 +115,15 @@ export interface StylePreset {
   }
   /** Optional text color override applied when the preset is selected. */
   fontColor?: string
+  /** Optional visual overrides when the same preset is applied in multi-activity mode. */
+  multi?: {
+    mapStyle?: MapStyleId
+    trail?: Partial<TrailStyle>
+    background?: BackgroundConfig
+    fontColor?: string | null
+    typography?: Partial<StylePreset['typography']>
+    trailColorMode?: TrailColorMode
+  }
   /** Optional layout recommendation for this visual style. */
   layoutHint?: TemplateId
   /** Optional multi-activity layout recommendation for this visual style. */

@@ -33,7 +33,6 @@ export function useFileUpload({
   const sportType = useStore((s) => s.sportType)
   const sportTypeExplicit = useStore((s) => s.sportTypeExplicit)
   const activitySet = useStore((s) => s.activitySet)
-  const editorMode = useStore((s) => s.editorMode)
   const setStylePreset = useStore((s) => s.setStylePreset)
   const { permissions } = usePermissions()
   const fallbackSportType = sportTypeExplicit ? sportType : undefined
@@ -46,7 +45,7 @@ export function useFileUpload({
       try {
         const data = await parseFile(file, { fallbackSportType })
         setActivity(data)
-        if (source !== 'preset_card' && editorMode === 'map') {
+        if (source !== 'preset_card') {
           setStylePreset('midnight')
         }
         // Keep the raw File around so a later Export can persist it to cloud
@@ -63,7 +62,7 @@ export function useFileUpload({
         setLoading(false)
       }
     },
-    [editorMode, fallbackSportType, onSuccess, setActivity, setActivityFile, setLoading, setParseError, setStylePreset, source],
+    [fallbackSportType, onSuccess, setActivity, setActivityFile, setLoading, setParseError, setStylePreset, source],
   )
 
   // Multi-file: parallel parse, errored files retained in the set.
@@ -140,6 +139,9 @@ export function useFileUpload({
         addActivitiesToSet(results)
       } else {
         setActivitySet(results)
+        if (source !== 'preset_card') {
+          setStylePreset('midnight')
+        }
       }
       setLoading(false)
       setParseProgress(null)
@@ -155,6 +157,8 @@ export function useFileUpload({
       fallbackSportType,
       activitySet?.activities.length,
       permissions.multiActivityFileLimit,
+      setStylePreset,
+      source,
     ],
   )
 

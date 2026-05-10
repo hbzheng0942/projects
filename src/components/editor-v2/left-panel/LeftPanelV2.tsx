@@ -8,6 +8,8 @@ import type { TemplateId, StylePresetId } from '../../../templates/types'
 import { ProGate } from '../../auth/ProGate'
 import { PRO_ONLY_PRESETS } from '../../../lib/permissions'
 import { PresetArtwork } from './PresetArtwork'
+import { getPresetThumbnailBackground } from '../../../templates/presetThumbnailBackground'
+import { resolveStylePreset } from '../../../templates/resolveStylePreset'
 
 export function LeftPanelV2() {
   const templateId = useStore((s) => s.templateId)
@@ -29,6 +31,7 @@ export function LeftPanelV2() {
   const presetModified = useMemo(() => {
     const preset = STYLE_PRESETS[stylePresetId]
     if (!preset) return false
+    const resolvedPreset = resolveStylePreset(preset, 'single')
     const bgChanged = editorMode === 'photo'
       ? (
           background.adjustments.brightness !== preset.background.adjustments.brightness ||
@@ -43,11 +46,11 @@ export function LeftPanelV2() {
           background.gradientColors[1] !== preset.background.gradientColors[1]
         )
     return (
-      mapStyle !== preset.mapStyle ||
-      trailStyle.color !== preset.trail.color ||
-      trailStyle.thickness !== preset.trail.thickness ||
-      trailStyle.glowIntensity !== preset.trail.glowIntensity ||
-      (fontColor ?? null) !== (preset.fontColor ?? null) ||
+      mapStyle !== resolvedPreset.mapStyle ||
+      trailStyle.color !== resolvedPreset.trail.color ||
+      trailStyle.thickness !== resolvedPreset.trail.thickness ||
+      trailStyle.glowIntensity !== resolvedPreset.trail.glowIntensity ||
+      (fontColor ?? null) !== (resolvedPreset.fontColor ?? null) ||
       (preset.layoutHint ? templateId !== preset.layoutHint : false) ||
       bgChanged
     )
@@ -100,6 +103,12 @@ export function LeftPanelV2() {
         )}
       </section>
 
+      {editorMode === 'photo' && (
+        <section className="border-t border-white/5 pt-3">
+          <BackgroundSection photoMode />
+        </section>
+      )}
+      
       <section className="border-t border-white/5 pt-3 space-y-2">
         <div className="flex items-center justify-between">
           <label className="font-headline text-[10px] font-bold uppercase tracking-widest text-primary">
@@ -114,6 +123,7 @@ export function LeftPanelV2() {
         <div className="grid grid-cols-3 gap-1.5">
           {presetIds.slice(0, 9).map((id) => {
             const preset = STYLE_PRESETS[id as StylePresetId]
+            const resolvedPreset = resolveStylePreset(preset, 'single')
             const isSelected = stylePresetId === id
             const card = (
               <button
@@ -124,16 +134,13 @@ export function LeftPanelV2() {
                   isSelected ? 'ring-2 ring-primary' : 'ring-1 ring-white/5 hover:ring-white/20'
                 }`}
                 style={{
-                  background:
-                    preset.background.type === 'gradient'
-                      ? `linear-gradient(135deg, ${preset.background.gradientColors[0]}, ${preset.background.gradientColors[1]})`
-                      : preset.background.solidColor,
+                  background: getPresetThumbnailBackground(preset),
                 }}
               >
                 <PresetArtwork preset={preset} uploadMode="single" className="absolute inset-0 w-full h-full opacity-70" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
                 <div className="absolute left-1.5 right-1.5 top-1.5">
-                  <span className="block w-8 h-[2px] rounded-full opacity-95" style={{ backgroundColor: preset.trail.color }} />
+                  <span className="block w-8 h-[2px] rounded-full opacity-95" style={{ backgroundColor: resolvedPreset.trail.color }} />
                 </div>
                 <div className="absolute inset-x-1.5 bottom-1.5">
                   <span className="block text-[8px] font-headline font-bold uppercase tracking-wider text-white/90 truncate">
@@ -230,11 +237,6 @@ export function LeftPanelV2() {
         </button>
       </section>
 
-      {editorMode === 'photo' && (
-        <section className="border-t border-white/5 pt-3">
-          <BackgroundSection photoMode />
-        </section>
-      )}
 
       {editorMode === 'map' && (
         <section className="border-t border-white/5 pt-3">

@@ -1,3 +1,4 @@
+import mapboxgl from '../../../lib/maplibre'
 import type { ActivityRecord, TrailColorMode } from '../../../types/activitySet'
 import type { TrailStyle } from '../../../types/canvas'
 import { CHRONOLOGICAL_COLOR_STOPS } from '../../../lib/constants'

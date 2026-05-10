@@ -21,6 +21,7 @@ export function GridAtlasCanvas() {
   const presetId = useStore((s) => s.stylePresetId)
   const trailColor = useStore((s) => s.trailStyle.color)
   const fontColor = useStore((s) => s.fontColor)
+  const showActivityMeta = useStore((s) => s.showActivityMeta)
   const preset = STYLE_PRESETS[presetId]
   const labelColor = fontColor ?? trailColor
 
@@ -66,7 +67,8 @@ export function GridAtlasCanvas() {
   const rows = Math.ceil(n / cols)
   const gap = 8
   const cellW = Math.floor((gridW - gap * (cols - 1)) / cols)
-  const labelBand = Math.max(18, Math.round(cellW * 0.12))
+  const labelBand = Math.max(14, Math.min(26, Math.round(cellW * 0.09)))
+  const labelFontPx = Math.max(8, Math.min(13, Math.round(labelBand * 0.42)))
   const cellH = Math.floor((gridH - gap * (rows - 1)) / rows)
 
   return (
@@ -137,7 +139,7 @@ export function GridAtlasCanvas() {
         const cellY = ov?.y ?? defaultCellY
         const finalCellW = ov?.width ?? cellW
         const finalCellH = ov?.height ?? cellH
-        const finalMapH = Math.max(40, finalCellH - labelBand)
+        const finalMapH = showActivityMeta ? Math.max(40, finalCellH - labelBand) : finalCellH
 
         const cellBody = (
           <div
@@ -158,23 +160,26 @@ export function GridAtlasCanvas() {
                 activeIds={[rec.id]}
               />
             )}
-            <div
-              className="absolute left-0 right-0 bottom-0 flex items-center justify-between px-2 font-headline"
-              style={{
-                height: labelBand,
-                fontSize: Math.max(9, Math.round(labelBand * 0.5)),
-                color: labelColor,
-                background: 'rgba(0,0,0,0.35)',
-                lineHeight: 1,
-              }}
-            >
-              <span className="truncate">{formatDate(rec.startTime)}</span>
-              <span style={{ fontWeight: 700 }}>
-                {rec.data
-                  ? `${formatDistance(rec.data.summary.distance)} km`
-                  : '—'}
-              </span>
-            </div>
+            {showActivityMeta && (
+              <div
+                className="absolute left-0 right-0 bottom-0 flex items-center justify-between px-2 font-headline"
+                style={{
+                  height: labelBand,
+                  fontSize: labelFontPx,
+                  color: labelColor,
+                  background: metaBandBackground(labelColor),
+                  lineHeight: 1,
+                  letterSpacing: 0,
+                }}
+              >
+                <span className="truncate">{formatDate(rec.startTime)}</span>
+                <span style={{ fontWeight: 650 }}>
+                  {rec.data
+                    ? `${formatDistance(rec.data.summary.distance)} km`
+                    : '—'}
+                </span>
+              </div>
+            )}
           </div>
         )
 
@@ -214,6 +219,34 @@ export function GridAtlasCanvas() {
 
     </>
   )
+}
+
+function metaBandBackground(color: string): string {
+  const rgb = parseColor(color)
+  if (!rgb) return 'rgba(255,255,255,0.08)'
+  const luminance = (0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b) / 255
+  return luminance > 0.55 ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.08)'
+}
+
+function parseColor(color: string): { r: number; g: number; b: number } | null {
+  const hex = color.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)
+  if (hex) {
+    const raw = hex[1].length === 3
+      ? hex[1].split('').map((c) => c + c).join('')
+      : hex[1]
+    return {
+      r: parseInt(raw.slice(0, 2), 16),
+      g: parseInt(raw.slice(2, 4), 16),
+      b: parseInt(raw.slice(4, 6), 16),
+    }
+  }
+  const rgb = color.trim().match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/i)
+  if (!rgb) return null
+  return {
+    r: Number(rgb[1]),
+    g: Number(rgb[2]),
+    b: Number(rgb[3]),
+  }
 }
 
 function formatDate(iso: string): string {

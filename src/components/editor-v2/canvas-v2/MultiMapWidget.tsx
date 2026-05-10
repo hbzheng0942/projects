@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import mapboxgl, { mapboxTokenConfigured } from '../../../lib/mapbox'
+import mapboxgl from '../../../lib/maplibre'
 import { useStore } from '../../../store'
 import { MAP_STYLES } from '../../../lib/constants'
 import {
@@ -30,7 +30,7 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
   const labelApplyRafRef = useRef<number | null>(null)
   const labelSnapshotReadyRef = useRef(false)
   const [mapVisible, setMapVisible] = useState(true)
-  const canRenderMap = mapboxTokenConfigured
+  const canRenderMap = true
   // Stable ref always holds the latest context so async handlers (style.load)
   // don't capture stale closure values.
   const ctxRef = useRef<MultiTrailContext | null>(null)
@@ -73,12 +73,12 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
       style: styleUrl,
       center: [0, 20],
       zoom: 1,
-      preserveDrawingBuffer: true,
+      canvasContextAttributes: { preserveDrawingBuffer: true },
       attributionControl: false,
       logoPosition: 'bottom-right',
     })
 
-    map.on('error', (e) => console.error('[Mapbox error]', e.error?.message ?? e))
+    map.on('error', (e) => console.error('[Map render error]', e.error?.message ?? e))
 
     const scheduleApplyLabels = () => {
       if (!labelSnapshotReadyRef.current) return
@@ -228,9 +228,7 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
         />
       ) : (
         <div className="w-full h-full bg-surface-container-highest/50 border border-white/10 flex items-center justify-center">
-          <span className="text-[10px] font-headline text-on-surface-variant uppercase tracking-wider">
-            Map Token Missing
-          </span>
+          <span className="text-[10px] font-headline text-on-surface-variant uppercase tracking-wider">Map unavailable</span>
         </div>
       )}
     </div>

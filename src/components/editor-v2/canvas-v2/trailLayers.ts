@@ -1,4 +1,4 @@
-import mapboxgl from '../../../lib/mapbox'
+import mapboxgl from '../../../lib/maplibre'
 import bbox from '@turf/bbox'
 import type { ActivityData } from '../../../types/activity'
 import type { MapStyleId, TrailStyle } from '../../../types/canvas'

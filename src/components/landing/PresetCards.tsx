@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import mapboxgl from '../../lib/mapbox'
+import mapboxgl from '../../lib/maplibre'
 import { useFileUpload } from '../../hooks/useFileUpload'
 import { MAP_STYLES } from '../../lib/constants'
 import { useStore } from '../../store'
@@ -8,6 +8,8 @@ import type { StylePresetId } from '../../templates/types'
 import type { MapStyleId } from '../../types/canvas'
 import { refitTrail } from '../editor-v2/canvas-v2/trailLayers'
 import { STYLE_PRESETS } from '../../templates/presets'
+import { getPresetThumbnailBackground } from '../../templates/presetThumbnailBackground'
+import { resolveStylePreset } from '../../templates/resolveStylePreset'
 
 // Internal map renders at this fixed size (matches a 1:1 canvas) then scales down via CSS.
 const MAP_INTERNAL_SIZE = 600
@@ -25,17 +27,15 @@ const PRESET_CONFIGS: {
   accentColor: string
 }[] = PRESET_IDS.map((id) => {
   const p = STYLE_PRESETS[id]
-  const bg =
-    p.background.type === 'solid'
-      ? p.background.solidColor
-      : p.background.gradientColors?.[0] ?? p.background.solidColor
+  const resolved = resolveStylePreset(p, 'single')
+  const bg = getPresetThumbnailBackground(p)
   return {
     id,
     name: p.name.toUpperCase(),
-    mapStyle: p.mapStyle,
-    trailColor: p.trail.color,
-    thickness: p.trail.thickness,
-    glowIntensity: p.trail.glowIntensity,
+    mapStyle: resolved.mapStyle,
+    trailColor: resolved.trail.color,
+    thickness: resolved.trail.thickness,
+    glowIntensity: resolved.trail.glowIntensity,
     bg,
     accentColor: p.typography.primaryColor,
   }
@@ -78,7 +78,7 @@ function MiniMap({ activity, config, instanceId }: MiniMapProps) {
         style: MAP_STYLES[config.mapStyle].url,
         center: activity.geojson.geometry.coordinates[0] as [number, number],
         zoom: 10,
-        preserveDrawingBuffer: true,
+        canvasContextAttributes: { preserveDrawingBuffer: true },
         attributionControl: false,
         interactive: false,
         antialias: true,

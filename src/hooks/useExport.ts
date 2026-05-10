@@ -316,13 +316,13 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 /**
  * Re-draws start (green dot) and end (checkered circle) markers onto the
- * offscreen canvas.  Mapbox Marker elements are DOM overlays that don't appear
+ * offscreen canvas. Map marker elements are DOM overlays that don't appear
  * in the WebGL canvas snapshot, so we reproduce them here using map.project()
  * to convert lngLat → pixel position inside the map rect.
  */
 function drawMarkers(
   ctx: CanvasRenderingContext2D,
-  map: import('mapbox-gl').Map,
+  map: import('maplibre-gl').Map,
   coords: [number, number][],
   mapRect: { x: number; y: number; w: number; h: number },
   scale: number,
@@ -352,7 +352,7 @@ function drawMarkers(
     }
   }
 
-  // Start marker — match the live Mapbox marker's bottom anchor so it sits
+  // Start marker — match the live marker's bottom anchor so it sits
   // slightly above the coordinate instead of centering directly on it.
   const start = project(startLngLat)
   if (start) {

@@ -807,7 +807,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
     layouts: statsHeroLayouts,
     defaults: {
       hero: 'totalDistance',
-      'sec-1': 'dateRange',
+      'sec-1': 'mostActiveMonth',
       'tert-1': 'activityCount',
       'tert-2': 'totalElevGain',
       'tert-3': 'totalTime',
@@ -820,7 +820,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
     layouts: cinematicBandLayouts,
     defaults: {
       hero: 'totalDistance',
-      'sec-1': 'dateRange',
+      'sec-1': 'mostActiveMonth',
       'sec-2': 'activityCount',
       'tert-1': 'totalTime',
       'tert-2': 'totalElevGain',
@@ -834,7 +834,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
     description: 'Framed map crown plus balanced aggregate board.',
     layouts: atlasWallLayouts,
     defaults: {
-      hero: 'dateRange',
+      hero: 'mostActiveMonth',
       'sec-1': 'totalDistance',
       'sec-2': 'activityCount',
       'tert-1': 'totalTime',
@@ -849,7 +849,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
     description: 'Central route spine with mirrored side statistics.',
     layouts: contourColumnsLayouts,
     defaults: {
-      hero: 'dateRange',
+      hero: 'mostActiveMonth',
       'sec-1': 'totalDistance',
       'sec-2': 'totalElevGain',
       'tert-1': 'fastestAvgSpeed',
@@ -910,7 +910,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
     description: 'Hard split panorama with stats on a dedicated panel.',
     layouts: twinPanoramaLayouts,
     defaults: {
-      hero: 'dateRange',
+      hero: 'mostActiveMonth',
       'sec-1': 'totalDistance',
       'sec-2': 'activityCount',
       'tert-1': 'totalTime',
@@ -925,7 +925,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
     description: 'Time-focused composition with side anchors and center map.',
     layouts: chronoColumnsLayouts,
     defaults: {
-      hero: 'dateRange',
+      hero: 'mostActiveMonth',
       'sec-1': 'activityCount',
       'sec-2': 'mostActiveMonth',
       'tert-1': 'totalDistance',
@@ -941,7 +941,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
     layouts: summitBoardLayouts,
     defaults: {
       hero: 'totalDistance',
-      'sec-1': 'dateRange',
+      'sec-1': 'mostActiveMonth',
       'sec-2': 'activityCount',
       'tert-1': 'totalTime',
       'tert-2': 'totalElevGain',
@@ -955,7 +955,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
     description: 'Disciplined ledger rows paired with a route header.',
     layouts: ledgerFocusLayouts,
     defaults: {
-      hero: 'dateRange',
+      hero: 'mostActiveMonth',
       'sec-1': 'totalDistance',
       'sec-2': 'totalTime',
       'sec-3': 'totalElevGain',
@@ -983,7 +983,7 @@ export const MULTI_TEMPLATES: Record<MultiLayoutTemplate, MultiTemplate> = {
     layouts: timelineRibbonLayouts,
     defaults: {
       hero: 'totalDistance',
-      'sec-1': 'dateRange',
+      'sec-1': 'mostActiveMonth',
       'sec-2': 'activityCount',
     },
     maxActivities: 20,

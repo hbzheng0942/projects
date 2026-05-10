@@ -35,6 +35,7 @@ import {
 import type { TemplateId, StylePresetId } from '../templates/types'
 import { TEMPLATES } from '../templates/templates'
 import { STYLE_PRESETS } from '../templates/presets'
+import { resolveStylePreset } from '../templates/resolveStylePreset'
 import { migrateAssignments, seedAssignments } from '../templates/applyTemplate'
 import {
   createHistoryState,
@@ -119,8 +120,8 @@ export interface TrailSnapStore {
   setFlyoutHotzone: (on: boolean) => void
 
   // Map instance ref (not serialized)
-  mapInstance: import('mapbox-gl').Map | null
-  setMapInstance: (map: import('mapbox-gl').Map | null) => void
+  mapInstance: import('maplibre-gl').Map | null
+  setMapInstance: (map: import('maplibre-gl').Map | null) => void
 
   // ---------- v2 slice (additive; legacy fields untouched) ----------
   templateId: TemplateId
@@ -225,8 +226,8 @@ export interface TrailSnapStore {
   setParseProgress: (p: { done: number; total: number } | null) => void
 
   /** Map instances by slotId for multi-map exports (grid_atlas / split-panel). */
-  multiMapInstances: Record<string, import('mapbox-gl').Map>
-  registerMultiMapInstance: (slotId: string, map: import('mapbox-gl').Map | null) => void
+  multiMapInstances: Record<string, import('maplibre-gl').Map>
+  registerMultiMapInstance: (slotId: string, map: import('maplibre-gl').Map | null) => void
 }
 
 function snap(s: TrailSnapStore): DesignSnapshot {
@@ -461,16 +462,17 @@ export const useStore = create<TrailSnapStore>((set) => ({
   setStylePreset: (id) =>
     set((s) => {
       const p = STYLE_PRESETS[id]
+      const preset = resolveStylePreset(p, s.uploadMode)
       // In photo mode: preserve the user's background content (imageUrl / gradient colors / type)
       // but apply the preset's photo-tuned adjustments and vignette.
       // In map mode: fully replace background with preset's.
       const newBackground = s.editorMode === 'photo'
         ? {
             ...s.background,
-            adjustments: { ...p.background.adjustments },
-            vignette: p.background.vignette ?? 0,
+            adjustments: { ...preset.background.adjustments },
+            vignette: preset.background.vignette ?? 0,
           }
-        : { ...p.background }
+        : { ...preset.background }
       const nextTemplateId = s.uploadMode === 'single' ? (p.layoutHint ?? s.templateId) : s.templateId
       const hintedLayoutTemplate = s.uploadMode === 'multi' ? (p.multiLayoutHint ?? s.layoutTemplate) : s.layoutTemplate
       const nextLayoutTemplate = s.uploadMode === 'multi'
@@ -480,14 +482,14 @@ export const useStore = create<TrailSnapStore>((set) => ({
       const nextMultiSlotAssignments =
         s.uploadMode === 'multi' ? seedMultiAssignments(nextLayoutTemplate) : s.multiSlotAssignments
       const nextTrailColorMode = s.uploadMode === 'multi'
-        ? (p.multiTrailColorMode ?? 'uniform')
+        ? (preset.trailColorMode ?? 'uniform')
         : s.trailColorMode
       return {
         stylePresetId: id,
-        mapStyle: p.mapStyle,
-        trailStyle: { ...p.trail },
+        mapStyle: preset.mapStyle,
+        trailStyle: { ...preset.trail },
         background: newBackground,
-        fontColor: p.fontColor ?? null,
+        fontColor: preset.fontColor,
         templateId: nextTemplateId,
         slotAssignments: nextSlotAssignments,
         detachedAssignments: s.uploadMode === 'single' ? [] : s.detachedAssignments,
@@ -499,10 +501,10 @@ export const useStore = create<TrailSnapStore>((set) => ({
         selectedSlotIds: [],
         ...pushNextSnapshot(s, {
           stylePresetId: id,
-          mapStyle: p.mapStyle,
-          trailStyle: { ...p.trail },
+          mapStyle: preset.mapStyle,
+          trailStyle: { ...preset.trail },
           background: newBackground,
-          fontColor: p.fontColor ?? null,
+          fontColor: preset.fontColor,
           templateId: nextTemplateId,
           slotAssignments: nextSlotAssignments,
           detachedAssignments: s.uploadMode === 'single' ? [] : s.detachedAssignments,
@@ -587,7 +589,7 @@ export const useStore = create<TrailSnapStore>((set) => ({
       // Switching to map mode resets background to the current preset's default
       // (clears any photo the user uploaded in photo mode)
       if (mode === 'map' && s.editorMode !== 'map') {
-        const preset = STYLE_PRESETS[s.stylePresetId]
+        const preset = resolveStylePreset(STYLE_PRESETS[s.stylePresetId], s.uploadMode)
         return {
           editorMode: mode,
           background: { ...preset.background },

@@ -9,3 +9,8 @@ __pycache__/
 supabase/migrations/
 .venv/
 scripts/
+
+# dev experiments
+docs/
+scripts/
+style-lab/

@@ -62,6 +62,8 @@ export type MapStyleId =
   | 'noir-signal'
   | 'cyanotype-grid'
   | 'harbor-gold'
+  | 'inverted'
+  | 'superman'
   | 'decimal'
   | 'odyssey'
   | 'noir'

@@ -1,6 +1,7 @@
 import { TEMPLATES } from '../../../templates/templates'
 import type { StylePreset, TemplateId } from '../../../templates/types'
 import type { UploadMode } from '../../../types/activitySet'
+import { resolveStylePreset } from '../../../templates/resolveStylePreset'
 
 function isTemplateId(value: string | undefined): value is TemplateId {
   return !!value && value in TEMPLATES
@@ -16,7 +17,7 @@ export function PresetArtwork({
   className?: string
 }) {
   const hint = uploadMode === 'multi' ? preset.multiLayoutHint : preset.layoutHint
-  const trail = preset.trail.color
+  const trail = resolveStylePreset(preset, uploadMode).trail.color
   const line = {
     stroke: trail,
     strokeWidth: 2.8,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import mapboxgl, { mapboxTokenConfigured } from '../../../lib/mapbox'
+import mapboxgl from '../../../lib/maplibre'
 import { useStore } from '../../../store'
 import { MAP_STYLES } from '../../../lib/constants'
 import {
@@ -24,7 +24,7 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
   const labelApplyRafRef = useRef<number | null>(null)
   const labelSnapshotReadyRef = useRef(false)
   const [mapVisible, setMapVisible] = useState(true)
-  const canRenderMap = mapboxTokenConfigured
+  const canRenderMap = true
 
   const activity = useStore((s) => s.activity)
   const mapStyle = useStore((s) => s.mapStyle)
@@ -57,12 +57,12 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
       style: styleUrl,
       center: firstCoord,
       zoom: 12,
-      preserveDrawingBuffer: true,
+      canvasContextAttributes: { preserveDrawingBuffer: true },
       attributionControl: false,
       logoPosition: 'bottom-right',
     })
 
-    map.on('error', (e) => console.error('[Mapbox error]', e.error?.message ?? e))
+    map.on('error', (e) => console.error('[Map render error]', e.error?.message ?? e))
 
     const scheduleApplyLabels = () => {
       if (!labelSnapshotReadyRef.current) return
@@ -195,9 +195,7 @@ export function MapWidgetV2({ px }: MapWidgetV2Props) {
         />
       ) : (
         <div className="w-full h-full bg-surface-container-highest/50 border border-white/10 flex items-center justify-center">
-          <span className="text-[10px] font-headline text-on-surface-variant uppercase tracking-wider">
-            Map Token Missing
-          </span>
+          <span className="text-[10px] font-headline text-on-surface-variant uppercase tracking-wider">Map unavailable</span>
         </div>
       )}
     </div>

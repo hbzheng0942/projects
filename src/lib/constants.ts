@@ -1,7 +1,5 @@
 import type { CanvasPreset, CanvasSize, MapStyleId, TrailStyle, BackgroundConfig, DataWidgetConfig } from '../types/canvas'
 
-export const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || ''
-
 export const MAP_STYLES: Record<MapStyleId, { url: string; label: string }> = {
   arctic: {
     url: '/styles/arctic.json',
@@ -146,6 +144,14 @@ export const MAP_STYLES: Record<MapStyleId, { url: string; label: string }> = {
   'harbor-gold': {
     url: '/styles/harbor-gold.json',
     label: 'Harbor Gold',
+  },
+  inverted: {
+    url: '/styles/inverted.json',
+    label: 'Inverted',
+  },
+  superman: {
+    url: '/styles/superman.json',
+    label: 'Superman',
   },
   decimal: {
     url: '/styles/decimal.json',

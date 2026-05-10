@@ -13,6 +13,8 @@ import { PRO_ONLY_MAP_STYLES, PRO_ONLY_PRESETS } from '../../../lib/permissions'
 import { ProGate } from '../../auth/ProGate'
 import { MAP_STYLE_ORDER, MapStyleThumb, SHORT_MAP_STYLE_NAMES } from './MapStyleSection'
 import { PresetArtwork } from './PresetArtwork'
+import { getPresetThumbnailBackground } from '../../../templates/presetThumbnailBackground'
+import { resolveStylePreset } from '../../../templates/resolveStylePreset'
 
 const PRESET_FILTERS = ['All', 'Dark', 'Light', 'Neon', 'Vintage', 'Pop'] as const
 const MAP_FILTERS = ['All', 'Dark', 'Light', 'Neon', 'Vintage', 'Sketch', 'Pop'] as const
@@ -61,6 +63,7 @@ export function FlyoutPanel() {
           return [
             'noir',
             'dark',
+            'inverted',
             'blackprint',
             'copper-oxide',
             'moonlight',
@@ -147,6 +150,7 @@ export function FlyoutPanel() {
         }
         return [
           'bubblegum',
+          'superman',
           'candy',
           'coral',
           'icy-violet',
@@ -204,6 +208,7 @@ export function FlyoutPanel() {
               <div className="grid grid-cols-2 gap-3">
                 {presetIds.map((id) => {
                   const preset = STYLE_PRESETS[id]
+                  const resolvedPreset = resolveStylePreset(preset, uploadMode)
                   const isSelected = stylePresetId === id
                   const layoutHint = uploadMode === 'multi'
                     ? (preset.multiLayoutHint ? coerceMultiTemplateForEditorMode(preset.multiLayoutHint, editorMode) : undefined)
@@ -223,16 +228,13 @@ export function FlyoutPanel() {
                       <div
                         className="aspect-square relative"
                         style={{
-                          background:
-                            preset.background.type === 'gradient'
-                              ? `linear-gradient(135deg, ${preset.background.gradientColors[0]}, ${preset.background.gradientColors[1]})`
-                              : preset.background.solidColor,
+                          background: getPresetThumbnailBackground(preset),
                         }}
                       >
                         <PresetArtwork preset={preset} uploadMode={uploadMode} />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
                         <div className="absolute left-3 right-3 top-3 flex items-center gap-2">
-                          <span className="w-8 h-[3px] rounded-full shrink-0" style={{ backgroundColor: preset.trail.color }} />
+                          <span className="w-8 h-[3px] rounded-full shrink-0" style={{ backgroundColor: resolvedPreset.trail.color }} />
                           <span className="text-[9px] font-headline font-bold uppercase tracking-wider text-white/95 truncate">
                             {preset.name}
                           </span>
