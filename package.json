@@ -19,7 +19,8 @@
     "style-lab:screenshot": "node scripts/style-lab-auto-screenshot.mjs",
     "style-lab:preview": "node scripts/style-lab-preview.mjs",
     "style-lab:validate": "node scripts/style-lab.mjs validate-candidates",
-    "style-lab:review-sheet": "node scripts/style-lab.mjs review-sheet"
+    "style-lab:review-sheet": "node scripts/style-lab.mjs review-sheet",
+    "style-lab:hermes": "node scripts/style-lab-hermes.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.1",
