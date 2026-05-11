@@ -58,6 +58,8 @@ export const PRO_ONLY_MAP_STYLES: MapStyleId[] = [
   'mint',
   'peach-blossom',
   'pistachio',
+  'railway-annual',
+  'riso-orchard',
   'sand',
   'sand-sage',
   'sandstormink',

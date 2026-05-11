@@ -307,7 +307,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     multi: {
       trail: { color: '#7866ff', thickness: 2.3, glowIntensity: 0.6 },
       fontColor: '#7866ff',
-      trailColorMode: 'chronological',
+      trailColorMode: 'uniform',
     },
     moods: ['light', 'sketch'],
   },
@@ -345,7 +345,7 @@ export const STYLE_PRESETS: Record<StylePresetId, StylePreset> = {
     multi: {
       trail: { color: '#ffffff', thickness: 2.5, glowIntensity: 1.2 },
       fontColor: '#f8fcff',
-      trailColorMode: 'chronological',
+      trailColorMode: 'uniform',
     },
     moods: ['dark', 'sketch'],
   },

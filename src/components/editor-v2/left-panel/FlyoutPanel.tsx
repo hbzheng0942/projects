@@ -15,9 +15,102 @@ import { MAP_STYLE_ORDER, MapStyleThumb, SHORT_MAP_STYLE_NAMES } from './MapStyl
 import { PresetArtwork } from './PresetArtwork'
 import { getPresetThumbnailBackground } from '../../../templates/presetThumbnailBackground'
 import { resolveStylePreset } from '../../../templates/resolveStylePreset'
+import type { MapStyleId } from '../../../types/canvas'
 
 const PRESET_FILTERS = ['All', 'Dark', 'Light', 'Neon', 'Vintage', 'Pop'] as const
 const MAP_FILTERS = ['All', 'Dark', 'Light', 'Neon', 'Vintage', 'Sketch', 'Pop'] as const
+const MAP_FILTER_GROUPS: Record<Exclude<(typeof MAP_FILTERS)[number], 'All'>, MapStyleId[]> = {
+  Dark: [
+    'noir',
+    'dark',
+    'inverted',
+    'blackprint',
+    'copper-oxide',
+    'moonlight',
+    'midnight-aureole',
+    'sandstormink',
+    'odyssey',
+    'harbor-gold',
+    'noir-signal',
+    'decimal',
+  ],
+  Light: [
+    'arctic',
+    'monochrome',
+    'whiteprint',
+    'ivory',
+    'sand',
+    'sand-sage',
+    'dusty',
+    'mint',
+    'pistachio',
+    'tea-house',
+    'golden',
+    'peach-blossom',
+    'coral',
+    'candy',
+    'bubblegum',
+    'lavender',
+    'aureole',
+    'icy-violet',
+    'decimal',
+    'lavender-print',
+    'sepia-antique',
+    'parchment-fade',
+    'cyanotype-grid',
+    'riso-orchard',
+    'railway-annual',
+  ],
+  Neon: [
+    'neon',
+    'cyber-lime',
+    'aureole',
+    'candy',
+    'bubblegum',
+    'coral',
+    'voltage-red',
+    'noir-signal',
+    'moonlight',
+    'midnight-aureole',
+  ],
+  Vintage: [
+    'dusty',
+    'golden',
+    'ivory',
+    'sand',
+    'sand-sage',
+    'tea-house',
+    'soviet-cartography',
+    'sepia-antique',
+    'parchment-fade',
+    'harbor-gold',
+    'riso-orchard',
+    'railway-annual',
+  ],
+  Sketch: [
+    'blueprint',
+    'whiteprint',
+    'blackprint',
+    'decimal',
+    'lavender-print',
+    'monochrome',
+    'moonlight',
+    'cyanotype-grid',
+  ],
+  Pop: [
+    'bubblegum',
+    'superman',
+    'candy',
+    'coral',
+    'icy-violet',
+    'lavender',
+    'aureole',
+    'neon',
+    'cyber-lime',
+    'voltage-red',
+    'noir-signal',
+  ],
+}
 
 export function FlyoutPanel() {
   const flyoutPanel = useStore((s) => s.flyoutPanel)
@@ -59,112 +152,7 @@ export function FlyoutPanel() {
     () =>
       MAP_STYLE_ORDER.filter((id) => {
         if (mapFilter === 'All') return true
-        if (mapFilter === 'Dark') {
-          return [
-            'noir',
-            'dark',
-            'inverted',
-            'blackprint',
-            'copper-oxide',
-            'moonlight',
-            'midnight-aureole',
-            'sandstormink',
-            'odyssey',
-            'harbor-gold-line',
-            'harbor-gold-case',
-          ].includes(id)
-        }
-        if (mapFilter === 'Light') {
-          return [
-            'arctic',
-            'monochrome',
-            'whiteprint',
-            'ivory',
-            'sand',
-            'sand-sage',
-            'dusty',
-            'mint',
-            'pistachio',
-            'tea-house',
-            'golden',
-            'peach-blossom',
-            'coral',
-            'candy',
-            'bubblegum',
-            'lavender',
-            'aureole',
-            'icy-violet',
-            'decimal',
-            'lavender-print',
-            'sepia-antique-line',
-            'sepia-antique-case',
-            'parchment-fade-line',
-            'parchment-fade-case',
-            'cyanotype-grid-line',
-            'cyanotype-grid-case',
-          ].includes(id)
-        }
-        if (mapFilter === 'Neon') {
-          return [
-            'neon',
-            'cyber-lime',
-            'aureole',
-            'candy',
-            'bubblegum',
-            'coral',
-            'voltage-red-line',
-            'voltage-red-case',
-            'crimson-ivory-line',
-            'crimson-ivory-case',
-            'noir-signal-line',
-            'noir-signal-case',
-          ].includes(id)
-        }
-        if (mapFilter === 'Vintage') {
-          return [
-            'dusty',
-            'golden',
-            'ivory',
-            'sand',
-            'sand-sage',
-            'tea-house',
-            'soviet-cartography',
-            'sepia-antique-line',
-            'sepia-antique-case',
-            'parchment-fade-line',
-            'parchment-fade-case',
-          ].includes(id)
-        }
-        if (mapFilter === 'Sketch') {
-          return [
-            'blueprint',
-            'whiteprint',
-            'blackprint',
-            'decimal',
-            'lavender-print',
-            'monochrome',
-            'moonlight',
-            'cyanotype-grid-line',
-            'cyanotype-grid-case',
-          ].includes(id)
-        }
-        return [
-          'bubblegum',
-          'superman',
-          'candy',
-          'coral',
-          'icy-violet',
-          'lavender',
-          'aureole',
-          'neon',
-          'cyber-lime',
-          'voltage-red-line',
-          'voltage-red-case',
-          'crimson-ivory-line',
-          'crimson-ivory-case',
-          'noir-signal-line',
-          'noir-signal-case',
-        ].includes(id)
+        return MAP_FILTER_GROUPS[mapFilter].includes(id)
       }),
     [mapFilter],
   )

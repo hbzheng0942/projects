@@ -41,6 +41,8 @@ export type MapStyleId =
   | 'monochrome'
   | 'outdoors'
   | 'peach-blossom'
+  | 'railway-annual'
+  | 'riso-orchard'
   | 'sand'
   | 'sand-sage'
   | 'sandstormink'

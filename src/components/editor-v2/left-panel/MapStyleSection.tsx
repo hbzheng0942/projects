@@ -29,6 +29,8 @@ export const MAP_STYLE_ORDER: MapStyleId[] = [
   'aureole',
   'copper-oxide',
   'parchment-fade',
+  'riso-orchard',
+  'railway-annual',
   'soviet-cartography',
   'sandstormink',
   'sand',
@@ -69,6 +71,8 @@ export const SHORT_MAP_STYLE_NAMES: Record<MapStyleId, string> = {
   monochrome: 'Mono',
   outdoors: 'Outdoors',
   'peach-blossom': 'Peach',
+  'railway-annual': 'Railway',
+  'riso-orchard': 'Riso',
   sand: 'Sand',
   'sand-sage': 'Sand Sage',
   sandstormink: 'Sandstorm',
@@ -98,7 +102,7 @@ export const SHORT_MAP_STYLE_NAMES: Record<MapStyleId, string> = {
 
 const THUMBNAIL_CENTER: [number, number] = [121.4737, 31.2304]
 const THUMBNAIL_ZOOM = 11.2
-const THUMB_VERSION = '20260503c'
+const THUMB_VERSION = '20260511a'
 const thumb = (name: string) => `/style-thumbs/${name}.png?v=${THUMB_VERSION}`
 
 const STYLE_THUMBNAILS: Record<MapStyleId, string> = {
@@ -119,6 +123,8 @@ const STYLE_THUMBNAILS: Record<MapStyleId, string> = {
   monochrome: thumb('monochrome'),
   outdoors: thumb('outdoors'),
   'peach-blossom': thumb('peach-blossom'),
+  'railway-annual': thumb('railway-annual'),
+  'riso-orchard': thumb('riso-orchard'),
   sand: thumb('sand'),
   'sand-sage': thumb('sand-sage'),
   sandstormink: thumb('sandstormink'),

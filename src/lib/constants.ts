@@ -61,6 +61,14 @@ export const MAP_STYLES: Record<MapStyleId, { url: string; label: string }> = {
     url: '/styles/peach_blossom.json',
     label: 'Peach Blossom',
   },
+  'railway-annual': {
+    url: '/styles/railway-annual.json',
+    label: 'Railway Annual',
+  },
+  'riso-orchard': {
+    url: '/styles/riso-orchard.json',
+    label: 'Riso Orchard',
+  },
   sand: {
     url: '/styles/sand.json',
     label: 'Sand',
