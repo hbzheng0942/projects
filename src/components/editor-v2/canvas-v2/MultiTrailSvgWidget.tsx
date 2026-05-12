@@ -33,6 +33,7 @@ export function MultiTrailSvgWidget({
   const activitySet = useStore((s) => s.activitySet)
   const trailStyle = useStore((s) => s.trailStyle)
   const colorMode = useStore((s) => s.trailColorMode)
+  const setSelectedActivityId = useStore((s) => s.setSelectedActivityId)
 
   const effectiveActivities = activities ?? activitySet?.activities ?? []
   const effectiveActiveIds = activeIds ?? activitySet?.activeIds ?? []
@@ -70,8 +71,8 @@ export function MultiTrailSvgWidget({
 
   // Heatmap: very low per-trail core opacity so overlaps accumulate visually
   // (single trail ≈18%, five ≈65%, nine ≈82%). Boost bloom for dense areas.
-  const bloomOpacity = colorMode === 'heatmap' ? 0.18 : 0.05 * trailStyle.glowIntensity
-  const glowOpacity = colorMode === 'heatmap' ? 0.35 : 0.3 * trailStyle.glowIntensity
+  const bloomOpacity = colorMode === 'heatmap' ? 0.18 : clampOpacity(0.05 * trailStyle.glowIntensity)
+  const glowOpacity = colorMode === 'heatmap' ? 0.35 : clampOpacity(0.3 * trailStyle.glowIntensity)
   const coreOpacity = colorMode === 'heatmap' ? 0.18 : 1
 
   const containerStyle: React.CSSProperties = embedded
@@ -83,7 +84,6 @@ export function MultiTrailSvgWidget({
         height: px.h,
         overflow: 'hidden',
         borderRadius: 12,
-        pointerEvents: 'none',
       }
     : { position: 'absolute', left: px.x, top: px.y, width: px.w, height: px.h, overflow: 'hidden', borderRadius: 12 }
 
@@ -128,6 +128,11 @@ export function MultiTrailSvgWidget({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   filter="url(#svg-multi-glow)"
+                  style={{ cursor: 'pointer', pointerEvents: 'stroke' }}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setSelectedActivityId(rec.id)
+                  }}
                 />
               )}
               {hasGlow && (
@@ -140,6 +145,11 @@ export function MultiTrailSvgWidget({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   filter="url(#svg-multi-glow)"
+                  style={{ cursor: 'pointer', pointerEvents: 'stroke' }}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setSelectedActivityId(rec.id)
+                  }}
                 />
               )}
               <polyline
@@ -150,6 +160,11 @@ export function MultiTrailSvgWidget({
                 fill="none"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                style={{ cursor: 'pointer', pointerEvents: 'stroke' }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setSelectedActivityId(rec.id)
+                }}
               />
             </g>
           )
@@ -275,4 +290,9 @@ function mixHex(a: string, b: string, t: number): string {
 function parseHex(h: string): [number, number, number] {
   const s = h.replace('#', '')
   return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)]
+}
+
+function clampOpacity(value: number): number {
+  if (!Number.isFinite(value)) return 1
+  return Math.max(0, Math.min(1, value))
 }

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Rnd } from 'react-rnd'
 import { useStore } from '../../../store'
 import { resolveMultiLayout } from '../../../templates/applyMultiTemplate'
@@ -8,6 +8,11 @@ import { MultiMapWidget } from './MultiMapWidget'
 import { MultiTrailSvgWidget } from './MultiTrailSvgWidget'
 import { STYLE_PRESETS } from '../../../templates/presets'
 import { formatDistance } from '../../../lib/format'
+import {
+  AlignmentGuidesOverlay,
+  computeAlignmentGuides,
+  type GuideRect,
+} from './alignmentGuides'
 import type { ActivityRecord } from '../../../types/activitySet'
 import type { ResolvedLayout } from '../../../templates/types'
 
@@ -40,6 +45,7 @@ interface DynamicBlueprint {
 }
 
 export function DynamicMultiTemplateCanvas() {
+  const [alignmentGuides, setAlignmentGuides] = useState<ReturnType<typeof computeAlignmentGuides>>([])
   const canvasSize = useStore((s) => s.canvasSize)
   const activitySet = useStore((s) => s.activitySet)
   const layoutTemplate = useStore((s) => s.layoutTemplate as DynamicTemplateId)
@@ -84,6 +90,35 @@ export function DynamicMultiTemplateCanvas() {
     return acc
   }, [])
 
+  const guideRects: Record<string, GuideRect> = {}
+  for (const [id, resolved] of Object.entries(headerLayout)) {
+    const ov = slotOverrides[id]
+    guideRects[id] = {
+      x: ov?.x ?? resolved.px.x,
+      y: ov?.y ?? resolved.px.y,
+      w: ov?.width ?? resolved.px.w,
+      h: ov?.height ?? resolved.px.h,
+    }
+  }
+  for (const cell of blueprint.cells) {
+    const slotId = `${layoutTemplate}-${cell.id}`
+    const ov = slotOverrides[slotId]
+    guideRects[slotId] = {
+      x: ov?.x ?? cell.x,
+      y: ov?.y ?? cell.y,
+      w: ov?.width ?? cell.w,
+      h: ov?.height ?? cell.h,
+    }
+  }
+
+  function showAlignmentGuides(id: string, rect: GuideRect) {
+    setAlignmentGuides(computeAlignmentGuides(id, rect, guideRects, canvasSize))
+  }
+
+  function clearAlignmentGuides() {
+    setAlignmentGuides([])
+  }
+
   return (
     <>
       {Object.entries(headerLayout).map(([id, resolved]) => {
@@ -107,14 +142,32 @@ export function DynamicMultiTemplateCanvas() {
               position={{ x: effective.px.x, y: effective.px.y }}
               size={{ width: effective.px.w, height: effective.px.h }}
               scale={canvasZoom}
-              onDragStop={(_, d) => setSlotOverride(id, { x: d.x, y: d.y })}
+              onDragStop={(_, d) => {
+                clearAlignmentGuides()
+                setSlotOverride(id, { x: d.x, y: d.y })
+              }}
+              onDrag={(_, d) => showAlignmentGuides(id, {
+                x: d.x,
+                y: d.y,
+                w: effective.px.w,
+                h: effective.px.h,
+              })}
+              onResize={(_, __, ref, ___, pos) => showAlignmentGuides(id, {
+                x: pos.x,
+                y: pos.y,
+                w: ref.offsetWidth,
+                h: ref.offsetHeight,
+              })}
               onResizeStop={(_, __, ref, ___, pos) =>
+                {
+                clearAlignmentGuides()
                 setSlotOverride(id, {
                   x: pos.x,
                   y: pos.y,
                   width: ref.offsetWidth,
                   height: ref.offsetHeight,
                 })
+                }
               }
               minWidth={60}
               minHeight={40}
@@ -168,14 +221,32 @@ export function DynamicMultiTemplateCanvas() {
               position={{ x: finalX, y: finalY }}
               size={{ width: finalW, height: finalH }}
               scale={canvasZoom}
-              onDragStop={(_, d) => setSlotOverride(slotId, { x: d.x, y: d.y })}
+              onDragStop={(_, d) => {
+                clearAlignmentGuides()
+                setSlotOverride(slotId, { x: d.x, y: d.y })
+              }}
+              onDrag={(_, d) => showAlignmentGuides(slotId, {
+                x: d.x,
+                y: d.y,
+                w: finalW,
+                h: finalH,
+              })}
+              onResize={(_, __, ref, ___, pos) => showAlignmentGuides(slotId, {
+                x: pos.x,
+                y: pos.y,
+                w: ref.offsetWidth,
+                h: ref.offsetHeight,
+              })}
               onResizeStop={(_, __, ref, ___, pos) =>
+                {
+                clearAlignmentGuides()
                 setSlotOverride(slotId, {
                   x: pos.x,
                   y: pos.y,
                   width: ref.offsetWidth,
                   height: ref.offsetHeight,
                 })
+                }
               }
               minWidth={60}
               minHeight={50}
@@ -207,6 +278,9 @@ export function DynamicMultiTemplateCanvas() {
         />
       )}
 
+      {advancedMode && (
+        <AlignmentGuidesOverlay guides={alignmentGuides} canvas={canvasSize} />
+      )}
     </>
   )
 }

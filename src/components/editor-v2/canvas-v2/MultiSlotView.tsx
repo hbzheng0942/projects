@@ -29,6 +29,7 @@ export function MultiSlotView({
   const fontColor = useStore((s) => s.fontColor)
   const fontSizeScale = useStore((s) => s.fontSizeScale)
   const fontVisible = useStore((s) => s.fontVisible)
+  const canvasSize = useStore((s) => s.canvasSize)
   const preset = STYLE_PRESETS[presetId]
   const primaryColor = fontColor ?? trailColor
   const detailColor = primaryColor
@@ -40,7 +41,8 @@ export function MultiSlotView({
   const roleScale = slot.role === 'hero' ? fontSizeScale.hero
     : slot.role === 'secondary' ? fontSizeScale.secondary
     : fontSizeScale.tertiary
-  const fontPx = resolved.fontPx * roleScale
+  const resizeScale = getResizeFontScale(resolved, canvasSize.width, canvasSize.height)
+  const fontPx = resolved.fontPx * roleScale * resizeScale
 
   const sharedStyle: React.CSSProperties = {
     display: 'flex',
@@ -84,6 +86,8 @@ export function MultiSlotView({
             fontSize: labelPx,
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
+            whiteSpace: 'nowrap',
+            wordBreak: 'keep-all',
             marginBottom: fontPx * 0.08,
             fontWeight: 500,
           }}
@@ -98,7 +102,9 @@ export function MultiSlotView({
           fontWeight: 700,
           display: 'flex',
           alignItems: 'baseline',
+          flexWrap: 'nowrap',
           gap: fontPx * 0.12,
+          whiteSpace: 'nowrap',
         }}
       >
         {value}
@@ -110,6 +116,7 @@ export function MultiSlotView({
               fontWeight: 500,
               fontFamily: preset.typography.bodyFamily,
               letterSpacing: '0.08em',
+              whiteSpace: 'nowrap',
             }}
           >
             {unit}
@@ -124,6 +131,8 @@ export function MultiSlotView({
             fontSize: labelPx,
             letterSpacing: '0.1em',
             textTransform: 'uppercase',
+            whiteSpace: 'nowrap',
+            wordBreak: 'keep-all',
             marginTop: fontPx * 0.15,
             fontWeight: 500,
           }}
@@ -133,4 +142,14 @@ export function MultiSlotView({
       )}
     </div>
   )
+}
+
+function getResizeFontScale(resolved: ResolvedSlot, canvasW: number, canvasH: number): number {
+  const baseW = resolved.slot.rect.w * canvasW
+  const baseH = resolved.slot.rect.h * canvasH
+  if (baseW <= 0 || baseH <= 0) return 1
+  const widthRatio = resolved.px.w / baseW
+  const heightRatio = resolved.px.h / baseH
+  if (!Number.isFinite(widthRatio) || !Number.isFinite(heightRatio)) return 1
+  return Math.max(0.35, Math.min(4, Math.sqrt(widthRatio * heightRatio)))
 }

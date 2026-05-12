@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../../../store'
 import { useFileUpload } from '../../../hooks/useFileUpload'
 import { ACTIVITY_TYPE_COLORS } from '../../../lib/constants'
@@ -20,8 +20,11 @@ export function ActivitySetSidebar() {
   const toggleActivity = useStore((s) => s.toggleActivity)
   const removeActivity = useStore((s) => s.removeActivity)
   const setActiveIds = useStore((s) => s.setActiveIds)
+  const selectedActivityId = useStore((s) => s.selectedActivityId)
+  const setSelectedActivityId = useStore((s) => s.setSelectedActivityId)
   const { handleFiles } = useFileUpload()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
   const [sortKey, setSortKey] = useState<SortKey>('date')
 
   const sorted = useMemo(() => {
@@ -38,6 +41,12 @@ export function ActivitySetSidebar() {
     }
     return copy
   }, [activitySet, sortKey])
+
+  useEffect(() => {
+    if (!selectedActivityId) return
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-activity-id="${CSS.escape(selectedActivityId)}"]`)
+    row?.scrollIntoView({ block: 'nearest' })
+  }, [selectedActivityId, sorted])
 
   if (!activitySet) return null
 
@@ -98,17 +107,24 @@ export function ActivitySetSidebar() {
         />
       </div>
 
-      <ul className="space-y-0 max-h-[80px] overflow-y-auto pr-1">
+      <ul ref={listRef} className="space-y-0 max-h-[80px] overflow-y-auto pr-1">
         {sorted.map((rec) => {
           const isActive = activeSet.has(rec.id)
           const isErrored = !!rec.parseError
+          const isSelected = selectedActivityId === rec.id
           const color = ACTIVITY_TYPE_COLORS[rec.activityType] ?? '#94A3B8'
           const icon = TYPE_ICON[rec.activityType] ?? 'map'
           return (
             <li
               key={rec.id}
+              data-activity-id={rec.id}
+              onClick={() => setSelectedActivityId(rec.id)}
               className={`flex items-center gap-2 rounded px-1.5 py-1 transition-colors ${
-                isErrored ? 'bg-error-container/20' : 'hover:bg-white/5'
+                isSelected
+                  ? 'bg-primary/15 ring-1 ring-primary/50'
+                  : isErrored
+                    ? 'bg-error-container/20'
+                    : 'hover:bg-white/5'
               }`}
               title={rec.parseError ?? rec.fileName}
             >
@@ -116,7 +132,11 @@ export function ActivitySetSidebar() {
                 type="checkbox"
                 checked={isActive}
                 disabled={isErrored}
-                onChange={() => toggleActivity(rec.id)}
+                onChange={() => {
+                  setSelectedActivityId(rec.id)
+                  toggleActivity(rec.id)
+                }}
+                onClick={(e) => e.stopPropagation()}
                 className="shrink-0 accent-primary cursor-pointer disabled:cursor-not-allowed"
               />
               <span

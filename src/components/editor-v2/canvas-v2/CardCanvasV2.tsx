@@ -10,11 +10,17 @@ import { MapWidgetV2 } from './MapWidgetV2'
 import { TrailSvgWidget } from './TrailSvgWidget'
 import { SlotView } from './SlotView'
 import { WatermarkOverlay } from './WatermarkOverlay'
+import {
+  AlignmentGuidesOverlay,
+  computeAlignmentGuides,
+  type GuideRect,
+} from './alignmentGuides'
 import type { ResolvedLayout } from '../../../templates/types'
 
 export function CardCanvasV2() {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const [containerSize, setContainerSize] = useState({ w: 0, h: 0 })
+  const [alignmentGuides, setAlignmentGuides] = useState<ReturnType<typeof computeAlignmentGuides>>([])
 
   const canvasSize = useStore((s) => s.canvasSize)
   const canvasZoom = useStore((s) => s.canvasZoom)
@@ -79,6 +85,24 @@ export function CardCanvasV2() {
   }, [baseLayout, slotOverrides])
 
   const slots = TEMPLATES[templateId].layouts[canvasSize.preset].slots
+
+  const guideRects = useMemo(() => {
+    const rects: Record<string, GuideRect> = {}
+    for (const [id, resolved] of Object.entries(effectiveLayout)) {
+      if (hiddenSlotIds.includes(id)) continue
+      rects[id] = resolved.px
+    }
+    return rects
+  }, [effectiveLayout, hiddenSlotIds])
+
+  const showAlignmentGuides = useCallback(
+    (id: string, rect: GuideRect) => {
+      setAlignmentGuides(computeAlignmentGuides(id, rect, guideRects, canvasSize))
+    },
+    [canvasSize, guideRects],
+  )
+
+  const clearAlignmentGuides = useCallback(() => setAlignmentGuides([]), [])
 
   const handleSlotClick = useCallback(
     (slotId: string, e: React.MouseEvent) => {
@@ -200,13 +224,25 @@ export function CardCanvasV2() {
                     scale={canvasZoom}
                     lockAspectRatio={isPhoto}
                     onDragStop={(_, d) =>
-                      setSlotOverride(slot.id, { x: d.x, y: d.y })
+                      { clearAlignmentGuides(); setSlotOverride(slot.id, { x: d.x, y: d.y }) }
                     }
+                    onDrag={(_, d) => showAlignmentGuides(slot.id, {
+                      x: d.x,
+                      y: d.y,
+                      w: resolved.px.w,
+                      h: resolved.px.h,
+                    })}
+                    onResize={(_, __, ref, ___, pos) => showAlignmentGuides(slot.id, {
+                      x: pos.x,
+                      y: pos.y,
+                      w: ref.offsetWidth,
+                      h: ref.offsetHeight,
+                    })}
                     onResizeStop={(_, __, ref, ___, pos) =>
-                      setSlotOverride(slot.id, {
+                      { clearAlignmentGuides(); setSlotOverride(slot.id, {
                         x: pos.x, y: pos.y,
                         width: ref.offsetWidth, height: ref.offsetHeight,
-                      })
+                      }) }
                     }
                     onMouseDown={(e) => handleSlotClick(slot.id, e as unknown as React.MouseEvent)}
                     onClick={(e: React.MouseEvent) => e.stopPropagation()}
@@ -249,13 +285,25 @@ export function CardCanvasV2() {
                   size={{ width: resolved.px.w, height: resolved.px.h }}
                   scale={canvasZoom}
                   onDragStop={(_, d) =>
-                    setSlotOverride(slot.id, { x: d.x, y: d.y })
+                    { clearAlignmentGuides(); setSlotOverride(slot.id, { x: d.x, y: d.y }) }
                   }
+                  onDrag={(_, d) => showAlignmentGuides(slot.id, {
+                    x: d.x,
+                    y: d.y,
+                    w: resolved.px.w,
+                    h: resolved.px.h,
+                  })}
+                  onResize={(_, __, ref, ___, pos) => showAlignmentGuides(slot.id, {
+                    x: pos.x,
+                    y: pos.y,
+                    w: ref.offsetWidth,
+                    h: ref.offsetHeight,
+                  })}
                   onResizeStop={(_, __, ref, ___, pos) =>
-                    setSlotOverride(slot.id, {
+                    { clearAlignmentGuides(); setSlotOverride(slot.id, {
                       x: pos.x, y: pos.y,
                       width: ref.offsetWidth, height: ref.offsetHeight,
-                    })
+                    }) }
                   }
                   onMouseDown={(e) => handleSlotClick(slot.id, e as unknown as React.MouseEvent)}
                   minWidth={60}
@@ -299,6 +347,9 @@ export function CardCanvasV2() {
               />
             )
           })}
+          {advancedMode && (
+            <AlignmentGuidesOverlay guides={alignmentGuides} canvas={canvasSize} />
+          )}
           <WatermarkOverlay />
         </div>
       </div>

@@ -206,6 +206,8 @@ export interface TrailSnapStore {
   addActivitiesToSet: (records: ActivityRecord[]) => void
   toggleActivity: (id: string) => void
   removeActivity: (id: string) => void
+  selectedActivityId: string | null
+  setSelectedActivityId: (id: string | null) => void
   setActiveIds: (ids: string[]) => void
   clearActivitySet: () => void
 
@@ -660,6 +662,7 @@ export const useStore = create<TrailSnapStore>((set) => ({
   setUploadMode: (mode) => set({ uploadMode: mode }),
 
   activitySet: null,
+  selectedActivityId: null,
   setActivitySet: (records) => {
     const sorted = [...records].sort((a, b) => a.startTime.localeCompare(b.startTime))
     const activeIds = sorted.filter((r) => !r.parseError && r.data).map((r) => r.id)
@@ -671,6 +674,7 @@ export const useStore = create<TrailSnapStore>((set) => ({
         activeIds,
         aggregates,
       },
+      selectedActivityId: null,
       layoutTemplate: 'unified_canvas',
       trailColorMode: 'uniform',
       splitPanelAuto: false,
@@ -688,6 +692,7 @@ export const useStore = create<TrailSnapStore>((set) => ({
         activeIds,
         aggregates,
       },
+      selectedActivityId: null,
     })
   },
   addActivitiesToSet: (records) =>
@@ -705,6 +710,9 @@ export const useStore = create<TrailSnapStore>((set) => ({
       const aggregates = computeAggregates(merged, activeIds)
       return {
         activitySet: { ...s.activitySet, activities: merged, activeIds, aggregates },
+        selectedActivityId: s.selectedActivityId && merged.some((r) => r.id === s.selectedActivityId)
+          ? s.selectedActivityId
+          : null,
       }
     }),
   toggleActivity: (id) =>
@@ -724,6 +732,7 @@ export const useStore = create<TrailSnapStore>((set) => ({
       if (activities.length === 0) {
         return {
           activitySet: null,
+          selectedActivityId: null,
           splitPanelAuto: false,
           parseProgress: null,
           multiMapInstances: {},
@@ -731,8 +740,12 @@ export const useStore = create<TrailSnapStore>((set) => ({
       }
       const activeIds = s.activitySet.activeIds.filter((x) => x !== id)
       const aggregates = computeAggregates(activities, activeIds)
-      return { activitySet: { ...s.activitySet, activities, activeIds, aggregates } }
+      return {
+        activitySet: { ...s.activitySet, activities, activeIds, aggregates },
+        selectedActivityId: s.selectedActivityId === id ? null : s.selectedActivityId,
+      }
     }),
+  setSelectedActivityId: (id) => set({ selectedActivityId: id }),
   setActiveIds: (ids) =>
     set((s) => {
       if (!s.activitySet) return {}
@@ -742,6 +755,7 @@ export const useStore = create<TrailSnapStore>((set) => ({
   clearActivitySet: () =>
     set({
       activitySet: null,
+      selectedActivityId: null,
       splitPanelAuto: false,
       parseProgress: null,
       multiMapInstances: {},

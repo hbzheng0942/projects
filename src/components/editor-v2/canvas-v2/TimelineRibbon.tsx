@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Rnd } from 'react-rnd'
 import { useStore } from '../../../store'
 import { resolveMultiLayout } from '../../../templates/applyMultiTemplate'
@@ -7,12 +7,18 @@ import { MultiMapWidget } from './MultiMapWidget'
 import { MultiTrailSvgWidget } from './MultiTrailSvgWidget'
 import { STYLE_PRESETS } from '../../../templates/presets'
 import { formatDistance } from '../../../lib/format'
+import {
+  AlignmentGuidesOverlay,
+  computeAlignmentGuides,
+  type GuideRect,
+} from './alignmentGuides'
 
 /**
  * Timeline Ribbon: chronological thumbnail band + cumulative-distance chart.
  * Switches from one row to two rows so it can still present 20 activities.
  */
 export function TimelineRibbon() {
+  const [alignmentGuides, setAlignmentGuides] = useState<ReturnType<typeof computeAlignmentGuides>>([])
   const canvasSize = useStore((s) => s.canvasSize)
   const activitySet = useStore((s) => s.activitySet)
   const assignments = useStore((s) => s.multiSlotAssignments)
@@ -103,6 +109,37 @@ export function TimelineRibbon() {
     .join(' ')
   const areaD = `${pathD} L ${chartPadX + innerW} ${chartPadY + innerH} L ${chartPadX} ${chartPadY + innerH} Z`
 
+  const guideRects: Record<string, GuideRect> = {}
+  for (const [id, resolved] of Object.entries(layout)) {
+    const ov = slotOverrides[id]
+    guideRects[id] = {
+      x: ov?.x ?? resolved.px.x,
+      y: ov?.y ?? resolved.px.y,
+      w: ov?.width ?? resolved.px.w,
+      h: ov?.height ?? resolved.px.h,
+    }
+  }
+  active.forEach((_, i) => {
+    const slotId = `ribbon-${i}`
+    const col = i % cols
+    const row = Math.floor(i / cols)
+    const ov = slotOverrides[slotId]
+    guideRects[slotId] = {
+      x: ov?.x ?? stripX + col * (thumbW + gap),
+      y: ov?.y ?? stripY + row * (thumbH + rowGap),
+      w: ov?.width ?? thumbW,
+      h: ov?.height ?? thumbH,
+    }
+  })
+
+  function showAlignmentGuides(id: string, rect: GuideRect) {
+    setAlignmentGuides(computeAlignmentGuides(id, rect, guideRects, canvasSize))
+  }
+
+  function clearAlignmentGuides() {
+    setAlignmentGuides([])
+  }
+
   return (
     <>
       {/* Header slots */}
@@ -127,12 +164,30 @@ export function TimelineRibbon() {
               position={{ x: effective.px.x, y: effective.px.y }}
               size={{ width: effective.px.w, height: effective.px.h }}
               scale={canvasZoom}
-              onDragStop={(_, d) => setSlotOverride(id, { x: d.x, y: d.y })}
+              onDragStop={(_, d) => {
+                clearAlignmentGuides()
+                setSlotOverride(id, { x: d.x, y: d.y })
+              }}
+              onDrag={(_, d) => showAlignmentGuides(id, {
+                x: d.x,
+                y: d.y,
+                w: effective.px.w,
+                h: effective.px.h,
+              })}
+              onResize={(_, __, ref, ___, pos) => showAlignmentGuides(id, {
+                x: pos.x,
+                y: pos.y,
+                w: ref.offsetWidth,
+                h: ref.offsetHeight,
+              })}
               onResizeStop={(_, __, ref, ___, pos) =>
+                {
+                clearAlignmentGuides()
                 setSlotOverride(id, {
                   x: pos.x, y: pos.y,
                   width: ref.offsetWidth, height: ref.offsetHeight,
                 })
+                }
               }
               minWidth={60}
               minHeight={40}
@@ -217,12 +272,30 @@ export function TimelineRibbon() {
               position={{ x: cellX, y: cellY }}
               size={{ width: cellW, height: cellH }}
               scale={canvasZoom}
-              onDragStop={(_, d) => setSlotOverride(slotId, { x: d.x, y: d.y })}
+              onDragStop={(_, d) => {
+                clearAlignmentGuides()
+                setSlotOverride(slotId, { x: d.x, y: d.y })
+              }}
+              onDrag={(_, d) => showAlignmentGuides(slotId, {
+                x: d.x,
+                y: d.y,
+                w: cellW,
+                h: cellH,
+              })}
+              onResize={(_, __, ref, ___, pos) => showAlignmentGuides(slotId, {
+                x: pos.x,
+                y: pos.y,
+                w: ref.offsetWidth,
+                h: ref.offsetHeight,
+              })}
               onResizeStop={(_, __, ref, ___, pos) =>
+                {
+                clearAlignmentGuides()
                 setSlotOverride(slotId, {
                   x: pos.x, y: pos.y,
                   width: ref.offsetWidth, height: ref.offsetHeight,
                 })
+                }
               }
               minWidth={50}
               minHeight={50}
@@ -279,6 +352,9 @@ export function TimelineRibbon() {
           </text>
         </svg>
       </div>
+      {advancedMode && (
+        <AlignmentGuidesOverlay guides={alignmentGuides} canvas={canvasSize} />
+      )}
     </>
   )
 }

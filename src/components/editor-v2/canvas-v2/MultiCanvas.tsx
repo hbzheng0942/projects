@@ -12,6 +12,11 @@ import { TimelineRibbon } from './TimelineRibbon'
 import { DynamicMultiTemplateCanvas } from './DynamicMultiTemplateCanvas'
 import { WatermarkOverlay } from './WatermarkOverlay'
 import {
+  AlignmentGuidesOverlay,
+  computeAlignmentGuides,
+  type GuideRect,
+} from './alignmentGuides'
+import {
   computeUnionBounds,
   bboxDiagonalKm,
 } from '../../../lib/activitySetAggregates'
@@ -36,6 +41,7 @@ const DYNAMIC_TEMPLATES = new Set([
 export function MultiCanvas() {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const [containerSize, setContainerSize] = useState({ w: 0, h: 0 })
+  const [alignmentGuides, setAlignmentGuides] = useState<ReturnType<typeof computeAlignmentGuides>>([])
 
   const canvasSize = useStore((s) => s.canvasSize)
   const canvasZoom = useStore((s) => s.canvasZoom)
@@ -130,6 +136,25 @@ export function MultiCanvas() {
     },
     [setSelectedSlotIds],
   )
+
+  const guideRects = useMemo(() => {
+    const rects: Record<string, GuideRect> = {}
+    if (!effectiveLayout) return rects
+    for (const [id, resolved] of Object.entries(effectiveLayout)) {
+      if (hiddenSlotIds.includes(id)) continue
+      rects[id] = resolved.px
+    }
+    return rects
+  }, [effectiveLayout, hiddenSlotIds])
+
+  const showAlignmentGuides = useCallback(
+    (id: string, rect: GuideRect) => {
+      setAlignmentGuides(computeAlignmentGuides(id, rect, guideRects, canvasSize))
+    },
+    [canvasSize, guideRects],
+  )
+
+  const clearAlignmentGuides = useCallback(() => setAlignmentGuides([]), [])
 
   const bgOpacity = background.opacity ?? 1
   let bgStyle: React.CSSProperties = {}
@@ -253,12 +278,30 @@ export function MultiCanvas() {
                       size={{ width: resolved.px.w, height: resolved.px.h }}
                       scale={canvasZoom}
                       lockAspectRatio={isPhoto}
-                      onDragStop={(_, d) => setSlotOverride(id, { x: d.x, y: d.y })}
+                      onDragStop={(_, d) => {
+                        clearAlignmentGuides()
+                        setSlotOverride(id, { x: d.x, y: d.y })
+                      }}
+                      onDrag={(_, d) => showAlignmentGuides(id, {
+                        x: d.x,
+                        y: d.y,
+                        w: resolved.px.w,
+                        h: resolved.px.h,
+                      })}
+                      onResize={(_, __, ref, ___, pos) => showAlignmentGuides(id, {
+                        x: pos.x,
+                        y: pos.y,
+                        w: ref.offsetWidth,
+                        h: ref.offsetHeight,
+                      })}
                       onResizeStop={(_, __, ref, ___, pos) =>
+                        {
+                        clearAlignmentGuides()
                         setSlotOverride(id, {
                           x: pos.x, y: pos.y,
                           width: ref.offsetWidth, height: ref.offsetHeight,
                         })
+                        }
                       }
                       onMouseDown={(e) => handleSlotClick(id, e as unknown as React.MouseEvent)}
                       onClick={(e: React.MouseEvent) => e.stopPropagation()}
@@ -299,12 +342,30 @@ export function MultiCanvas() {
                     position={{ x: resolved.px.x, y: resolved.px.y }}
                     size={{ width: resolved.px.w, height: resolved.px.h }}
                     scale={canvasZoom}
-                    onDragStop={(_, d) => setSlotOverride(id, { x: d.x, y: d.y })}
+                    onDragStop={(_, d) => {
+                      clearAlignmentGuides()
+                      setSlotOverride(id, { x: d.x, y: d.y })
+                    }}
+                    onDrag={(_, d) => showAlignmentGuides(id, {
+                      x: d.x,
+                      y: d.y,
+                      w: resolved.px.w,
+                      h: resolved.px.h,
+                    })}
+                    onResize={(_, __, ref, ___, pos) => showAlignmentGuides(id, {
+                      x: pos.x,
+                      y: pos.y,
+                      w: ref.offsetWidth,
+                      h: ref.offsetHeight,
+                    })}
                     onResizeStop={(_, __, ref, ___, pos) =>
+                      {
+                      clearAlignmentGuides()
                       setSlotOverride(id, {
                         x: pos.x, y: pos.y,
                         width: ref.offsetWidth, height: ref.offsetHeight,
                       })
+                      }
                     }
                     onMouseDown={(e) => handleSlotClick(id, e as unknown as React.MouseEvent)}
                     onClick={(e: React.MouseEvent) => e.stopPropagation()}
@@ -359,6 +420,9 @@ export function MultiCanvas() {
             <DynamicMultiTemplateCanvas />
           )}
 
+          {advancedMode && (
+            <AlignmentGuidesOverlay guides={alignmentGuides} canvas={canvasSize} />
+          )}
           <WatermarkOverlay />
         </div>
         {activitySet && maxActivities && activeCount > maxActivities && (

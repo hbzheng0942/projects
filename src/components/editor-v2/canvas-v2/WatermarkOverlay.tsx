@@ -1,14 +1,15 @@
+import { Bike, Footprints, Mountain, Route, type LucideIcon } from 'lucide-react'
 import { useStore } from '../../../store'
 import { STYLE_PRESETS } from '../../../templates/presets'
 import { TEMPLATES } from '../../../templates/templates'
 import type { SportType } from '../../../types/canvas'
 import { usePermissions } from '../../../hooks/usePermissions'
 
-const SPORT_ICONS: Record<SportType, string> = {
-  cycling: 'directions_bike',
-  running: 'directions_run',
-  hiking: 'hiking',
-  other: 'route',
+const SPORT_ICONS: Record<SportType, LucideIcon> = {
+  cycling: Bike,
+  running: Footprints,
+  hiking: Mountain,
+  other: Route,
 }
 
 export function WatermarkOverlay() {
@@ -28,6 +29,7 @@ export function WatermarkOverlay() {
   const position = uploadMode === 'multi'
     ? { x: 0.90, y: 0.965 }
     : template.watermarkPositions[canvasSize.preset]
+  const SportIcon = SPORT_ICONS[sportType]
 
   return (
     <div
@@ -38,9 +40,10 @@ export function WatermarkOverlay() {
         transform: 'translate(-50%, -50%)',
         color,
         zIndex: 17,
+        whiteSpace: 'nowrap',
       }}
     >
-      <span className="material-symbols-outlined text-[22px]">{SPORT_ICONS[sportType]}</span>
+      <SportIcon size={20} strokeWidth={2.4} aria-hidden="true" />
       <span
         className="font-headline font-bold uppercase tracking-widest"
         style={{ fontSize: '22px' }}

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { toCanvas, toJpeg, getFontEmbedCSS } from 'html-to-image'
+import { toCanvas, toJpeg } from 'html-to-image'
 import { useStore } from '../store'
 import { supabase } from '../lib/supabase'
 import { serializeDesign, serializeMultiDesign } from '../lib/cloud/serialize'
@@ -39,12 +39,6 @@ export function useExport() {
 
         const canvasEl = document.getElementById('card-canvas')
         if (!canvasEl) throw new Error('Canvas element not found')
-        let fontEmbedCSS = ''
-        try {
-          fontEmbedCSS = await getFontEmbedCSS(canvasEl)
-        } catch (err) {
-          console.warn('Failed to embed font CSS for export, falling back to runtime fonts', err)
-        }
 
         const targetW = canvasSize.width * scale
         const targetH = canvasSize.height * scale
@@ -108,7 +102,7 @@ export function useExport() {
           pixelRatio: scale,
           cacheBust: true,
           preferredFontFormat: 'woff2' as const,
-          fontEmbedCSS,
+          fontEmbedCSS: '',
         }
 
         let dataUrl: string
@@ -192,10 +186,11 @@ export function useExport() {
               for (const r of set.activities) {
                 if (!r.data || r.parseError) continue
                 const ext = (r.fileName.split('.').pop() ?? 'gpx').toLowerCase()
+                const cloudActivityId = cloudScopedActivityId(user.id, r.id)
                 if (r.file) {
-                  const blobPath = await uploadActivityBlob(user.id, r.id, ext, r.file)
+                  const blobPath = await uploadActivityBlob(user.id, cloudActivityId, ext, r.file)
                   await upsertActivity({
-                    id: r.id,
+                    id: cloudActivityId,
                     userId: user.id,
                     fileName: r.fileName,
                     ext,
@@ -203,23 +198,24 @@ export function useExport() {
                     blobPath,
                   })
                 }
-                activityIds.push(r.id)
+                activityIds.push(cloudActivityId)
               }
               if (!existing) title = `Multi-Activity (${activityIds.length})`
               design = serializeMultiDesign(state)
               kind = 'multi'
             } else if (state.activity && state.currentFile && state.currentFileHash) {
               const ext = (state.currentFile.name.split('.').pop() ?? 'gpx').toLowerCase()
-              const blobPath = await uploadActivityBlob(user.id, state.currentFileHash, ext, state.currentFile)
+              const cloudActivityId = cloudScopedActivityId(user.id, state.currentFileHash)
+              const blobPath = await uploadActivityBlob(user.id, cloudActivityId, ext, state.currentFile)
               await upsertActivity({
-                id: state.currentFileHash,
+                id: cloudActivityId,
                 userId: user.id,
                 fileName: state.currentFile.name,
                 ext,
                 parsed: state.activity,
                 blobPath,
               })
-              activityIds = [state.currentFileHash]
+              activityIds = [cloudActivityId]
               if (!existing) title = state.currentFile.name.replace(/\.(gpx|fit|tcx|kml)$/i, '')
               design = serializeDesign(state)
               kind = 'single'
@@ -303,6 +299,11 @@ export function useExport() {
   )
 
   return { isExporting, exportError, downloadCard, copyToClipboard }
+}
+
+function cloudScopedActivityId(userId: string, localActivityId: string): string {
+  if (localActivityId.startsWith(`${userId}:`)) return localActivityId
+  return `${userId}:${localActivityId}`
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {

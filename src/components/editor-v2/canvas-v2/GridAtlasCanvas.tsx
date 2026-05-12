@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Rnd } from 'react-rnd'
 import { useStore } from '../../../store'
 import { resolveMultiLayout } from '../../../templates/applyMultiTemplate'
@@ -7,6 +7,11 @@ import { MultiTrailSvgWidget } from './MultiTrailSvgWidget'
 import { MultiSlotView } from './MultiSlotView'
 import { STYLE_PRESETS } from '../../../templates/presets'
 import { formatDistance } from '../../../lib/format'
+import {
+  AlignmentGuidesOverlay,
+  computeAlignmentGuides,
+  type GuideRect,
+} from './alignmentGuides'
 
 /**
  * Grid Atlas: header hero/sub + N mini-cards (one per active activity).
@@ -14,6 +19,7 @@ import { formatDistance } from '../../../lib/format'
  * SVG) + the activity's distance label. Caps at 20 to preserve readability.
  */
 export function GridAtlasCanvas() {
+  const [alignmentGuides, setAlignmentGuides] = useState<ReturnType<typeof computeAlignmentGuides>>([])
   const canvasSize = useStore((s) => s.canvasSize)
   const activitySet = useStore((s) => s.activitySet)
   const assignments = useStore((s) => s.multiSlotAssignments)
@@ -71,6 +77,37 @@ export function GridAtlasCanvas() {
   const labelFontPx = Math.max(8, Math.min(13, Math.round(labelBand * 0.42)))
   const cellH = Math.floor((gridH - gap * (rows - 1)) / rows)
 
+  const guideRects: Record<string, GuideRect> = {}
+  for (const [id, resolved] of Object.entries(layout)) {
+    const ov = slotOverrides[id]
+    guideRects[id] = {
+      x: ov?.x ?? resolved.px.x,
+      y: ov?.y ?? resolved.px.y,
+      w: ov?.width ?? resolved.px.w,
+      h: ov?.height ?? resolved.px.h,
+    }
+  }
+  pageSlice.forEach((_, i) => {
+    const col = i % cols
+    const row = Math.floor(i / cols)
+    const slotId = `grid-${i}`
+    const ov = slotOverrides[slotId]
+    guideRects[slotId] = {
+      x: ov?.x ?? gridX + col * (cellW + gap),
+      y: ov?.y ?? gridY + row * (cellH + gap),
+      w: ov?.width ?? cellW,
+      h: ov?.height ?? cellH,
+    }
+  })
+
+  function showAlignmentGuides(id: string, rect: GuideRect) {
+    setAlignmentGuides(computeAlignmentGuides(id, rect, guideRects, canvasSize))
+  }
+
+  function clearAlignmentGuides() {
+    setAlignmentGuides([])
+  }
+
   return (
     <>
       {/* Header slots (hero + aggregate) */}
@@ -95,12 +132,30 @@ export function GridAtlasCanvas() {
               position={{ x: effective.px.x, y: effective.px.y }}
               size={{ width: effective.px.w, height: effective.px.h }}
               scale={canvasZoom}
-              onDragStop={(_, d) => setSlotOverride(id, { x: d.x, y: d.y })}
+              onDragStop={(_, d) => {
+                clearAlignmentGuides()
+                setSlotOverride(id, { x: d.x, y: d.y })
+              }}
+              onDrag={(_, d) => showAlignmentGuides(id, {
+                x: d.x,
+                y: d.y,
+                w: effective.px.w,
+                h: effective.px.h,
+              })}
+              onResize={(_, __, ref, ___, pos) => showAlignmentGuides(id, {
+                x: pos.x,
+                y: pos.y,
+                w: ref.offsetWidth,
+                h: ref.offsetHeight,
+              })}
               onResizeStop={(_, __, ref, ___, pos) =>
+                {
+                clearAlignmentGuides()
                 setSlotOverride(id, {
                   x: pos.x, y: pos.y,
                   width: ref.offsetWidth, height: ref.offsetHeight,
                 })
+                }
               }
               minWidth={60}
               minHeight={40}
@@ -190,12 +245,30 @@ export function GridAtlasCanvas() {
               position={{ x: cellX, y: cellY }}
               size={{ width: finalCellW, height: finalCellH }}
               scale={canvasZoom}
-              onDragStop={(_, d) => setSlotOverride(slotId, { x: d.x, y: d.y })}
+              onDragStop={(_, d) => {
+                clearAlignmentGuides()
+                setSlotOverride(slotId, { x: d.x, y: d.y })
+              }}
+              onDrag={(_, d) => showAlignmentGuides(slotId, {
+                x: d.x,
+                y: d.y,
+                w: finalCellW,
+                h: finalCellH,
+              })}
+              onResize={(_, __, ref, ___, pos) => showAlignmentGuides(slotId, {
+                x: pos.x,
+                y: pos.y,
+                w: ref.offsetWidth,
+                h: ref.offsetHeight,
+              })}
               onResizeStop={(_, __, ref, ___, pos) =>
+                {
+                clearAlignmentGuides()
                 setSlotOverride(slotId, {
                   x: pos.x, y: pos.y,
                   width: ref.offsetWidth, height: ref.offsetHeight,
                 })
+                }
               }
               minWidth={80}
               minHeight={60}
@@ -217,6 +290,9 @@ export function GridAtlasCanvas() {
         )
       })}
 
+      {advancedMode && (
+        <AlignmentGuidesOverlay guides={alignmentGuides} canvas={canvasSize} />
+      )}
     </>
   )
 }

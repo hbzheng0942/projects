@@ -153,7 +153,7 @@ export function addTrailLayers(
     paint: {
       'line-color': trailStyle.color,
       'line-width': trailStyle.thickness * 4,
-      'line-opacity': 0.05 * trailStyle.glowIntensity,
+      'line-opacity': clampOpacity(0.05 * trailStyle.glowIntensity),
       'line-blur': trailStyle.thickness * 2,
     },
     layout: { 'line-cap': 'round', 'line-join': 'round' },
@@ -166,7 +166,7 @@ export function addTrailLayers(
     paint: {
       'line-color': trailStyle.color,
       'line-width': trailStyle.thickness * 2,
-      'line-opacity': 0.15 * trailStyle.glowIntensity,
+      'line-opacity': clampOpacity(0.15 * trailStyle.glowIntensity),
       'line-blur': trailStyle.thickness,
     },
     layout: { 'line-cap': 'round', 'line-join': 'round' },
@@ -347,13 +347,13 @@ export function updateTrailPaint(map: mapboxgl.Map, trailStyle: TrailStyle) {
     if (map.getLayer('trail-bloom')) {
       map.setPaintProperty('trail-bloom', 'line-color', trailStyle.color)
       map.setPaintProperty('trail-bloom', 'line-width', trailStyle.thickness * 4)
-      map.setPaintProperty('trail-bloom', 'line-opacity', 0.05 * trailStyle.glowIntensity)
+      map.setPaintProperty('trail-bloom', 'line-opacity', clampOpacity(0.05 * trailStyle.glowIntensity))
       map.setPaintProperty('trail-bloom', 'line-blur', trailStyle.thickness * 2)
     }
     if (map.getLayer('trail-glow')) {
       map.setPaintProperty('trail-glow', 'line-color', trailStyle.color)
       map.setPaintProperty('trail-glow', 'line-width', trailStyle.thickness * 2)
-      map.setPaintProperty('trail-glow', 'line-opacity', 0.15 * trailStyle.glowIntensity)
+      map.setPaintProperty('trail-glow', 'line-opacity', clampOpacity(0.15 * trailStyle.glowIntensity))
       map.setPaintProperty('trail-glow', 'line-blur', trailStyle.thickness)
     }
     if (map.getLayer('trail-core')) {
@@ -364,6 +364,11 @@ export function updateTrailPaint(map: mapboxgl.Map, trailStyle: TrailStyle) {
       map.setPaintProperty('trail-gradient-core', 'line-width', trailStyle.thickness)
     }
   } catch { /* style not ready */ }
+}
+
+function clampOpacity(value: number): number {
+  if (!Number.isFinite(value)) return 1
+  return Math.max(0, Math.min(1, value))
 }
 
 export function updateMapLabels(map: mapboxgl.Map, visible: boolean) {

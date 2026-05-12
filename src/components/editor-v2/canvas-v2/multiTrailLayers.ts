@@ -103,10 +103,15 @@ function layerOpacities(colorMode: TrailColorMode, glowIntensity: number) {
     return { bloomOpacity: 0.18, glowOpacity: 0.35, coreOpacity: 0.18 }
   }
   return {
-    bloomOpacity: 0.05 * glowIntensity,
-    glowOpacity: 0.15 * glowIntensity,
+    bloomOpacity: clampOpacity(0.05 * glowIntensity),
+    glowOpacity: clampOpacity(0.15 * glowIntensity),
     coreOpacity: 1,
   }
+}
+
+function clampOpacity(value: number): number {
+  if (!Number.isFinite(value)) return 1
+  return Math.max(0, Math.min(1, value))
 }
 
 /** Install the 3-layer bloom/glow/core trail pipeline for a multi-activity set. Idempotent. */

@@ -80,6 +80,25 @@ export function MultiMapWidget({ px, slotId, activities, activeIds }: MultiMapWi
 
     map.on('error', (e) => console.error('[Map render error]', e.error?.message ?? e))
 
+    map.on('click', (e) => {
+      const layers = ['multi-core', 'multi-glow', 'multi-bloom'].filter((id) => map.getLayer(id))
+      if (layers.length === 0) return
+      const features = map.queryRenderedFeatures(e.point, { layers })
+      const activityId = features.find((feature) => typeof feature.properties?.id === 'string')
+        ?.properties?.id as string | undefined
+      if (activityId) useStore.getState().setSelectedActivityId(activityId)
+    })
+
+    map.on('mousemove', (e) => {
+      const layers = ['multi-core', 'multi-glow', 'multi-bloom'].filter((id) => map.getLayer(id))
+      const hit = layers.length > 0 && map.queryRenderedFeatures(e.point, { layers }).length > 0
+      map.getCanvas().style.cursor = hit ? 'pointer' : ''
+    })
+
+    map.on('mouseleave', () => {
+      map.getCanvas().style.cursor = ''
+    })
+
     const scheduleApplyLabels = () => {
       if (!labelSnapshotReadyRef.current) return
       if (labelApplyRafRef.current != null) return
