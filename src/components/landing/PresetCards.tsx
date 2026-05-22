@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { MapOptions } from 'maplibre-gl'
 import mapboxgl from '../../lib/maplibre'
 import { useFileUpload } from '../../hooks/useFileUpload'
 import { MAP_STYLES } from '../../lib/constants'
@@ -10,9 +11,11 @@ import { refitTrail } from '../editor-v2/canvas-v2/trailLayers'
 import { STYLE_PRESETS } from '../../templates/presets'
 import { getPresetThumbnailBackground } from '../../templates/presetThumbnailBackground'
 import { resolveStylePreset } from '../../templates/resolveStylePreset'
+import { fetchSampleActivityFile, fetchSampleActivityPreview } from '../../lib/sampleData'
 
 // Internal map renders at this fixed size (matches a 1:1 canvas) then scales down via CSS.
 const MAP_INTERNAL_SIZE = 600
+type MiniMapOptions = MapOptions & { antialias?: boolean }
 
 const PRESET_IDS: StylePresetId[] = ['midnight', 'decimal', 'paper', 'neon-grid', 'blueprint-grid', 'bumblebee']
 
@@ -73,7 +76,7 @@ function MiniMap({ activity, config, instanceId }: MiniMapProps) {
 
     let map: mapboxgl.Map
     try {
-      map = new mapboxgl.Map({
+      const mapOptions: MiniMapOptions = {
         container: inner,
         style: MAP_STYLES[config.mapStyle].url,
         center: activity.geojson.geometry.coordinates[0] as [number, number],
@@ -84,10 +87,11 @@ function MiniMap({ activity, config, instanceId }: MiniMapProps) {
         antialias: true,
         fadeDuration: 0,
         pixelRatio: Math.max(2, Math.min(3, window.devicePixelRatio || 1)),
-      } as any)
+      }
+      map = new mapboxgl.Map(mapOptions)
     } catch (err) {
       console.warn('[PresetCards] map preview disabled:', err)
-      setLoaded(true)
+      queueMicrotask(() => setLoaded(true))
       return
     }
 
@@ -148,7 +152,6 @@ function MiniMap({ activity, config, instanceId }: MiniMapProps) {
 
     mapRef.current = map
     return () => { map.remove(); mapRef.current = null }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activity, config.mapStyle, config.glowIntensity, config.thickness, config.trailColor, instanceId])
 
   return (
@@ -188,10 +191,13 @@ interface PresetCardsProps {
 
 export function PresetCards({ onSuccess }: PresetCardsProps = {}) {
   const { handleFile } = useFileUpload({ source: 'preset_card' })
+  const { handleFile: handleSampleFile } = useFileUpload({ onSuccess })
   const setStylePreset = useStore((s) => s.setStylePreset)
   const setMapLabels = useStore((s) => s.setMapLabels)
+  const setParseError = useStore((s) => s.setParseError)
   const [activity, setActivity] = useState<ActivityData | null>(null)
   const [loadingActivity, setLoadingActivity] = useState(true)
+  const [isSampleLoading, setIsSampleLoading] = useState(false)
 
   const handlePresetClick = (presetId: StylePresetId) => {
     const input = document.createElement('input')
@@ -210,33 +216,28 @@ export function PresetCards({ onSuccess }: PresetCardsProps = {}) {
     input.click()
   }
 
+  const handleSampleClick = async () => {
+    if (isSampleLoading) return
+
+    setIsSampleLoading(true)
+    setParseError(null)
+    try {
+      const file = await fetchSampleActivityFile()
+      await handleSampleFile(file)
+    } catch (err) {
+      setParseError(err instanceof Error ? err.message : 'Sample data is unavailable.')
+    } finally {
+      setIsSampleLoading(false)
+    }
+  }
+
   useEffect(() => {
     async function fetchSample() {
       try {
-        const resp = await fetch('/sample-data/sample.fit', { cache: 'no-store' })
-        const buf = await resp.arrayBuffer()
-        const blob = new Blob([buf], { type: 'application/octet-stream' })
-        const file = new File([blob], 'sample.fit', { type: 'application/octet-stream' })
-        const { parseFIT } = await import('../../parsers/fit')
-        const data = await parseFIT(buf, 'sample.fit')
-        setActivity(data)
-        // Store the file for later when user clicks a card
-        ;(window as any).__sampleFitFile = file
+        const preview = await fetchSampleActivityPreview()
+        setActivity(preview.activity)
       } catch (err) {
         console.error('Failed to load sample FIT:', err)
-        // Fallback to GPX
-        try {
-          const resp = await fetch('/sample-data/sample-ride.gpx', { cache: 'no-store' })
-          const text = await resp.text()
-          const blob = new Blob([text], { type: 'application/gpx+xml' })
-          const file = new File([blob], 'sample-ride.gpx', { type: 'application/gpx+xml' })
-          const { parseGPX } = await import('../../parsers/gpx')
-          const data = parseGPX(text, 'sample-ride.gpx')
-          setActivity(data)
-          ;(window as any).__sampleFitFile = file
-        } catch (e) {
-          console.error('Fallback GPX also failed:', e)
-        }
       } finally {
         setLoadingActivity(false)
       }
@@ -247,18 +248,21 @@ export function PresetCards({ onSuccess }: PresetCardsProps = {}) {
 
   return (
     <div className="w-full">
-      <div className="flex justify-between items-end mb-10">
+      <div className="mb-6">
         <div>
           <h2 className="font-headline text-xl font-bold text-on-surface">PRESET STYLES</h2>
-          <p className="text-on-surface-variant text-sm mt-1">Click to try with sample data</p>
-        </div>
-        <div className="flex gap-2">
-          <div className="h-1 w-8 bg-primary" />
-          <div className="h-1 w-4 bg-surface-container-highest" />
-          <div className="h-1 w-4 bg-surface-container-highest" />
-          <div className="h-1 w-4 bg-surface-container-highest" />
-          <div className="h-1 w-4 bg-surface-container-highest" />
-          <div className="h-1 w-4 bg-surface-container-highest" />
+          <p className="text-on-surface-variant text-sm mt-1">Preview six styles, then choose one with your activity file</p>
+          <button
+            type="button"
+            disabled={isSampleLoading}
+            onClick={handleSampleClick}
+            className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-60 font-headline text-sm font-bold transition-colors"
+          >
+            <span className="material-symbols-outlined text-[17px]">
+              {isSampleLoading ? 'progress_activity' : 'auto_awesome'}
+            </span>
+            {isSampleLoading ? 'Loading sample data...' : 'Try with sample data'}
+          </button>
         </div>
       </div>
 
@@ -312,7 +316,7 @@ export function PresetCards({ onSuccess }: PresetCardsProps = {}) {
                   className="font-headline text-xs font-bold px-4 py-2 rounded-full border"
                   style={{ color: config.accentColor, borderColor: `${config.accentColor}60` }}
                 >
-                  TRY THIS STYLE
+                  CHOOSE THIS STYLE
                 </span>
               </div>
             </div>

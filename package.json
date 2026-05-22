@@ -21,6 +21,7 @@
     "style-lab:validate": "node scripts/style-lab.mjs validate-candidates",
     "style-lab:review-sheet": "node scripts/style-lab.mjs review-sheet",
     "style-lab:hermes": "node scripts/style-lab-hermes.mjs",
+    "style-lab:basemap": "node scripts/style-lab-basemap-capture.mjs",
     "style-lab:route-overlay": "node scripts/style-lab-route-overlay.mjs"
   },
   "dependencies": {

@@ -9,6 +9,14 @@ export const MAP_STYLES: Record<MapStyleId, { url: string; label: string }> = {
     url: '/styles/aureole.json',
     label: 'Aureole',
   },
+  'aurora-radar': {
+    url: '/styles/aurora-radar.json',
+    label: 'Aurora Radar',
+  },
+  'bathymetric-cyan': {
+    url: '/styles/bathymetric-cyan.json',
+    label: 'Bathymetric Cyan',
+  },
   bubblegum: {
     url: '/styles/bubblegum.json',
     label: 'Bubblegum',
@@ -61,6 +69,14 @@ export const MAP_STYLES: Record<MapStyleId, { url: string; label: string }> = {
     url: '/styles/peach_blossom.json',
     label: 'Peach Blossom',
   },
+  'polar-hud': {
+    url: '/styles/polar-hud.json',
+    label: 'Polar HUD',
+  },
+  'primary-grid': {
+    url: '/styles/primary-grid.json',
+    label: 'Primary Grid',
+  },
   'railway-annual': {
     url: '/styles/railway-annual.json',
     label: 'Railway Annual',
@@ -80,6 +96,14 @@ export const MAP_STYLES: Record<MapStyleId, { url: string; label: string }> = {
   sandstormink: {
     url: '/styles/sandstormink.json',
     label: 'Sandstormink',
+  },
+  'screenprint-pop': {
+    url: '/styles/screenprint-pop.json',
+    label: 'Screenprint Pop',
+  },
+  'thermal-noir': {
+    url: '/styles/thermal-noir.json',
+    label: 'Thermal Noir',
   },
   'soviet-cartography': {
     url: '/styles/soviet_cartography.json',

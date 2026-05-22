@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Map Thumb Capture</title>
-  <link rel="stylesheet" href="/node_modules/mapbox-gl/dist/mapbox-gl.css" />
+  <link rel="stylesheet" href="/node_modules/maplibre-gl/dist/maplibre-gl.css" />
   <style>
     html, body, #map {
       margin: 0;
@@ -14,15 +14,15 @@
       overflow: hidden;
       background: #0f111a;
     }
-    .mapboxgl-ctrl-logo,
-    .mapboxgl-ctrl-attrib {
+    .maplibregl-ctrl-logo,
+    .maplibregl-ctrl-attrib {
       display: none !important;
     }
   </style>
 </head>
 <body>
   <div id="map"></div>
-  <script src="/node_modules/mapbox-gl/dist/mapbox-gl.js"></script>
+  <script src="/node_modules/maplibre-gl/dist/maplibre-gl.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const style = params.get('style');
@@ -33,7 +33,7 @@
     const timeoutMs = Number(params.get('timeoutMs') || '26000');
     const minContentWaitMs = Number(params.get('minContentWaitMs') || '9000');
 
-    if (token) mapboxgl.accessToken = token;
+    if (token) maplibregl.accessToken = token;
 
     function hideLabels(map) {
       const styleSpec = map.getStyle();
@@ -46,7 +46,7 @@
       }
     }
 
-    const map = new mapboxgl.Map({
+    const map = new maplibregl.Map({
       container: 'map',
       style,
       center: [lng, lat],

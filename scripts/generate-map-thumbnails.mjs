@@ -23,10 +23,13 @@ const ZOOM = 11.07
 const STYLE_SPECS = [
   ['arctic', '/styles/arctic.json'],
   ['aureole', '/styles/aureole.json'],
+  ['aurora-radar', '/styles/aurora-radar.json'],
+  ['bathymetric-cyan', '/styles/bathymetric-cyan.json'],
   ['bubblegum', '/styles/bubblegum.json'],
   ['candy', '/styles/candy.json'],
   ['noir', '/styles/noir.json'],
   ['dark', '/styles/dark.json'],
+  ['inverted', '/styles/inverted.json'],
   ['dusty', '/styles/dusty.json'],
   ['golden', '/styles/golden.json'],
   ['ivory', '/styles/ivory.json'],
@@ -37,9 +40,15 @@ const STYLE_SPECS = [
   ['monochrome', '/styles/monochrome.json'],
   ['outdoors', '/styles/outdoors.json'],
   ['peach-blossom', '/styles/peach_blossom.json'],
+  ['polar-hud', '/styles/polar-hud.json'],
+  ['primary-grid', '/styles/primary-grid.json'],
+  ['railway-annual', '/styles/railway-annual.json'],
+  ['riso-orchard', '/styles/riso-orchard.json'],
   ['sand', '/styles/sand.json'],
   ['sand-sage', '/styles/sand-sage.json'],
   ['sandstormink', '/styles/sandstormink.json'],
+  ['screenprint-pop', '/styles/screenprint-pop.json'],
+  ['thermal-noir', '/styles/thermal-noir.json'],
   ['soviet-cartography', '/styles/soviet_cartography.json'],
   ['blueprint', '/styles/blueprint.json'],
   ['whiteprint', '/styles/whiteprint.json'],
@@ -58,19 +67,20 @@ const STYLE_SPECS = [
   ['noir-signal', '/styles/noir-signal.json'],
   ['cyanotype-grid', '/styles/cyanotype-grid.json'],
   ['harbor-gold', '/styles/harbor-gold.json'],
+  ['superman', '/styles/superman.json'],
   ['decimal', '/styles/decimal.json'],
   ['odyssey', '/styles/odyssey.json'],
-  ['satellite', 'mapbox://styles/mapbox/satellite-streets-v12'],
+  ['satellite', '/styles/satellite.json'],
 ]
 
 const ONLY_STYLE_ID = (process.env.ONLY_STYLE_ID || '').trim()
 const DEBUG_THUMBS = process.env.DEBUG_THUMBS === '1'
 
-function loadMapboxToken() {
+function loadMapToken() {
   const envPath = path.join(repoRoot, '.env.local')
   if (!fs.existsSync(envPath)) return ''
   const raw = fs.readFileSync(envPath, 'utf8')
-  const m = raw.match(/^VITE_MAPBOX_TOKEN=(.+)$/m)
+  const m = raw.match(/^VITE_MAPLIBRE_TOKEN=(.+)$/m)
   return m ? m[1].trim() : ''
 }
 
@@ -144,6 +154,28 @@ async function runChrome(args) {
   })
 }
 
+async function runPngquant(filePath) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('pngquant', [
+      '--quality=65-80',
+      '--force',
+      '--output',
+      filePath,
+      filePath,
+    ], { stdio: ['ignore', 'pipe', 'pipe'] })
+    let stderr = ''
+    child.stderr.on('data', (chunk) => { stderr += chunk.toString() })
+    child.on('error', reject)
+    child.on('close', (code) => {
+      if (code === 0) {
+        resolve()
+        return
+      }
+      reject(new Error(`pngquant failed for ${path.relative(repoRoot, filePath)}: ${stderr.trim() || `exit ${code}`}`))
+    })
+  })
+}
+
 function extractAttr(dom, name) {
   const re = new RegExp(`${name}="([^"]*)"`)
   const m = dom.match(re)
@@ -162,7 +194,7 @@ async function run() {
   }
 
   fs.mkdirSync(outDir, { recursive: true })
-  const token = loadMapboxToken()
+  const token = loadMapToken()
 
   const server = createServer()
   const port = await listenAsync(server)
@@ -194,6 +226,7 @@ async function run() {
           '--disable-web-security',  
           '--use-gl=angle',
           '--use-angle=swiftshader',
+          '--enable-unsafe-swiftshader',
           '--enable-webgl',
           '--ignore-gpu-blocklist',
           '--hide-scrollbars',
@@ -230,8 +263,9 @@ async function run() {
         }
 
         fs.writeFileSync(out, Buffer.from(m[1], 'base64'))
+        await runPngquant(out)
         generated = true
-        process.stdout.write(`generated ${path.relative(repoRoot, out)} (attempt ${i + 1}, ${attempt.width}x${attempt.height})\n`)
+        process.stdout.write(`generated ${path.relative(repoRoot, out)} (attempt ${i + 1}, ${attempt.width}x${attempt.height}, pngquant 65-80)\n`)
         break
       }
 
