@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrailSnap — Privacy Policy</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; background: #0E0E13; color: #F5F5F7;
+      font: 16px/1.7 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 48px 24px 96px; }
+    h1 { font-size: 28px; margin: 0 0 4px; }
+    .meta { color: #9A9AA5; margin-bottom: 32px; }
+    h2 { font-size: 19px; margin: 36px 0 12px; color: #00FF88; }
+    p, li { color: #D6D6DC; }
+    strong { color: #F5F5F7; }
+    a { color: #00FF88; }
+    .brand { display: flex; align-items: center; gap: 8px; margin-bottom: 40px; font-weight: 700; letter-spacing: 0.08em; }
+    .brand a { color: #F5F5F7; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand"><a href="/">← TRAILSNAP</a></div>
+    <h1>Privacy Policy</h1>
+    <p class="meta">Effective date: July 5, 2026 · Applies to the TrailSnap iOS app and trailsnap.fun</p>
+
+    <p>TrailSnap ("the app", "we") turns your outdoor activity recordings into shareable visual cards. This policy explains what data the app handles and how. The short version: <strong>your activity data is processed on your device, we don't run ads, we don't sell data, and we don't use your data to train AI models.</strong></p>
+
+    <h2>Data we handle</h2>
+    <p><strong>Activity files (GPS tracks).</strong> When you import a FIT, GPX, TCX, or KML file — from the Files app, the share sheet, or a connected service — the app parses it <strong>on your device</strong> to render your card: route line, distance, time, speed, elevation, heart rate, and calories. Importing a file does not upload it anywhere by default.</p>
+    <p><strong>Account data (optional).</strong> You can use TrailSnap without an account. If you create one (email + password), we store your email and the content you choose to sync — imported activity files, card designs, and card thumbnails — in our cloud backend (hosted on Supabase) so your work is available across devices and reinstalls. Access is scoped to your account only.</p>
+    <p><strong>Connected services (optional).</strong> If you connect a third-party service (such as Strava or Garmin Connect), the app receives the activities you authorize via that service's official API, using OAuth. We store only the access tokens needed to fetch your activities — never your password for those services. You can disconnect at any time in the app or from the service's own settings, which revokes our access. Data received from connected services is used solely to render your cards, is shown only to you, and is never shared with other users or third parties. We do not use any of this data for advertising, profiling, or AI/ML training.</p>
+    <p><strong>Subscriptions.</strong> TrailSnap Pro is billed by Apple through your Apple Account. We receive only an anonymous entitlement status (subscribed or not) — no payment details.</p>
+    <p><strong>Map tiles.</strong> Rendering the basemap fetches map tiles from OpenFreeMap (data © OpenStreetMap contributors). Tile requests include your IP address and the map region being viewed, as with any web request. We do not send your route to the tile server; your GPS track is drawn on top of the map locally.</p>
+
+    <h2>What we don't do</h2>
+    <ul>
+      <li>No advertising, and no ad SDKs.</li>
+      <li>No sale or sharing of personal data.</li>
+      <li>No analytics that identify you.</li>
+      <li>No use of your activity or health data for AI/ML training.</li>
+      <li>No background location tracking — the app has no access to your device's location; it only reads coordinates inside files you explicitly import.</li>
+    </ul>
+
+    <h2>Data retention &amp; deletion</h2>
+    <ul>
+      <li>Local data (drafts, render caches) stays on your device and is removed when you delete the app.</li>
+      <li>Cloud data persists until you delete it. <strong>You can delete your account and all associated cloud data at any time in the app: My → Account → Delete Account.</strong> Deletion is immediate and irreversible.</li>
+      <li>Third-party service tokens are revoked on disconnect or account deletion.</li>
+    </ul>
+
+    <h2>Children</h2>
+    <p>TrailSnap is not directed at children under 13 and we do not knowingly collect data from them.</p>
+
+    <h2>Changes</h2>
+    <p>We will post any changes to this policy at this URL and update the effective date. Material changes will be highlighted in the app.</p>
+
+    <h2>Contact</h2>
+    <p>Questions or requests (including data export or deletion): <a href="mailto:zhb0942@126.com">zhb0942@126.com</a></p>
+  </main>
+</body>
+</html>
